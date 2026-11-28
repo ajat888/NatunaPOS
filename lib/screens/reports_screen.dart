@@ -23,6 +23,7 @@ part 'reports/reports_remaining_target.dart';
 part 'reports/reports_margin_table.dart';
 part 'reports/report_dialogs.dart';
 part 'reports/reports_detail_rows.dart';
+part 'reports/reports_cash_out.dart';
 
 enum ReportPreset { today, yesterday, thisMonth, last7, last30, custom }
 
@@ -366,6 +367,11 @@ Future<void> _openAIAnalysis() async {
                     )
                   else ...[
                         _ReportsSummaryCards(summary: _summary!),
+                    if (_summary!.totalStockPurchases > 0 ||
+                        _summary!.totalExpenses > 0) ...[
+                      const SizedBox(height: 16),
+                      _ReportsCashOut(summary: _summary!),
+                    ],
                     const SizedBox(height: 16),
                     _ReportsBreakEvenCard(summary: _summary!),
                     const SizedBox(height: 16),

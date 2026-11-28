@@ -142,6 +142,28 @@ diubah di tengah periode, transaksi lama dan baru masuk grup berbeda.
 - Untuk laporan, satu produk harus satu baris; kalau butuh rincian per
   harga, buat tampilan terpisah.
 
+## P10. Biaya bahan bisa terhitung dua kali tanpa peringatan
+
+**Gejala:** laporan menampilkan untung bersih "rugi" padahal uang di laci
+bertambah; selisihnya kira-kira sebesar nilai belanja dapur. Pemilik
+mengira aplikasi salah hitung.
+
+**Penyebab:** ada dua jalur biaya bahan — modal bahan (HPP) per menu yang
+wajib diisi, dan catatan pengeluaran kategori dapur/bar. Kategori belanja
+bahan harus ditandai manual (default mati), jadi tanpa penanda, bahan yang
+sama dipotong lewat HPP **dan** lewat daftar pengeluaran. Angka tetap
+"masuk akal", jadi tidak ada yang mencurigakan.
+
+**Pengaman:**
+
+- Kartu "Uang Keluar Periode Ini" memperingatkan bila belanja bahan Rp 0
+  padahal modal bahan yang terjual > 0 — tanda penanda kategori belum
+  dipakai.
+- Switch kategori diberi konfirmasi yang menyebut contoh benar (beras,
+  daging, sayur) dan salah (listrik, gas, gaji, sewa).
+- Sebelum menambah jalur biaya baru, periksa jalur biaya yang sudah ada.
+  Dua jalur untuk uang yang sama harus punya penjaga, bukan hanya label.
+
 ---
 
 ## Checklist sebelum push

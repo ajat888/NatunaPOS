@@ -87,14 +87,14 @@ void _showDetailInfo(BuildContext context) {
                 'Uang fisik dari penjualan tunai yang seharusnya ada di laci kasir. Ini belum dikurangi belanja, jadi bukan untung.',
                 style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
             SizedBox(height: 12),
-            Text('Belanja isi stok',
+            Text('Belanja bahan',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: AppTheme.textColor)),
             SizedBox(height: 4),
             Text(
-                'Uang untuk membeli bahan persediaan, misalnya beras, minyak, atau gas. Uangnya sudah keluar, tetapi belum dihitung biaya karena bahannya belum terjual. Contoh: beli beras Rp 100.000, baru Rp 50.000 yang terpakai bulan ini — yang dihitung biaya hanya Rp 50.000.',
+                'Uang untuk membeli bahan persediaan, misalnya beras, minyak, atau daging. Uangnya sudah keluar, tetapi belum dihitung biaya karena bahannya belum terjual. Contoh: beli beras Rp 100.000, baru Rp 50.000 yang terpakai bulan ini — yang dihitung biaya hanya Rp 50.000.',
                 style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
           ],
         ),

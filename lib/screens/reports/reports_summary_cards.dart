@@ -346,12 +346,12 @@ Widget _buildSmartInsight(BuildContext context) {
 
           const SizedBox(height: 6),
           _row(
-            'Belanja isi stok (tidak mengurangi untung)',
+            'Belanja bahan (dihitung lewat modal menu)',
             'Rp ${fmt.format(summary.totalStockPurchases)}',
             onInfo: () => _showSpecificInfo(
               context,
-              'Belanja isi stok',
-              'Uang untuk membeli bahan persediaan, misalnya beras, minyak, atau gas. '
+              'Belanja bahan',
+              'Uang untuk membeli bahan persediaan, misalnya beras, minyak, atau daging. '
                   'Uangnya sudah keluar dari laci, tetapi belum dihitung sebagai biaya '
                   'penjualan periode ini. Biaya baru muncul saat bahannya terjual, lewat '
                   '"modal bahan" tiap menu.\n\n'
