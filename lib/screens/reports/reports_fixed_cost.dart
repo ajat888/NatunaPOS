@@ -57,7 +57,6 @@ class _ReportsFixedCost extends StatelessWidget {
       to: summary.to,
     );
     final profit = summary.netProfit;
-    final afterFixed = profit - fixedCost;
     final gap = fixedCost - profit;
     final reached = gap <= 0;
     final ratio = FixedCostMath.coverageRatio(
@@ -108,7 +107,7 @@ class _ReportsFixedCost extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Biaya tetap untuk $days hari: ${_rp(fixedCost)}. '
-            'Biaya ini dipotong dari untung sebelum biaya tetap.',
+            'Angka ini dari biaya bulanan yang diisi di Pengaturan.',
             style: const TextStyle(
               fontSize: 12,
               color: AppTheme.textLightColor,
@@ -135,27 +134,18 @@ class _ReportsFixedCost extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          _row('Untung sebelum biaya tetap', _rp(profit), danger: profit < 0),
-          _row('(-) Biaya tetap', _rp(fixedCost)),
           _row(
-            '= Untung setelah biaya tetap',
-            _rp(afterFixed),
-            bold: true,
-            danger: afterFixed < 0,
-          ),
-          const SizedBox(height: 6),
-          _row(
-            reached ? 'Status' : 'Kekurangan setelah biaya tetap',
+            reached ? 'Status' : 'Kekurangan untung untuk menutup biaya tetap',
             reached ? 'Biaya tetap tertutup' : _rp(gap),
             danger: !reached,
           ),
           if (!reached && revenueNeed != null) ...[
-            _row('Perkiraan pemasukan tambahan', _rp(revenueNeed)),
+            _row('Perkiraan (estimasi) pemasukan yang masih perlu ditambah',
+                _rp(revenueNeed)),
             const SizedBox(height: 4),
             Text(
-              'Perkiraan ini memakai untung kotor ${_rp(summary.grossProfit)} '
-              'dari pemasukan ${_rp(summary.totalSales)} '
-              '(${grossMargin.toStringAsFixed(0)}% dari penjualan).',
+              'Ini estimasi, bukan target pasti. Dihitung dengan persentase '
+              'untung kotor ${grossMargin.toStringAsFixed(0)}% dari pemasukan.',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textLightColor,
@@ -234,16 +224,18 @@ class _ReportsFixedCost extends StatelessWidget {
           danger: mtdProfit < 0,
         ),
         if (mtdGap > 0) ...[
-          _row('Kekurangan setelah biaya tetap', _rp(mtdGap), danger: true),
+          _row('Kekurangan untung untuk menutup biaya tetap', _rp(mtdGap),
+              danger: true),
           if (revenueNeed != null) ...[
-            _row('Pemasukan yang perlu masuk per hari', _rp(perDay)),
+            _row('Perkiraan (estimasi) pemasukan per hari yang diperlukan',
+                _rp(perDay)),
             _row('Rata-rata pemasukan per hari', _rp(avgDaily)),
             const SizedBox(height: 8),
             Text(
               avgDaily >= perDay
-                  ? 'Aman: rata-rata pemasukan Anda sudah di atas kebutuhan '
-                      'untuk menutup biaya tetap bulan ini.'
-                  : 'Masih kurang: perlu pemasukan ${_rp(perDay)} per hari, '
+                  ? 'Aman: rata-rata pemasukan Anda sudah di atas perkiraan '
+                      'kebutuhan untuk menutup biaya tetap bulan ini.'
+                  : 'Masih kurang: perkiraan kebutuhan ${_rp(perDay)} per hari, '
                       'sedangkan rata-rata sekarang ${_rp(avgDaily)} per hari.',
               style: TextStyle(
                 fontSize: 12,
@@ -256,8 +248,8 @@ class _ReportsFixedCost extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Angka "perlu masuk per hari" adalah pemasukan per hari, bukan '
-              'untung. Perkiraan memakai persentase untung kotor bulan ini.',
+              'Ini estimasi, bukan target pasti. Perkiraan per hari adalah '
+              'pemasukan, bukan untung.',
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.textLightColor,
