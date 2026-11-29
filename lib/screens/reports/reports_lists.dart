@@ -2,7 +2,6 @@ part of '../reports_screen.dart';
 
 class _ReportsLists extends StatelessWidget {
   final ReportSummary summary;
-
   const _ReportsLists({required this.summary});
 
   @override
@@ -31,17 +30,17 @@ class _ReportsLists extends StatelessWidget {
       children: [
         if (summary.transactions.isNotEmpty) _transactionsCard(context),
         if (summary.transactions.isNotEmpty && summary.expenses.isNotEmpty)
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
         if (summary.expenses.isNotEmpty) _expensesCard(context),
       ],
     );
   }
 
   Widget _transactionsCard(BuildContext context) {
+    final fmt = NumberFormat.decimalPattern('id');
     final dateFmt = DateFormat('dd/MM/yyyy HH:mm');
     final items = summary.transactions.take(100).toList();
-    final trimmed = items.length < summary.totalTransactions;
-
+    
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
@@ -56,25 +55,16 @@ class _ReportsLists extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           title: Text(
-            'Transaksi (${summary.totalTransactions})',
+            'Transaksi (${summary.transactions.length})',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.textColor,
             ),
           ),
-          subtitle: trimmed
-              ? Text(
-                  'Menampilkan ${items.length} transaksi terbaru',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textLightColor,
-                  ),
-                )
-              : null,
           childrenPadding: const EdgeInsets.only(bottom: 8),
           children: [
-            for (final tx in items) _transactionTile(context, tx, dateFmt),
+            for (final tx in items) _transactionTile(context, tx, fmt, dateFmt),
           ],
         ),
       ),
@@ -84,10 +74,10 @@ class _ReportsLists extends StatelessWidget {
   Widget _transactionTile(
     BuildContext context,
     Transaction tx,
+    NumberFormat fmt,
     DateFormat dateFmt,
   ) {
-    var itemSummary =
-        tx.items.take(2).map((i) => '${i.qty}x ${i.productName}').join(', ');
+    String itemSummary = tx.items.take(2).map((i) => '${i.qty}x ${i.productName}').join(', ');
     if (tx.items.length > 2) itemSummary += ', ...';
 
     return Theme(
@@ -107,7 +97,7 @@ class _ReportsLists extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      _rp(tx.total),
+                      'Rp ${fmt.format(tx.total)}',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -130,7 +120,7 @@ class _ReportsLists extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Text(
-                        'DIBATALKAN',
+                        'VOID',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 9,
@@ -161,7 +151,7 @@ class _ReportsLists extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${tx.itemCount} item · ${dateFmt.format(tx.createdAt)}',
+                '${tx.itemCount} item • ${dateFmt.format(tx.createdAt)}',
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppTheme.textLightColor,
@@ -171,121 +161,104 @@ class _ReportsLists extends StatelessWidget {
           ),
         ),
         children: [
-          ...tx.items.map(
-            (item) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${item.productName}  ×${item.qty}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textColor,
+          // List Item Produk
+          ...tx.items.map((item) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${item.productName}  ×${item.qty}',
+                        style: const TextStyle(
+                            fontSize: 13, color: AppTheme.textColor),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  Text(
-                    _rp(item.subtotal),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textLightColor,
-                      fontWeight: FontWeight.w500,
+                    Text(
+                      'Rp ${fmt.format(item.subtotal)}',
+                      style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textLightColor,
+                          fontWeight: FontWeight.w500),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+                  ],
+                ),
+              )),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
+
+          // Subtotal
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Subtotal',
-                style:
-                    TextStyle(fontSize: 12, color: AppTheme.textLightColor),
-              ),
-              Text(
-                _rp(tx.subtotal),
-                style: const TextStyle(
-                    fontSize: 12, color: AppTheme.textColor),
-              ),
+              const Text('Subtotal',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+              Text('Rp ${fmt.format(tx.subtotal)}',
+                  style: const TextStyle(fontSize: 12, color: AppTheme.textColor)),
             ],
           ),
+
+          // Diskon (jika ada)
           if (tx.billDiscount > 0) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Diskon',
-                  style:
-                      TextStyle(fontSize: 12, color: AppTheme.dangerColor),
-                ),
-                Text(
-                  '- ${_rp(tx.billDiscount)}',
-                  style: const TextStyle(
-                      fontSize: 12, color: AppTheme.dangerColor),
-                ),
+                const Text('Diskon',
+                    style: TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
+                Text('- Rp ${fmt.format(tx.billDiscount)}',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppTheme.dangerColor)),
               ],
             ),
           ],
+
+          // PPN (jika ada)
           if (tx.taxAmount > 0) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'PPN ${tx.taxRate}%',
-                  style: const TextStyle(
-                      fontSize: 12, color: AppTheme.textLightColor),
-                ),
-                Text(
-                  _rp(tx.taxAmount),
-                  style:
-                      const TextStyle(fontSize: 12, color: AppTheme.textColor),
-                ),
+                Text('PPN ${tx.taxRate}%',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppTheme.textLightColor)),
+                Text('Rp ${fmt.format(tx.taxAmount)}',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppTheme.textColor)),
               ],
             ),
           ],
+
+          // Total
           if (tx.billDiscount > 0 || tx.taxAmount > 0) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textColor,
-                  ),
-                ),
-                Text(
-                  _rp(tx.total),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
+                const Text('Total',
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textColor)),
+                Text('Rp ${fmt.format(tx.total)}',
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primaryColor)),
               ],
             ),
           ],
+
+          // Tunai / Kembali
           if (tx.cashReceived > 0) ...[
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Tunai / Kembali',
-                  style: TextStyle(
-                      fontSize: 11, color: AppTheme.textLightColor),
-                ),
+                const Text('Tunai / Kembali',
+                    style: TextStyle(
+                        fontSize: 11, color: AppTheme.textLightColor)),
                 Text(
-                  '${_rp(tx.cashReceived)} / ${_rp(tx.changeAmount)}',
+                  'Rp ${fmt.format(tx.cashReceived)} / Rp ${fmt.format(tx.changeAmount)}',
                   style: const TextStyle(
                       fontSize: 11, color: AppTheme.textLightColor),
                 ),
@@ -297,12 +270,12 @@ class _ReportsLists extends StatelessWidget {
     );
   }
 
-  Widget _expensesCard(BuildContext context) {
-    final dateFmt = DateFormat('dd/MM/yyyy');
-    final sorted = List<Expense>.from(summary.expenses)
-      ..sort((a, b) => b.amount.compareTo(a.amount));
-    final items = sorted.take(100).toList();
-
+Widget _expensesCard(BuildContext context) {
+  final fmt = NumberFormat.decimalPattern('id');
+  final dateFmt = DateFormat('dd/MM/yyyy');
+  final sortedExpenses = List<Expense>.from(summary.expenses)
+    ..sort((a, b) => b.amount.compareTo(a.amount));
+  final items = sortedExpenses.take(100).toList();
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
@@ -317,26 +290,16 @@ class _ReportsLists extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           title: Text(
-            'Catatan pengeluaran (${summary.expenses.length})',
+            'Pengeluaran (${summary.expenses.length})',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.textColor,
             ),
           ),
-          subtitle: Text(
-            summary.expenses.length >= 200
-                ? 'Termasuk belanja bahan. Maksimal 200 catatan terbaru.'
-                : 'Termasuk belanja bahan. Untung hanya dipotong pengeluaran '
-                    'selain bahan.',
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppTheme.textLightColor,
-            ),
-          ),
           childrenPadding: const EdgeInsets.only(bottom: 8),
           children: [
-            for (final expense in items)
+            for (final e in items)
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -350,7 +313,7 @@ class _ReportsLists extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            expense.itemName,
+                            e.itemName,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -359,8 +322,7 @@ class _ReportsLists extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${expense.categoryName} · '
-                            '${dateFmt.format(expense.createdAt)}',
+                            '${e.categoryName} • ${dateFmt.format(e.createdAt)}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: AppTheme.textLightColor,
@@ -370,7 +332,7 @@ class _ReportsLists extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '- ${_rp(expense.amount)}',
+                      '- Rp ${fmt.format(e.amount)}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,

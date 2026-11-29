@@ -2,13 +2,13 @@ part of '../reports_screen.dart';
 
 class _ReportsTopProducts extends StatelessWidget {
   final List<Map<String, dynamic>> topProducts;
-
   const _ReportsTopProducts({required this.topProducts});
 
   @override
   Widget build(BuildContext context) {
     if (topProducts.isEmpty) return const SizedBox.shrink();
 
+    final fmt = NumberFormat.decimalPattern('id');
     final top3 = topProducts.take(3).toList();
 
     return Container(
@@ -26,7 +26,7 @@ class _ReportsTopProducts extends StatelessWidget {
               Icon(Icons.star, color: Colors.amber, size: 18),
               SizedBox(width: 6),
               Text(
-                'MENU PALING LAKU',
+                'MENU TERLARIS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -36,30 +36,20 @@ class _ReportsTopProducts extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Diurutkan dari jumlah porsi yang terjual paling banyak.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppTheme.textLightColor,
-              height: 1.3,
-            ),
-          ),
           const SizedBox(height: 12),
           ...List.generate(top3.length, (index) {
-            final product = top3[index];
-            final medal = index == 0 ? '🥇' : (index == 1 ? '🥈' : '🥉');
-            final profit = (product['profit'] as num?)?.toInt() ?? 0;
-            final revenue = (product['revenue'] as num?)?.toInt() ?? 0;
-            final qty = (product['qty_sold'] as num?)?.toInt() ?? 0;
-            final margin = _marginPct(product);
-            final lowMargin = margin < _kMarginTipisPct;
+            final p = top3[index];
+            final medali = index == 0 ? '🥇' : (index == 1 ? '🥈' : '🥉');
+            final profit = (p['profit'] as num?)?.toInt() ?? 0;
+            final revenue = (p['revenue'] as num?)?.toInt() ?? 0;
+            final margin = revenue > 0 ? (profit / revenue) * 100 : 0.0;
+            final isLowMargin = margin < 20.0;
 
             return Padding(
-              padding: EdgeInsets.only(bottom: index == top3.length - 1 ? 0 : 12),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 children: [
-                  Text(medal, style: const TextStyle(fontSize: 16)),
+                  Text(medali, style: const TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -69,7 +59,7 @@ class _ReportsTopProducts extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                product['name'] as String? ?? '',
+                                p['name'] as String,
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -79,60 +69,48 @@ class _ReportsTopProducts extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (lowMargin) ...[
+                            if (isLowMargin) ...[
                               const SizedBox(width: 4),
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 1),
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color:
-                                      AppTheme.dangerColor.withOpacity(0.1),
+                                  color: AppTheme.dangerColor.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                      color: AppTheme.dangerColor
-                                          .withOpacity(0.5)),
+                                  border: Border.all(color: AppTheme.dangerColor.withOpacity(0.5)),
                                 ),
                                 child: const Text(
-                                  'Untung tipis',
-                                  style: TextStyle(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.dangerColor,
-                                  ),
+                                  'Margin Rendah',
+                                  style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: AppTheme.dangerColor),
                                 ),
                               ),
-                            ],
+                            ]
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 2,
+                        Row(
                           children: [
                             Text(
-                              'Omzet ${_rp(revenue)}',
+                              'Omzet: Rp ${fmt.format(revenue)}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: AppTheme.textLightColor,
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
-                              'Untung ${_rp(profit)}',
+                              'Untung: Rp ${fmt.format(profit)}',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: profit > 0
-                                    ? Colors.green.shade700
-                                    : AppTheme.dangerColor,
+                                color: profit > 0 ? Colors.green.shade700 : AppTheme.dangerColor,
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
-                              '(sisa ${margin.toStringAsFixed(0)}% dari harga)',
+                              '(Margin ${margin.toStringAsFixed(0)}%)',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: lowMargin
-                                    ? AppTheme.dangerColor
-                                    : AppTheme.textLightColor,
+                                color: isLowMargin ? AppTheme.dangerColor : AppTheme.textLightColor,
                               ),
                             ),
                           ],
@@ -140,40 +118,24 @@ class _ReportsTopProducts extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '$qty',
+                        '${p['qty_sold']}',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.primaryColor,
                         ),
                       ),
-                      const Text(
-                        'porsi',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: AppTheme.textLightColor,
-                        ),
-                      ),
+                      const Text('porsi', style: TextStyle(fontSize: 10, color: AppTheme.textLightColor)),
                     ],
                   ),
                 ],
               ),
             );
           }),
-          const SizedBox(height: 10),
-          const Text(
-            'Untung di sini untung kotor dari bahan, belum dipotong biaya tetap.',
-            style: TextStyle(
-              fontSize: 10,
-              color: AppTheme.textLightColor,
-              height: 1.3,
-            ),
-          ),
         ],
       ),
     );
