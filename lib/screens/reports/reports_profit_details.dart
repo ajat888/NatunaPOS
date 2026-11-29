@@ -24,7 +24,7 @@ class _ReportsProfitDetails extends StatelessWidget {
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           subtitle: const Text(
-            'Dari pemasukan sampai untung bersih',
+            'Dari pemasukan sampai untung sebelum biaya tetap'
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           iconColor: AppTheme.primaryColor,
@@ -110,13 +110,14 @@ class _ReportsProfitDetails extends StatelessWidget {
           onInfo: () => _showSpecificInfo(
             context,
             'Pengeluaran lain',
-            'Biaya di luar modal bahan menu, seperti listrik, gaji, dan peralatan. '
-                'Belanja bahan yang masuk stok tidak dihitung di sini.',
+            'Biaya di luar modal bahan menu, seperti peralatan atau kemasan. '
+            'Sewa, listrik, dan gaji tidak dicatat di sini, tetapi di Pengaturan biaya tetap. '
+            'Belanja bahan yang masuk stok tidak dihitung di sini.',
           ),
         ),
         const SizedBox(height: 4),
         _row(
-          '= Untung bersih',
+          '= Untung sebelum biaya tetap',
           _rp(summary.netProfit),
           bold: true,
           danger: summary.netProfit < 0,

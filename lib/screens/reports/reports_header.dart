@@ -104,6 +104,105 @@ class _ReportsHeader extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               const Divider(height: 1, color: Color(0xFFE2E8F0)),
+  @override
+  Widget build(BuildContext context) {
+    final profit = summary.netProfit;
+    final isProfit = profit >= 0;
+    final color = isProfit ? Colors.green.shade700 : AppTheme.dangerColor;
+    final comparison = _comparisonText();
+    final warning = _warningBanner();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      isProfit ? 'UNTUNG' : 'RUGI',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.4,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      summary.totalTransactions == 0
+                          ? 'Belum ada transaksi di periode ini'
+                          : '${summary.totalTransactions} transaksi · ${summary.totalItems} item terjual',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textLightColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                isProfit
+                    ? 'Untung sebelum biaya tetap'
+                    : 'Rugi sebelum biaya tetap',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textLightColor,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                _rp(profit.abs()),
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+              if (comparison != null) ...[
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      isProfit ? Icons.trending_up : Icons.trending_down,
+                      size: 14,
+                      color: AppTheme.textLightColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        comparison,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textLightColor,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: Color(0xFFE2E8F0)),
               const SizedBox(height: 12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +218,7 @@ class _ReportsHeader extends StatelessWidget {
                   _metric(
                     label: 'Uang tunai masuk',
                     value: _rp(summary.cashExpected),
-                    note: 'Belanja belum dipotong',
+                    note: 'Hanya tunai, belum dipotong belanja',
                   ),
                 ],
               ),
@@ -151,7 +250,7 @@ class _ReportsHeader extends StatelessWidget {
                     child: Text(
                       'Butuh saran? Ketuk ikon ✨ di kanan atas untuk Analisis AI.',
                       style: TextStyle(
-                          fontSize: 10, color: AppTheme.textLightColor),
+                          fontSize: 11, color: AppTheme.textLightColor),
                     ),
                   ),
                 ],
@@ -210,6 +309,9 @@ class _ReportsHeader extends StatelessWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   String? _comparisonText() {
+    if (_isSameDay(summary.to, DateTime.now())) {
+      return 'Perbandingan muncul setelah hari ini selesai';
+    }
     final prev = previous;
     if (prev == null) return 'Belum ada data pembanding';
     if (prev.totalTransactions == 0 &&
@@ -220,9 +322,9 @@ class _ReportsHeader extends StatelessWidget {
     final days = summary.to.difference(summary.from).inDays + 1;
     final range = days == 1 ? 'hari sebelumnya' : '$days hari sebelumnya';
     final diff = summary.netProfit - prev.netProfit;
-    if (diff == 0) return 'Sama dengan $range';
+    if (diff == 0) return 'Untung sama dengan $range';
     final direction = diff > 0 ? 'lebih tinggi' : 'lebih rendah';
-    return '${_rp(diff.abs())} $direction dari $range';
+    return 'Untung ${_rp(diff.abs())} $direction dari $range';
   }
 
   String _topExpenseText() {
@@ -251,10 +353,11 @@ class _ReportsHeader extends StatelessWidget {
       return _banner(
         icon: Icons.warning_amber_rounded,
         color: AppTheme.dangerColor,
-        title: 'Periode ini rugi ${_rp(-summary.netProfit)}',
+        title: 'Sebelum biaya tetap sudah rugi ${_rp(-summary.netProfit)}',
         message:
             'Biaya ${_rp(biaya)} lebih besar dari pemasukan ${_rp(summary.totalSales)}.'
-            '${_topExpenseText()} Kurangi pengeluaran atau naikkan harga jual.',
+            '${_topExpenseText()} Kurangi pengeluaran atau naikkan harga jual. '
+            'Hasil setelah sewa, listrik, dan gaji ada di kartu Biaya Tetap.',
       );
     }
     if (summary.totalExpenses * 3 > summary.totalSales) {

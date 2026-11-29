@@ -117,6 +117,110 @@ class _ReportsFixedCost extends StatelessWidget {
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
+  Widget _buildCard(int monthly) {
+    final decoration = BoxDecoration(
+      color: AppTheme.surfaceColor,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFFE2E8F0)),
+    );
+
+    if (monthly <= 0) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: decoration,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Biaya Tetap (sewa, listrik, gaji)',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textColor,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Isi biaya tetap bulanan di Pengaturan supaya aplikasi bisa '
+              'menghitung titik impas dan sisa target bulan ini.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppTheme.textLightColor,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final fixedCost = FixedCostMath.share(
+      monthly: monthly,
+      from: summary.from,
+      to: summary.to,
+    );
+    final profit = summary.netProfit;
+    final afterFixed = profit - fixedCost;
+    final gap = fixedCost - profit;
+    final reached = gap <= 0;
+    final ratio = FixedCostMath.coverageRatio(
+      fixedCost: fixedCost,
+      profit: profit,
+    );
+    final percent = FixedCostMath.coveragePercent(
+      fixedCost: fixedCost,
+      profit: profit,
+    );
+    final covered =
+        profit > 0 ? (profit < fixedCost ? profit : fixedCost) : 0;
+    final revenueNeed = reached
+        ? 0
+        : FixedCostMath.revenueToCloseGap(
+            gap: gap,
+            grossProfit: summary.grossProfit,
+            sales: summary.totalSales,
+          );
+    final days = summary.to.difference(summary.from).inDays + 1;
+    final grossMargin = summary.totalSales > 0
+        ? summary.grossProfit * 100 / summary.totalSales
+        : 0.0;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: decoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.account_balance_outlined,
+                  size: 18, color: AppTheme.primaryColor),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Biaya Tetap (sewa, listrik, gaji)',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Biaya tetap untuk $days hari: ${_rp(fixedCost)}. '
+            'Biaya ini dipotong dari untung sebelum biaya tetap.',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.textLightColor,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 10,
@@ -134,10 +238,17 @@ class _ReportsFixedCost extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          _row('Untung bersih periode ini', _rp(profit), danger: profit < 0),
-          _row('Biaya tetap periode ini', _rp(fixedCost)),
+          _row('Untung sebelum biaya tetap', _rp(profit), danger: profit < 0),
+          _row('(-) Biaya tetap', _rp(fixedCost)),
           _row(
-            reached ? 'Status' : 'Masih kurang (untung)',
+            '= Untung setelah biaya tetap',
+            _rp(afterFixed),
+            bold: true,
+            danger: afterFixed < 0,
+          ),
+          const SizedBox(height: 6),
+          _row(
+            reached ? 'Status' : 'Kekurangan setelah biaya tetap',
             reached ? 'Biaya tetap tertutup' : _rp(gap),
             danger: !reached,
           ),
@@ -149,7 +260,7 @@ class _ReportsFixedCost extends StatelessWidget {
               'dari pemasukan ${_rp(summary.totalSales)} '
               '(${grossMargin.toStringAsFixed(0)}% dari penjualan).',
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: AppTheme.textLightColor,
                 height: 1.35,
               ),
@@ -160,7 +271,7 @@ class _ReportsFixedCost extends StatelessWidget {
             const Text(
               'Belum bisa dihitung: untung kotor periode ini masih nol atau minus.',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: AppTheme.textLightColor,
                 height: 1.35,
               ),
@@ -172,10 +283,11 @@ class _ReportsFixedCost extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           const Text(
-            'Penting: kalau sewa, listrik, atau gaji sudah dicatat di Pengeluaran, '
-            'jangan diisi lagi di Pengaturan biaya tetap.',
+            'Sewa, listrik, dan gaji hanya dicatat di Pengaturan biaya tetap, '
+            'jangan juga di Pengeluaran. Kalau dicatat di dua tempat, angkanya '
+            'terhitung dua kali.',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               color: AppTheme.textLightColor,
               height: 1.35,
             ),
@@ -219,10 +331,10 @@ class _ReportsFixedCost extends StatelessWidget {
         const SizedBox(height: 8),
         _row('Sisa hari', '$remainingDays hari'),
         _row('Biaya tetap bulan ini', _rp(monthly)),
-        _row('Untung bulan ini sampai hari ini', _rp(mtdProfit),
-            danger: mtdProfit < 0),
+        _row('Untung sebelum biaya tetap (sampai hari ini)', _rp(mtdProfit),
+             danger: mtdProfit < 0),
         if (mtdGap > 0) ...[
-          _row('Kekurangan untung bulan ini', _rp(mtdGap), danger: true),
+          _row('Kekurangan setelah biaya tetap', _rp(mtdGap), danger: true),
           if (revenueNeed != null) ...[
             _row('Pemasukan yang perlu masuk per hari', _rp(perDay)),
             _row('Rata-rata pemasukan per hari', _rp(avgDaily)),
