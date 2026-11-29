@@ -1,152 +1,76 @@
 part of '../reports_screen.dart';
 
-class _ChartBucket {
-  final String label;
-  final String caption;
-  final int value;
-
-  const _ChartBucket({
-    required this.label,
-    required this.caption,
-    required this.value,
-  });
-}
-
-class _ReportsChart extends StatefulWidget {
+class _ReportsChart extends StatelessWidget {
   final List<Map<String, dynamic>> dailySales;
   final List<Map<String, dynamic>> hourlySales;
   final DateTime from;
   final DateTime to;
 
   const _ReportsChart({
-    required this.dailySales,
+    required this.dailySales, 
     required this.hourlySales,
-    required this.from,
+    required this.from, 
     required this.to,
   });
 
   @override
-  State<_ReportsChart> createState() => _ReportsChartState();
-}
-
-class _ReportsChartState extends State<_ReportsChart> {
-  int? _selected;
-
-  bool get _singleDay =>
-      widget.from.year == widget.to.year &&
-      widget.from.month == widget.to.month &&
-      widget.from.day == widget.to.day;
-
-  int get _days => widget.to.difference(widget.from).inDays + 1;
-
-  bool get _weekly => !_singleDay && _days > 31;
-
-  String get _unitLabel {
-    if (_singleDay) return 'per jam';
-    if (_weekly) return 'per minggu';
-    return 'per hari';
-  }
-
-  @override
-  void didUpdateWidget(covariant _ReportsChart oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.from != widget.from || oldWidget.to != widget.to) {
-      _selected = null;
-    }
-  }
-
-  Map<String, int> get _dailyMap => {
-        for (final row in widget.dailySales)
-          (row['date'] as String? ?? ''): (row['sales'] as num?)?.toInt() ?? 0,
-      };
-
-  List<_ChartBucket> _buckets() {
-    if (_singleDay) {
-      final hourly = <String, int>{
-        for (final row in widget.hourlySales)
-          (row['hour'] as String? ?? '00'):
-              (row['sales'] as num?)?.toInt() ?? 0,
-      };
-      return [
-        for (var hour = 0; hour < 24; hour++)
-          _ChartBucket(
-            label: hour.toString().padLeft(2, '0'),
-            caption: 'Jam ${hour.toString().padLeft(2, '0')}:00',
-            value: hourly[hour.toString().padLeft(2, '0')] ?? 0,
-          ),
-      ];
-    }
-
-    final salesByDay = _dailyMap;
-    final buckets = <_ChartBucket>[];
-    final end = DateTime(widget.to.year, widget.to.month, widget.to.day);
-    var cursor = DateTime(widget.from.year, widget.from.month, widget.from.day);
-
-    if (!_weekly) {
-      while (!cursor.isAfter(end)) {
-        final key = DateFormat('yyyy-MM-dd').format(cursor);
-        buckets.add(_ChartBucket(
-          label: DateFormat('d/M').format(cursor),
-          caption: 'Tanggal ${DateFormat('d MMM').format(cursor)}',
-          value: salesByDay[key] ?? 0,
-        ));
-        cursor = cursor.add(const Duration(days: 1));
-      }
-      return buckets;
-    }
-
-    while (!cursor.isAfter(end)) {
-      final weekStart = cursor;
-      var day = cursor;
-      var total = 0;
-      for (var i = 0; i < 7; i++) {
-        if (day.isAfter(end)) break;
-        total += salesByDay[DateFormat('yyyy-MM-dd').format(day)] ?? 0;
-        day = day.add(const Duration(days: 1));
-      }
-      final weekEnd = day.subtract(const Duration(days: 1));
-      buckets.add(_ChartBucket(
-        label: DateFormat('d/M').format(weekStart),
-        caption:
-            '${DateFormat('d/M').format(weekStart)}–${DateFormat('d/M').format(weekEnd)}',
-        value: total,
-      ));
-      cursor = day;
-    }
-    return buckets;
-  }
-
-  double _barHeight(int value, int top) {
-    if (value <= 0) return 3;
-    final height = value / top * 100;
-    return height < 3 ? 3 : height;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final buckets = _buckets();
-    if (buckets.isEmpty) return const SizedBox.shrink();
+    final fmt = NumberFormat.decimalPattern('id');
+    final isSingleDay = from.year == to.year && from.month == to.month && from.day == to.day;
 
-    var total = 0;
-    var maxValue = 0;
-    var peakIndex = 0;
-    for (var i = 0; i < buckets.length; i++) {
-      total += buckets[i].value;
-      if (buckets[i].value > maxValue) {
-        maxValue = buckets[i].value;
-        peakIndex = i;
+    final List<Map<String, dynamic>> chartData = [];
+    int maxSales = 0;
+
+    if (isSingleDay) {
+      // Mode Per Jam (00:00 - 23:00)
+      final Map<String, int> hourlyMap = {
+        for (var h in hourlySales) h['hour'] as String: (h['sales'] as num).toInt()
+      };
+      for (int i = 0; i < 24; i++) {
+        final hStr = i.toString().padLeft(2, '0');
+        final sales = hourlyMap[hStr] ?? 0;
+        if (sales > maxSales) maxSales = sales;
+        chartData.add({
+          'date': hStr,
+          'label': hStr, // FIXED: Removed unnecessary interpolation
+          'sales': sales,
+        });
+      }
+    } else {
+      // Mode Harian
+      final Map<String, int> salesMap = {
+        for (var d in dailySales) d['date'] as String: (d['sales'] as num).toInt()
+      };
+
+      List<DateTime> days = [];
+      DateTime current = DateTime(from.year, from.month, from.day);
+      final end = DateTime(to.year, to.month, to.day);
+      
+      while (current.isBefore(end) || current.isAtSameMomentAs(end)) {
+        days.add(current);
+        current = current.add(const Duration(days: 1));
+      }
+
+      // FIXED: Removed unused local variable 'isTrimmed'
+      if (days.length > 15) {
+        days = days.sublist(days.length - 15);
+      }
+
+      for (var day in days) {
+        final dateStr = DateFormat('yyyy-MM-dd').format(day);
+        final sales = salesMap[dateStr] ?? 0;
+        if (sales > maxSales) maxSales = sales;
+        
+        chartData.add({
+          'date': dateStr,
+          'label': DateFormat('dd').format(day),
+          'sales': sales,
+        });
       }
     }
-    final top = maxValue <= 0 ? 1 : maxValue;
-    final selected =
-        _selected != null && _selected! >= 0 && _selected! < buckets.length
-            ? _selected
-            : null;
-    final readout = selected == null
-        ? 'Puncak: ${buckets[peakIndex].caption} · ${_rp(buckets[peakIndex].value)}'
-        : '${buckets[selected].caption} · ${_rp(buckets[selected].value)}';
-    final labelStep = (buckets.length / 8).ceil();
-    final showLegendNote = _weekly;
+
+    if (maxSales == 0) maxSales = 1;
+    final isSingleData = chartData.length == 1;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -159,163 +83,82 @@ class _ReportsChartState extends State<_ReportsChart> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(
-                _singleDay ? Icons.access_time : Icons.bar_chart,
-                color: AppTheme.primaryColor,
-                size: 18,
-              ),
-              const SizedBox(width: 6),
-              const Expanded(
-                child: Text(
-                  'Grafik Penjualan',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textColor,
+              Row(
+                children: [
+                  Icon(isSingleDay ? Icons.access_time : Icons.bar_chart, color: AppTheme.primaryColor, size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    isSingleDay ? 'GRAFIK PENJUALAN (PER JAM)' : 'GRAFIK PENJUALAN',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      color: AppTheme.textLightColor,
+                    ),
                   ),
-                ),
+                ],
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(4),
+              if (!isSingleDay && chartData.length >= 15)
+                const Text(
+                  '15 Hari Terakhir',
+                  style: TextStyle(fontSize: 10, color: AppTheme.textLightColor),
                 ),
-                child: Text(
-                  _unitLabel,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Total ${_rp(total)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textColor,
-                  ),
-                ),
-              ),
-              Text(
-                'Tertinggi ${_rp(maxValue)}',
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppTheme.textLightColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            readout,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           SizedBox(
-            height: 132,
+            height: 120,
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 46,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: isSingleData 
+                  ? MainAxisAlignment.center 
+                  : MainAxisAlignment.spaceEvenly,
+              children: chartData.map((d) {
+                final sales = d['sales'] as int;
+                final double ratio = sales / maxSales;
+                
+                final double rawHeight = ratio * 100;
+                final double barHeight = rawHeight < 4.0 ? 4.0 : rawHeight;
+
+                // Pada mode per jam, label hanya ditampilkan setiap 6 jam agar tidak sesak
+                final int hourInt = int.tryParse(d['label'] as String) ?? 0;
+                final showLabel = !isSingleDay || (hourInt % 6 == 0);
+
+                final barContent = Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1.0),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(_rpRingkas(top),
-                          style: const TextStyle(
-                              fontSize: 9, color: AppTheme.textLightColor)),
-                      Text(_rpRingkas(top ~/ 2),
-                          style: const TextStyle(
-                              fontSize: 9, color: AppTheme.textLightColor)),
-                      const Text('0',
-                          style: TextStyle(
-                              fontSize: 9, color: AppTheme.textLightColor)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < buckets.length; i++)
-                        Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => setState(
-                              () => _selected = selected == i ? null : i,
-                            ),
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 1),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Container(
-                                    height: _barHeight(buckets[i].value, top),
-                                    decoration: BoxDecoration(
-                                      color: buckets[i].value <= 0
-                                          ? const Color(0xFFE2E8F0)
-                                          : selected == i
-                                              ? Colors.orange.shade800
-                                              : AppTheme.primaryColor
-                                                  .withOpacity(0.45),
-                                      borderRadius:
-                                          const BorderRadius.vertical(
-                                              top: Radius.circular(2)),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  SizedBox(
-                                    height: 12,
-                                    child: (i % labelStep == 0 ||
-                                            i == buckets.length - 1)
-                                        ? Text(
-                                            buckets[i].label,
-                                            style: const TextStyle(
-                                              fontSize: 8,
-                                              color:
-                                                  AppTheme.textLightColor,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                ],
-                              ),
-                            ),
+                      Tooltip(
+                        message: isSingleDay 
+                            ? 'Jam ${d['label']}:00 — Rp ${fmt.format(sales)}'
+                            : 'Tgl ${d['label']}: Rp ${fmt.format(sales)}',
+                        child: Container(
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: sales > 0 ? AppTheme.primaryColor : const Color(0xFFE2E8F0),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 4),
+                      if (showLabel)
+                        Text(
+                          isSingleDay ? '${d['label']}' : d['label'] as String,
+                          style: const TextStyle(fontSize: 9, color: AppTheme.textLightColor),
+                        )
+                      else
+                        const SizedBox(height: 11), // spacer agar sejajar
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            showLegendNote
-                ? 'Rentang panjang ditampilkan per minggu supaya semua hari '
-                    'tetap terwakili. Ketuk batang untuk melihat nominalnya.'
-                : 'Ketuk batang untuk melihat nominalnya.',
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppTheme.textLightColor,
-              height: 1.3,
+                );
+
+                return isSingleData
+                    ? SizedBox(width: 64, child: barContent)
+                    : Expanded(child: barContent);
+              }).toList(),
             ),
           ),
         ],
