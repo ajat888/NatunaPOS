@@ -2,9 +2,8 @@ part of '../reports_screen.dart';
 
 class _ReportsHeader extends StatelessWidget {
   final ReportSummary summary;
-  final ReportSummary? previous;
 
-  const _ReportsHeader({required this.summary, required this.previous});
+  const _ReportsHeader({required this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +25,14 @@ class _ReportsHeader extends StatelessWidget {
     final result = summary.netProfit - fixedCost;
     final isProfit = result >= 0;
     final color = isProfit ? Colors.green.shade700 : AppTheme.dangerColor;
-    final caption = !hasFixed
-        ? 'Biaya tetap belum diisi di Pengaturan'
-        : isProfit
-            ? 'Untung setelah biaya tetap'
-            : 'Rugi setelah biaya tetap';
+    final totalBiaya = summary.totalHpp + summary.totalExpenses + fixedCost;
+    final caption = hasFixed
+        ? (isProfit
+            ? 'Untung bersih setelah biaya tetap'
+            : 'Rugi setelah biaya tetap')
+        : (isProfit
+            ? 'Untung belum termasuk biaya tetap'
+            : 'Rugi belum termasuk biaya tetap');
     final warning = _warningBanner(fixedCost, result);
 
     return Column(
@@ -99,24 +101,13 @@ class _ReportsHeader extends StatelessWidget {
               const SizedBox(height: 12),
               const Divider(height: 1, color: Color(0xFFE2E8F0)),
               const SizedBox(height: 12),
-              _line('Pemasukan', _rp(summary.totalSales)),
-              _line('(-) Modal bahan', _rp(summary.totalHpp), danger: true),
-              _line(
-                '(-) Pengeluaran lain',
-                _rp(summary.totalExpenses),
-                danger: true,
-              ),
-              _line(
-                hasFixed ? '(-) Biaya tetap' : '(-) Biaya tetap (belum diisi)',
-                _rp(fixedCost),
-                danger: true,
-              ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
-              _line('= Hasil', _rp(result), bold: true, danger: !isProfit),
+              _line('Penjualan', _rp(summary.totalSales)),
+              _line('Total biaya', _rp(totalBiaya), danger: true),
+              _line('Uang tunai di laci', _rp(summary.cashExpected)),
               const SizedBox(height: 8),
               Text(
-                'Uang tunai di laci ${_rp(summary.cashExpected)}, belum dipotong '
-                'belanja. QRIS ${_rp(summary.qrisTotal)} masuk ke rekening.',
+                'Uang tunai belum dipotong belanja bahan. QRIS '
+                '${_rp(summary.qrisTotal)} masuk ke rekening.',
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppTheme.textLightColor,
@@ -136,7 +127,7 @@ class _ReportsHeader extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.help_outline, size: 14),
                   label: const Text(
-                    'Apa bedanya untung, pemasukan, dan uang di laci?',
+                    'Apa bedanya penjualan, untung, dan uang di laci?',
                     style: TextStyle(fontSize: 12),
                   ),
                 ),
@@ -212,14 +203,30 @@ class _ReportsHeader extends StatelessWidget {
     }
     if (result < 0) {
       final biaya = summary.totalHpp + summary.totalExpenses + fixedCost;
+      final suffix =
+          fixedCost > 0 ? ' setelah biaya tetap' : ' sebelum biaya tetap';
       return _banner(
         icon: Icons.warning_amber_rounded,
         color: AppTheme.dangerColor,
-        title: 'Periode ini rugi ${_rp(-result)} setelah biaya tetap',
+        title: 'Periode ini rugi ${_rp(-result)}$suffix',
         message:
             'Total biaya ${_rp(biaya)} lebih besar dari pemasukan '
             '${_rp(summary.totalSales)}.${_topExpenseText()} '
             'Kurangi pengeluaran atau naikkan harga jual.',
+      );
+    }
+    if (summary.totalStockPurchases == 0 &&
+        summary.totalHpp > 0 &&
+        !summary.hasStockCategory) {
+      return _banner(
+        icon: Icons.warning_amber_rounded,
+        color: Colors.orange.shade800,
+        title: 'Belanja bahan belum tercatat',
+        message:
+            'Belanja bahan Rp 0, padahal modal bahan yang terjual '
+            '${_rp(summary.totalHpp)}. Kemungkinan bahan dibeli lewat kategori '
+            'pengeluaran biasa. Tandai kategori itu sebagai belanja bahan di '
+            'Pengaturan kategori.',
       );
     }
     if (summary.totalExpenses * 3 > summary.totalSales) {

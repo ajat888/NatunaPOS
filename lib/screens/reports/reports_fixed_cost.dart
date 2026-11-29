@@ -10,11 +10,11 @@ class _ReportsFixedCost extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
       valueListenable: FixedCostSettings.instance.monthly,
-      builder: (context, monthly, _) => _buildCard(monthly),
+      builder: (context, monthly, _) => _buildCard(context, monthly),
     );
   }
 
-  Widget _buildCard(int monthly) {
+  Widget _buildCard(BuildContext context, int monthly) {
     final decoration = BoxDecoration(
       color: AppTheme.surfaceColor,
       borderRadius: BorderRadius.circular(8),
@@ -29,7 +29,7 @@ class _ReportsFixedCost extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Biaya Tetap (sewa, listrik, gaji)',
+              'Target biaya tetap belum bisa dihitung',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -38,8 +38,8 @@ class _ReportsFixedCost extends StatelessWidget {
             ),
             SizedBox(height: 4),
             Text(
-              'Isi biaya tetap bulanan di Pengaturan supaya aplikasi bisa '
-              'menghitung titik impas dan sisa target bulan ini.',
+              'Isi biaya tetap bulanan (sewa, listrik, gaji) di Pengaturan '
+              'supaya aplikasi bisa menghitung titik impas dan target bulan ini.',
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.textLightColor,
@@ -80,83 +80,106 @@ class _ReportsFixedCost extends StatelessWidget {
     final grossMargin = summary.totalSales > 0
         ? summary.grossProfit * 100 / summary.totalSales
         : 0.0;
+    final subtitle = reached
+        ? 'Biaya tetap tertutup untuk periode ini'
+        : '$percent% tertutup · kurang ${_rp(gap)}';
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: decoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.account_balance_outlined,
-                  size: 18, color: AppTheme.primaryColor),
-              SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Biaya Tetap (sewa, listrik, gaji)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Biaya tetap untuk $days hari: ${_rp(fixedCost)}. '
-            'Angka ini dari biaya bulanan yang diisi di Pengaturan.',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textLightColor,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 10,
-              backgroundColor: const Color(0xFFE2E8F0),
-              color: reached ? Colors.green : AppTheme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${_rp(covered)} dari ${_rp(fixedCost)} tertutup ($percent%)',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: const Text(
+            'Target biaya tetap',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
               color: AppTheme.textColor,
             ),
           ),
-          const SizedBox(height: 10),
-          _row(
-            reached ? 'Status' : 'Kekurangan untung untuk menutup biaya tetap',
-            reached ? 'Biaya tetap tertutup' : _rp(gap),
-            danger: !reached,
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: reached ? Colors.green.shade700 : AppTheme.dangerColor,
+            ),
           ),
-          if (!reached && revenueNeed != null) ...[
-            _row('Perkiraan (estimasi) pemasukan yang masih perlu ditambah',
-                _rp(revenueNeed)),
-            const SizedBox(height: 4),
+          iconColor: AppTheme.primaryColor,
+          collapsedIconColor: AppTheme.textLightColor,
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Text(
-              'Ini estimasi, bukan target pasti. Dihitung dengan persentase '
-              'untung kotor ${grossMargin.toStringAsFixed(0)}% dari pemasukan.',
+              'Biaya tetap untuk $days hari: ${_rp(fixedCost)}. '
+              'Angka ini dari biaya bulanan yang diisi di Pengaturan.',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textLightColor,
                 height: 1.35,
               ),
             ),
-          ],
-          if (!reached && revenueNeed == null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 10,
+                backgroundColor: const Color(0xFFE2E8F0),
+                color: reached ? Colors.green : AppTheme.primaryColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${_rp(covered)} dari ${_rp(fixedCost)} tertutup ($percent%)',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textColor,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _row(
+              reached ? 'Status' : 'Kekurangan untung untuk menutup biaya tetap',
+              reached ? 'Biaya tetap tertutup' : _rp(gap),
+              danger: !reached,
+            ),
+            if (!reached && revenueNeed != null) ...[
+              _row(
+                'Perkiraan (estimasi) pemasukan yang masih perlu ditambah',
+                _rp(revenueNeed),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ini estimasi, bukan target pasti. Dihitung dengan persentase '
+                'untung kotor ${grossMargin.toStringAsFixed(0)}% dari pemasukan.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textLightColor,
+                  height: 1.35,
+                ),
+              ),
+            ],
+            if (!reached && revenueNeed == null) ...[
+              const SizedBox(height: 4),
+              const Text(
+                'Belum bisa dihitung: untung kotor periode ini masih nol atau minus.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textLightColor,
+                  height: 1.35,
+                ),
+              ),
+            ],
+            if (monthToDate != null) ...[
+              const Divider(height: 24, color: Color(0xFFE2E8F0)),
+              _monthToDateSection(monthly),
+            ],
+            const SizedBox(height: 12),
             const Text(
-              'Belum bisa dihitung: untung kotor periode ini masih nol atau minus.',
+              'Sewa, listrik, dan gaji hanya dicatat di Pengaturan biaya tetap, '
+              'jangan juga di Pengeluaran. Kalau dicatat di dua tempat, angkanya '
+              'terhitung dua kali.',
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.textLightColor,
@@ -164,22 +187,7 @@ class _ReportsFixedCost extends StatelessWidget {
               ),
             ),
           ],
-          if (monthToDate != null) ...[
-            const Divider(height: 24, color: Color(0xFFE2E8F0)),
-            _monthToDateSection(monthly),
-          ],
-          const SizedBox(height: 12),
-          const Text(
-            'Sewa, listrik, dan gaji hanya dicatat di Pengaturan biaya tetap, '
-            'jangan juga di Pengeluaran. Kalau dicatat di dua tempat, angkanya '
-            'terhitung dua kali.',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppTheme.textLightColor,
-              height: 1.35,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

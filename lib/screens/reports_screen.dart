@@ -14,7 +14,6 @@ import '../services/report_service.dart';
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_header.dart';
 part 'reports/reports_fixed_cost.dart';
-part 'reports/reports_cash_out.dart';
 part 'reports/reports_profit_details.dart';
 part 'reports/reports_chart.dart';
 part 'reports/reports_top_products.dart';
@@ -56,7 +55,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   DateTime _to = _todayStart();
   ReportPreset _preset = ReportPreset.today;
   ReportSummary? _summary;
-  ReportSummary? _previous;
   ReportSummary? _monthToDate;
   bool _isLoading = true;
   bool _showAnalysis = false;
@@ -146,13 +144,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-  Future<ReportSummary?> _loadPrevious() {
-    final days = _to.difference(_from).inDays + 1;
-    final prevTo = _from.subtract(const Duration(days: 1));
-    final prevFrom = prevTo.subtract(Duration(days: days - 1));
-    return ReportService.instance.buildReport(from: prevFrom, to: prevTo);
-  }
-
   Future<ReportSummary> _loadMonthToDate() {
     final now = DateTime.now();
     return ReportService.instance.buildReport(
@@ -167,12 +158,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final current =
           await ReportService.instance.buildReport(from: _from, to: _to);
-      final previous = await _safeLoad(_loadPrevious);
       final monthToDate = _isToToday ? await _safeLoad(_loadMonthToDate) : null;
       if (!mounted) return;
       setState(() {
         _summary = current;
-        _previous = previous;
         _monthToDate = monthToDate;
         _isLoading = false;
       });
@@ -382,14 +371,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
         summary.dailySales.isNotEmpty || summary.hourlySales.isNotEmpty;
     final hasMenu = summary.topProducts.isNotEmpty;
     return [
-      _ReportsHeader(summary: summary, previous: _previous),
+      _ReportsHeader(summary: summary),
       const SizedBox(height: 12),
       _ReportsFixedCost(
         summary: summary,
         monthToDate: _isToToday ? _monthToDate : null,
       ),
       const SizedBox(height: 12),
-      _ReportsCashOut(summary: summary),
+      _ReportsProfitDetails(summary: summary),
       const SizedBox(height: 12),
       _sectionToggle(
         icon: Icons.bar_chart,
@@ -413,8 +402,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         if (hasMenu) const SizedBox(height: 12),
         _ReportsMarginTable(products: summary.topProducts),
       ],
-      const SizedBox(height: 12),
-      _ReportsProfitDetails(summary: summary),
       const SizedBox(height: 12),
       _ReportsLists(summary: summary),
     ];
