@@ -24,7 +24,7 @@ class _ReportsProfitDetails extends StatelessWidget {
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           subtitle: const Text(
-            'Dari pemasukan sampai untung sebelum biaya tetap'
+            'Dari pemasukan sampai untung sebelum biaya tetap',
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           iconColor: AppTheme.primaryColor,

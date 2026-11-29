@@ -57,109 +57,6 @@ class _ReportsFixedCost extends StatelessWidget {
       to: summary.to,
     );
     final profit = summary.netProfit;
-    final gap = fixedCost - profit;
-    final reached = gap <= 0;
-    final ratio = FixedCostMath.coverageRatio(
-      fixedCost: fixedCost,
-      profit: profit,
-    );
-    final percent = FixedCostMath.coveragePercent(
-      fixedCost: fixedCost,
-      profit: profit,
-    );
-    final covered =
-        profit > 0 ? (profit < fixedCost ? profit : fixedCost) : 0;
-    final revenueNeed = reached
-        ? 0
-        : FixedCostMath.revenueToCloseGap(
-            gap: gap,
-            grossProfit: summary.grossProfit,
-            sales: summary.totalSales,
-          );
-    final days = summary.to.difference(summary.from).inDays + 1;
-    final grossMargin = summary.totalSales > 0
-        ? summary.grossProfit * 100 / summary.totalSales
-        : 0.0;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: decoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.account_balance_outlined,
-                  size: 18, color: AppTheme.primaryColor),
-              SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Biaya Tetap (sewa, listrik, gaji)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Bagian biaya tetap untuk $days hari yang dipilih: ${_rp(fixedCost)}. '
-            'Angka di kartu ini memakai untung bersih, bukan pemasukan.',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textLightColor,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-  Widget _buildCard(int monthly) {
-    final decoration = BoxDecoration(
-      color: AppTheme.surfaceColor,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
-    );
-
-    if (monthly <= 0) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: decoration,
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Biaya Tetap (sewa, listrik, gaji)',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textColor,
-              ),
-            ),
-            SizedBox(height: 4),
-            Text(
-              'Isi biaya tetap bulanan di Pengaturan supaya aplikasi bisa '
-              'menghitung titik impas dan sisa target bulan ini.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppTheme.textLightColor,
-                height: 1.35,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final fixedCost = FixedCostMath.share(
-      monthly: monthly,
-      from: summary.from,
-      to: summary.to,
-    );
-    final profit = summary.netProfit;
     final afterFixed = profit - fixedCost;
     final gap = fixedCost - profit;
     final reached = gap <= 0;
@@ -331,8 +228,11 @@ class _ReportsFixedCost extends StatelessWidget {
         const SizedBox(height: 8),
         _row('Sisa hari', '$remainingDays hari'),
         _row('Biaya tetap bulan ini', _rp(monthly)),
-        _row('Untung sebelum biaya tetap (sampai hari ini)', _rp(mtdProfit),
-             danger: mtdProfit < 0),
+        _row(
+          'Untung sebelum biaya tetap (sampai hari ini)',
+          _rp(mtdProfit),
+          danger: mtdProfit < 0,
+        ),
         if (mtdGap > 0) ...[
           _row('Kekurangan setelah biaya tetap', _rp(mtdGap), danger: true),
           if (revenueNeed != null) ...[
@@ -359,7 +259,7 @@ class _ReportsFixedCost extends StatelessWidget {
               'Angka "perlu masuk per hari" adalah pemasukan per hari, bukan '
               'untung. Perkiraan memakai persentase untung kotor bulan ini.',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: AppTheme.textLightColor,
                 height: 1.35,
               ),
