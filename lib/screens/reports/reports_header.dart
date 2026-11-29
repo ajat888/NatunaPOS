@@ -8,11 +8,30 @@ class _ReportsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final profit = summary.netProfit;
-    final isProfit = profit >= 0;
+    return ValueListenableBuilder<int>(
+      valueListenable: FixedCostSettings.instance.monthly,
+      builder: (context, monthly, _) => _buildCard(context, monthly),
+    );
+  }
+
+  Widget _buildCard(BuildContext context, int monthly) {
+    final hasFixed = monthly > 0;
+    final fixedCost = hasFixed
+        ? FixedCostMath.share(
+            monthly: monthly,
+            from: summary.from,
+            to: summary.to,
+          )
+        : 0;
+    final result = summary.netProfit - fixedCost;
+    final isProfit = result >= 0;
     final color = isProfit ? Colors.green.shade700 : AppTheme.dangerColor;
-    final comparison = _comparisonText();
-    final warning = _warningBanner();
+    final caption = !hasFixed
+        ? 'Biaya tetap belum diisi di Pengaturan'
+        : isProfit
+            ? 'Untung setelah biaya tetap'
+            : 'Rugi setelah biaya tetap';
+    final warning = _warningBanner(fixedCost, result);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,9 +81,7 @@ class _ReportsHeader extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                isProfit
-                    ? 'Untung sebelum biaya tetap'
-                    : 'Rugi sebelum biaya tetap',
+                caption,
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppTheme.textLightColor,
@@ -72,59 +89,41 @@ class _ReportsHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                _rp(profit.abs()),
+                _rp(result.abs()),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: color,
                 ),
               ),
-              if (comparison != null) ...[
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      isProfit ? Icons.trending_up : Icons.trending_down,
-                      size: 14,
-                      color: AppTheme.textLightColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        comparison,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textLightColor,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 12),
               const Divider(height: 1, color: Color(0xFFE2E8F0)),
               const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _metric(
-                    label: 'Pemasukan',
-                    value: _rp(summary.totalSales),
-                    note: summary.qrisTotal > 0
-                        ? 'Termasuk QRIS ${_rp(summary.qrisTotal)}'
-                        : 'Dari semua cara bayar',
-                  ),
-                  const SizedBox(width: 12),
-                  _metric(
-                    label: 'Uang tunai masuk',
-                    value: _rp(summary.cashExpected),
-                    note: 'Hanya tunai, belum dipotong belanja',
-                  ),
-                ],
+              _line('Pemasukan', _rp(summary.totalSales)),
+              _line('(-) Modal bahan', _rp(summary.totalHpp), danger: true),
+              _line(
+                '(-) Pengeluaran lain',
+                _rp(summary.totalExpenses),
+                danger: true,
               ),
+              _line(
+                hasFixed ? '(-) Biaya tetap' : '(-) Biaya tetap (belum diisi)',
+                _rp(fixedCost),
+                danger: true,
+              ),
+              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              _line('= Hasil', _rp(result), bold: true, danger: !isProfit),
               const SizedBox(height: 8),
+              Text(
+                'Uang tunai di laci ${_rp(summary.cashExpected)}, belum dipotong '
+                'belanja. QRIS ${_rp(summary.qrisTotal)} masuk ke rekening.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textLightColor,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 4),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -168,65 +167,26 @@ class _ReportsHeader extends StatelessWidget {
     );
   }
 
-  Widget _metric({
-    required String label,
-    required String value,
-    required String note,
+  Widget _line(
+    String label,
+    String value, {
+    bool danger = false,
+    bool bold = false,
   }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final style = TextStyle(
+      fontSize: 13,
+      fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+      color: danger ? AppTheme.dangerColor : AppTheme.textColor,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppTheme.textLightColor,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textColor,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            note,
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppTheme.textLightColor,
-              height: 1.25,
-            ),
-          ),
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
         ],
       ),
     );
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  String? _comparisonText() {
-    if (_isSameDay(summary.to, DateTime.now())) {
-      return 'Perbandingan muncul setelah hari ini selesai';
-    }
-    final prev = previous;
-    if (prev == null) return 'Belum ada data pembanding';
-    if (prev.totalTransactions == 0 &&
-        prev.totalSales == 0 &&
-        prev.netProfit == 0) {
-      return 'Belum ada data pembanding';
-    }
-    final days = summary.to.difference(summary.from).inDays + 1;
-    final range = days == 1 ? 'hari sebelumnya' : '$days hari sebelumnya';
-    final diff = summary.netProfit - prev.netProfit;
-    if (diff == 0) return 'Untung sama dengan $range';
-    final direction = diff > 0 ? 'lebih tinggi' : 'lebih rendah';
-    return 'Untung ${_rp(diff.abs())} $direction dari $range';
   }
 
   String _topExpenseText() {
@@ -237,7 +197,7 @@ class _ReportsHeader extends StatelessWidget {
     return ' Pengeluaran terbesar: ${top.itemName} (${_rp(top.amount)}).';
   }
 
-  Widget? _warningBanner() {
+  Widget? _warningBanner(int fixedCost, int result) {
     if (summary.totalTransactions == 0) {
       final belanja = summary.totalExpenses + summary.totalStockPurchases;
       if (belanja <= 0) return null;
@@ -250,16 +210,16 @@ class _ReportsHeader extends StatelessWidget {
             'Pastikan penjualan memang belum terjadi, bukan belum tercatat.',
       );
     }
-    if (summary.netProfit < 0) {
-      final biaya = summary.totalSales - summary.netProfit;
+    if (result < 0) {
+      final biaya = summary.totalHpp + summary.totalExpenses + fixedCost;
       return _banner(
         icon: Icons.warning_amber_rounded,
         color: AppTheme.dangerColor,
-        title: 'Sebelum biaya tetap sudah rugi ${_rp(-summary.netProfit)}',
+        title: 'Periode ini rugi ${_rp(-result)} setelah biaya tetap',
         message:
-            'Biaya ${_rp(biaya)} lebih besar dari pemasukan ${_rp(summary.totalSales)}.'
-            '${_topExpenseText()} Kurangi pengeluaran atau naikkan harga jual. '
-            'Hasil setelah sewa, listrik, dan gaji ada di kartu Biaya Tetap.',
+            'Total biaya ${_rp(biaya)} lebih besar dari pemasukan '
+            '${_rp(summary.totalSales)}.${_topExpenseText()} '
+            'Kurangi pengeluaran atau naikkan harga jual.',
       );
     }
     if (summary.totalExpenses * 3 > summary.totalSales) {

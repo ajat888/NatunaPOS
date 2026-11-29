@@ -35,7 +35,7 @@ class _ReportsCashOut extends StatelessWidget {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Uang Keluar dari Laci',
+                  'Uang keluar dari laci',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -47,9 +47,9 @@ class _ReportsCashOut extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Uang yang benar-benar keluar untuk belanja dan biaya lain. '
-            'Ini bukan pengurang untung yang sama, karena belanja bahan sudah '
-            'dihitung lewat modal menu yang terjual.',
+            'Uang yang benar-benar keluar dari laci. Belanja bahan dihitung '
+            'saat dibeli, modal bahan dihitung saat menu terjual. Keduanya '
+            'berbeda, jadi tidak dijumlahkan.',
             style: TextStyle(
               fontSize: 12,
               color: AppTheme.textLightColor,
@@ -69,7 +69,7 @@ class _ReportsCashOut extends StatelessWidget {
             Text(
               _stockText(selisihStok),
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: AppTheme.textLightColor,
                 height: 1.35,
               ),
@@ -77,9 +77,10 @@ class _ReportsCashOut extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           const Text(
-            'Belum termasuk biaya tetap (gaji, sewa) yang diisi di Pengaturan.',
+            'Biaya tetap (gaji, sewa, listrik) tidak ada di sini. Lihat kartu '
+            'Biaya Tetap.',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               color: AppTheme.textLightColor,
               height: 1.35,
             ),
@@ -106,12 +107,11 @@ class _ReportsCashOut extends StatelessWidget {
           Expanded(
             child: Text(
               'Belanja bahan tercatat Rp 0, padahal modal bahan yang terjual '
-              '${_rp(summary.totalHpp)}. Kalau bahan dibeli lewat kategori '
-              'pengeluaran biasa, tandai kategori itu sebagai belanja bahan. '
-              'Kalau tidak, biaya bahan terhitung dua kali dan untung bersih '
-              'terlihat lebih kecil dari sebenarnya.',
+              '${_rp(summary.totalHpp)}. Kemungkinan bahan dibeli lewat kategori '
+              'pengeluaran biasa. Tandai kategori itu sebagai belanja bahan di '
+              'Pengaturan kategori.',
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: AppTheme.textColor,
                 height: 1.35,
               ),
