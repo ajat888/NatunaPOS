@@ -20,19 +20,22 @@ class _ReportsProfitDetails extends StatelessWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           title: const Text(
-            'Rincian perhitungan untung',
+            'Cara hitung untung',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           subtitle: const Text(
-            'Dari pemasukan sampai untung sebelum biaya tetap',
+            'Dari penjualan sampai untung bersih',
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           iconColor: AppTheme.primaryColor,
           collapsedIconColor: AppTheme.textLightColor,
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: _details(context, avgTx),
+            ValueListenableBuilder<int>(
+              valueListenable: FixedCostSettings.instance.monthly,
+              builder: (context, monthly, _) =>
+                  _details(context, monthly, avgTx),
             ),
           ],
         ),
@@ -40,7 +43,15 @@ class _ReportsProfitDetails extends StatelessWidget {
     );
   }
 
-  Widget _details(BuildContext context, int avgTx) {
+  Widget _details(BuildContext context, int monthly, int avgTx) {
+    final fixedCost = monthly > 0
+        ? FixedCostMath.share(
+            monthly: monthly,
+            from: summary.from,
+            to: summary.to,
+          )
+        : 0;
+    final bersih = summary.netProfit - fixedCost;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,7 +59,7 @@ class _ReportsProfitDetails extends StatelessWidget {
           children: [
             const Expanded(
               child: Text(
-                'CARA MENGHITUNG UNTUNG',
+                'CARA MENGHITUNG',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -72,7 +83,7 @@ class _ReportsProfitDetails extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _row('Pemasukan', _rp(summary.totalSales), bold: true),
+        _row('Penjualan', _rp(summary.totalSales), bold: true),
         if (summary.totalSales > 0) ...[
           const SizedBox(height: 8),
           _buildProgressBar(summary),
@@ -121,15 +132,27 @@ class _ReportsProfitDetails extends StatelessWidget {
           _rp(summary.netProfit),
           bold: true,
           danger: summary.netProfit < 0,
-          positive: summary.netProfit >= 0,
+        ),
+        const Divider(height: 20, color: Color(0xFFE2E8F0)),
+        _row(
+          monthly > 0
+              ? '(-) Biaya tetap periode ini'
+              : '(-) Biaya tetap (belum diisi)',
+          _rp(fixedCost),
+          danger: true,
+        ),
+        const SizedBox(height: 4),
+        _row(
+          '= Untung bersih',
+          _rp(bersih),
+          bold: true,
+          danger: bersih < 0,
+          positive: bersih >= 0,
         ),
         const SizedBox(height: 6),
-        Text(
-          summary.netProfit >= 0
-              ? 'Ini untung sebelum biaya tetap (sewa, listrik, gaji) yang diisi '
-                  'di Pengaturan. Lihat kartu Biaya Tetap di atas.'
-              : 'Biaya lebih besar dari pemasukan pada periode ini.',
-          style: const TextStyle(
+        const Text(
+          'Untung bersih inilah angka yang tampil di kartu atas.',
+          style: TextStyle(
             fontSize: 11,
             color: AppTheme.textLightColor,
             height: 1.35,
@@ -137,7 +160,7 @@ class _ReportsProfitDetails extends StatelessWidget {
         ),
         const Divider(height: 24, color: Color(0xFFE2E8F0)),
         const Text(
-          'UANG TUNAI, BELANJA, DAN PEMBATALAN',
+          'UANG KELUAR, BELANJA, DAN PEMBATALAN',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -146,6 +169,11 @@ class _ReportsProfitDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        _row(
+          'Total uang keluar dari laci',
+          _rp(summary.totalStockPurchases + summary.totalExpenses),
+        ),
+        const SizedBox(height: 4),
         _row(
           'Belanja bahan (tidak mengurangi untung lagi)',
           _rp(summary.totalStockPurchases),
