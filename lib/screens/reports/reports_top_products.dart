@@ -21,8 +21,8 @@ class _ReportsTopProducts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.star, color: Colors.amber, size: 18),
               SizedBox(width: 6),
               Text(

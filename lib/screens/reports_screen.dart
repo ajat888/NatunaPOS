@@ -138,7 +138,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     unawaited(_load());
   }
 
-  Future<ReportSummary?> _safeLoad(Future<ReportSummary> Function() task) async {
+  Future<ReportSummary?> _safeLoad(Future<ReportSummary?> Function() task) async {
     try {
       return await task();
     } catch (_) {

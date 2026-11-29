@@ -25,9 +25,9 @@ class _ReportsFixedCost extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: decoration,
-        child: Column(
+        child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Biaya Tetap (sewa, listrik, gaji)',
               style: TextStyle(
@@ -87,8 +87,8 @@ class _ReportsFixedCost extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.account_balance_outlined,
                   size: 18, color: AppTheme.primaryColor),
               SizedBox(width: 6),

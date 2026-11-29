@@ -142,12 +142,12 @@ class _ReportsHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Row(
+              const Row(
                 children: [
-                  const Icon(Icons.auto_awesome,
+                  Icon(Icons.auto_awesome,
                       size: 12, color: AppTheme.textLightColor),
-                  const SizedBox(width: 4),
-                  const Expanded(
+                  SizedBox(width: 4),
+                  Expanded(
                     child: Text(
                       'Butuh saran? Ketuk ikon ✨ di kanan atas untuk Analisis AI.',
                       style: TextStyle(

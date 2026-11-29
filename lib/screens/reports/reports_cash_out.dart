@@ -28,8 +28,8 @@ class _ReportsCashOut extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.shopping_cart_outlined,
                   size: 18, color: AppTheme.primaryColor),
               SizedBox(width: 6),
