@@ -1,40 +1,5 @@
 part of '../reports_screen.dart';
 
-Widget _buildProgressBar(ReportSummary summary) {
-  final hpp = summary.totalHpp.clamp(0, summary.totalSales);
-  final exp = summary.totalExpenses.clamp(0, summary.totalSales - hpp);
-  final profit = summary.netProfit > 0
-      ? summary.netProfit.clamp(0, summary.totalSales - hpp - exp)
-      : 0;
-
-  return Container(
-    height: 10,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(5),
-      color: const Color(0xFFE2E8F0),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(5),
-      child: Row(
-        children: [
-          if (hpp > 0)
-            Expanded(
-                flex: hpp,
-                child: Container(color: AppTheme.dangerColor)),
-          if (exp > 0)
-            Expanded(
-                flex: exp,
-                child: Container(color: Colors.orange.shade800)),
-          if (profit > 0)
-            Expanded(
-                flex: profit,
-                child: Container(color: Colors.green.shade700)),
-        ],
-      ),
-    ),
-  );
-}
-
 Widget _row(
   String label,
   String value, {

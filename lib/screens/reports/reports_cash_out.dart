@@ -2,6 +2,7 @@ part of '../reports_screen.dart';
 
 class _ReportsCashOut extends StatelessWidget {
   final ReportSummary summary;
+
   const _ReportsCashOut({required this.summary});
 
   @override
@@ -11,7 +12,6 @@ class _ReportsCashOut extends StatelessWidget {
     if (belanjaBahan <= 0 && pengeluaranLain <= 0) {
       return const SizedBox.shrink();
     }
-    final fmt = NumberFormat.decimalPattern('id');
     final total = belanjaBahan + pengeluaranLain;
     final selisihStok = belanjaBahan - summary.totalHpp;
     final perluTanda = belanjaBahan == 0 &&
@@ -28,46 +28,68 @@ class _ReportsCashOut extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Uang Keluar Periode Ini',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textColor,
-            ),
+          Row(
+            children: const [
+              Icon(Icons.shopping_cart_outlined,
+                  size: 18, color: AppTheme.primaryColor),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Uang Keluar dari Laci',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textColor,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           const Text(
-            'Termasuk belanja bahan, yang biayanya sudah masuk modal per menu.',
-            style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+            'Uang yang benar-benar keluar untuk belanja dan biaya lain. '
+            'Ini bukan pengurang untung yang sama, karena belanja bahan sudah '
+            'dihitung lewat modal menu yang terjual.',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.textLightColor,
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 12),
-          _row('Belanja bahan', 'Rp ${fmt.format(belanjaBahan)}'),
-          const SizedBox(height: 6),
-          _row('Pengeluaran lain', 'Rp ${fmt.format(pengeluaranLain)}'),
-          const Divider(height: 16, color: Color(0xFFE2E8F0)),
-          _row('Total uang keluar', 'Rp ${fmt.format(total)}', bold: true),
+          _row('Belanja bahan', _rp(belanjaBahan)),
+          _row('Pengeluaran lain', _rp(pengeluaranLain)),
+          const Divider(height: 20, color: Color(0xFFE2E8F0)),
+          _row('Total uang keluar', _rp(total), bold: true),
           if (perluTanda) ...[
             const SizedBox(height: 12),
-            _stockWarning(fmt),
+            _stockWarning(),
           ] else ...[
             const SizedBox(height: 8),
             Text(
-              _stockText(selisihStok, fmt),
-              style: const TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+              _stockText(selisihStok),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textLightColor,
+                height: 1.35,
+              ),
             ),
           ],
           const SizedBox(height: 8),
           const Text(
             'Belum termasuk biaya tetap (gaji, sewa) yang diisi di Pengaturan.',
-            style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+            style: TextStyle(
+              fontSize: 11,
+              color: AppTheme.textLightColor,
+              height: 1.35,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _stockWarning(NumberFormat fmt) {
+  Widget _stockWarning() {
     final color = Colors.orange.shade800;
     return Container(
       padding: const EdgeInsets.all(10),
@@ -84,12 +106,15 @@ class _ReportsCashOut extends StatelessWidget {
           Expanded(
             child: Text(
               'Belanja bahan tercatat Rp 0, padahal modal bahan yang terjual '
-              'Rp ${fmt.format(summary.totalHpp)}. Kalau bahan dibeli lewat '
-              'kategori pengeluaran biasa, tandai kategori itu sebagai belanja '
-              'bahan. Kalau tidak, biaya bahan terhitung dua kali dan untung '
-              'bersih terlihat lebih kecil dari sebenarnya.',
+              '${_rp(summary.totalHpp)}. Kalau bahan dibeli lewat kategori '
+              'pengeluaran biasa, tandai kategori itu sebagai belanja bahan. '
+              'Kalau tidak, biaya bahan terhitung dua kali dan untung bersih '
+              'terlihat lebih kecil dari sebenarnya.',
               style: const TextStyle(
-                  fontSize: 11, color: AppTheme.textColor, height: 1.3),
+                fontSize: 11,
+                color: AppTheme.textColor,
+                height: 1.35,
+              ),
             ),
           ),
         ],
@@ -97,15 +122,15 @@ class _ReportsCashOut extends StatelessWidget {
     );
   }
 
-  String _stockText(int selisih, NumberFormat fmt) {
+  String _stockText(int selisih) {
     if (selisih == 0) {
       return 'Belanja bahan sama dengan bahan yang sudah terpakai.';
     }
     if (selisih > 0) {
-      return 'Stok bertambah sekitar Rp ${fmt.format(selisih)}: belanja bahan '
-          'lebih besar daripada bahan yang terpakai.';
+      return 'Stok bertambah sekitar ${_rp(selisih)}: belanja bahan lebih besar '
+          'daripada bahan yang terpakai.';
     }
-    return 'Stok berkurang sekitar Rp ${fmt.format(-selisih)}: bahan yang '
-        'terpakai lebih besar daripada belanja periode ini.';
+    return 'Stok berkurang sekitar ${_rp(-selisih)}: bahan yang terpakai lebih '
+        'besar daripada belanja periode ini.';
   }
 }

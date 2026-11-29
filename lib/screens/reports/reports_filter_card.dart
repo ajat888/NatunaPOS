@@ -17,7 +17,9 @@ class _ReportsFilterCard extends StatelessWidget {
     required this.onPickTo,
   });
 
-  String _fmt(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
+  String _fmt(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
+
+  int get _days => to.difference(from).inDays + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,19 @@ class _ReportsFilterCard extends StatelessWidget {
                   ),
                 ),
               ),
+              Text(
+                '$_days hari',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppTheme.textLightColor,
+                ),
+              ),
             ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Semua angka di halaman ini memakai rentang tanggal tersebut.',
+            style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -62,32 +76,39 @@ class _ReportsFilterCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onPickFrom,
-                  icon: const Icon(Icons.calendar_today, size: 14),
-                  label: Text(
-                    _fmt(from),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Dari',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppTheme.textLightColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    _dateButton(_fmt(from), onPickFrom),
+                  ],
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onPickTo,
-                  icon: const Icon(Icons.calendar_today, size: 14),
-                  label: Text(
-                    _fmt(to),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Sampai',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppTheme.textLightColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    _dateButton(_fmt(to), onPickTo),
+                  ],
                 ),
               ),
             ],
@@ -97,12 +118,26 @@ class _ReportsFilterCard extends StatelessWidget {
     );
   }
 
-  Widget _chip(String label, ReportPreset p) {
-    final selected = preset == p;
+  Widget _dateButton(String label, VoidCallback onTap) {
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: const Icon(Icons.calendar_today, size: 14),
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 12),
+        overflow: TextOverflow.ellipsis,
+      ),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      ),
+    );
+  }
+
+  Widget _chip(String label, ReportPreset value) {
     return ChoiceChip(
       label: Text(label),
-      selected: selected,
-      onSelected: (_) => onPreset(p),
+      selected: preset == value,
+      onSelected: (_) => onPreset(value),
     );
   }
 }
