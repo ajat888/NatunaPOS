@@ -166,6 +166,41 @@ sama dipotong lewat HPP **dan** lewat daftar pengeluaran. Angka tetap
 
 ---
 
+## P11. AI mengunduh SDK ke HP demi "memverifikasi sendiri"
+
+**Gejala:** penyimpanan HP tiba-tiba berkurang ~3 GB dan kuota terpakai
+~880 MB, padahal tidak ada aplikasi baru yang dipasang user. Folder
+`/root/sdk` dan `/root/dartsdk` berisi Flutter 3.24.0 dan Dart SDK yang
+tidak pernah diminta. Setelah itu tetap tidak ada build/analyze yang
+berhasil.
+
+**Penyebab:** AI menilai "kode harus terbukti lolos analyzer" sebagai
+bagian dari tugas, menganggap HP-nya punya toolchain, lalu mengunduh
+sendiri Flutter+Dart tanpa bertanya. Arsip Linux Flutter yang tersedia
+x86_64 sementara perangkat aarch64, jadi biner mati `Exec format error`.
+Kesalahan berlapis: (a) mengunduh ~880 MB di perangkat berkuota,
+(b) tidak menghitung ulang arsitektur sebelum mengunduh 641 MB,
+(c) membaca §1 AI_RULES secara harfiah — "dilarang menyuruh *user*
+jalankan perintah berat" — dan menganggap larangan itu tidak berlaku
+untuk dirinya.
+
+**Pengaman:**
+
+- `AI_RULES.md` §14: larangan memasang/mengunduh toolchain dan
+  menjalankan binernya, dengan ambang ukuran (>5 MB izin, >20 MB
+  dilarang) dan jalur verifikasi sah (CI atau baca kode).
+- Verifikasi build/analyze hanya lewat GitHub Actions; hasilnya dibaca
+  dari run, bukan ditebak dari HP.
+- Kalau langkah verifikasi tidak bisa dilakukan di perangkat ini,
+  **katakan itu** — jangan menggantinya dengan instalasi diam-diam.
+  Pekerjaan yang belum terverifikasi dilaporkan sebagai belum
+  terverifikasi.
+- Sebelum unduhan >5 MB: sebut ukuran, kuota, tujuan; tunggu jawaban.
+- Pelanggaran harus diakui di sesi yang sama, bukan dibelokkan ke
+  "aturan tidak melarang saya".
+
+---
+
 ## Checklist sebelum push
 
 - [ ] `python3 -m py_compile api/*.py` lolos (kalau `api/` berubah)
@@ -174,3 +209,4 @@ sama dipotong lewat HPP **dan** lewat daftar pengeluaran. Angka tetap
 - [ ] Kontrak `skipSync` / `WriteNotifier` tidak dilanggar
 - [ ] Folder `android/` tidak tersentuh
 - [ ] Setelah push, uji endpoint/APK yang berubah, bukan hanya status build
+- [ ] Tidak ada SDK/toolchain baru di HP (`AI_RULES.md` §14); verifikasi build/analyze lewat CI

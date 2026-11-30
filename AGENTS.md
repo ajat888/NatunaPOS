@@ -13,3 +13,7 @@ Repo ini punya aturan kerja sendiri. Ikuti, jangan disimpulkan dari kebiasaan um
    di-commit, jalankan `git push origin main` (remote SSH sudah siap),
    lalu laporkan hasilnya. Perintah push di butir 3 tetap ditulis untuk
    arsip, meski push sudah dilakukan.
+5. Jangan memasang atau mengunduh toolchain (Flutter, Dart, Android SDK,
+   Gradle, emulator) di HP — tidak untuk `analyze`, `build`, atau
+   apa pun. Verifikasi lewat GitHub Actions atau mesin lain.
+   Aturan lengkap: `AI_RULES.md` §14.

@@ -13,6 +13,8 @@
   GitHub Actions yang mengunduh saat build.
 - Saat mengeksekusi perubahan, JANGAN sentuh file di luar `lib/` kecuali
   benar-benar perlu (misal `.md`, `pubspec.yaml`, `.yaml`).
+- **DILARANG memasang toolchain di HP.** Tidak ada Flutter/Dart/Android SDK
+  di perangkat ini, dan tidak boleh ada. Rincian + pagar angka: **§14**.
 
 ## 2. FOLDER `android/`
 
@@ -318,3 +320,69 @@ dasar `flutter_lints` tetap berlaku dan tidak boleh dilanggar.
   (misal user mengirim keduanya dan ada perbedaan), AI **WAJIB**
   memberitahu user dan menawarkan update §13 — bukan diam-diam memilih
   salah satu.
+
+---
+
+## 14. 🔴 DILARANG MEMASANG TOOLCHAIN DI HP
+
+Aturan ini lahir dari kejadian nyata: AI mengunduh Flutter 641 MB + Dart
+203 MB (total ~3 GB setelah diekstrak, ~880 MB kuota) ke HP user hanya
+untuk menjalankan `flutter analyze`. Arsip Flutter-nya x86_64 sehingga
+tidak pernah jalan, dan seluruhnya harus dihapus. Kuota dan penyimpanan
+habis untuk nol hasil.
+
+### 14.1 Larangan mutlak
+
+- DILARANG mengunduh, mengekstrak, atau memasang: Flutter, Dart SDK,
+  Android SDK/NDK/build-tools, Gradle distribution, JDK/JRE, Android
+  Studio, emulator, Docker image, paket SDK dari npm/pub/pip yang
+  berukuran besar, atau arsip biner apa pun **> 20 MB**.
+- Berlaku untuk **semua** lokasi tulis: `/root`, `/sdcard`, `/data`,
+  `/tmp`, `$DSH_HOME`, `/opt`. "Hanya di cache" tetap pelanggaran.
+- DILARANG menjalankan biner hasil unduhan semacam itu:
+  `flutter get/analyze/test/build`, `dart pub/analyze`, `gradle`,
+  `aapt`, `adb`.
+- Tidak ada pengecualian untuk: "cuma cek analyze sebentar", "sudah
+  kepalang terunduh", "nanti saya hapus sendiri", "versi kecilnya saja",
+  atau "butuh biner untuk diteliti". Tidak ada.
+
+### 14.2 Cara verifikasi kode yang SAH
+
+- **GitHub Actions** (`flutter_ci.yml`: `flutter analyze` + `flutter test`,
+  `build-apk.yml`): commit, push, lalu baca hasil run. Ini satu-satunya
+  jalur build/analyze di repo ini.
+- **Baca kode + `grep`/`read`** untuk memastikan konsistensi tanda tangan,
+  import, dan nama field. Ini pengecekan statis manual yang sah.
+- **`web_fetch` halaman dokumentasi teks** (pub.dev, docs.flutter.dev)
+  bila butuh memastikan perilaku API. Bukan arsip SDK.
+- **User menjalankan di mesin lain** (Termux/laptop) bila benar-benar
+  butuh hasil analyzer sebelum push. AI tidak memasangnya sendiri.
+
+### 14.3 Batas unduhan tanpa izin
+
+- Unduhan **> 5 MB**: wajib izin eksplisit user lebih dulu, sebutkan
+  ukuran, perkiraan kuota, dan gunanya.
+- Unduhan **> 50 MB**: dianggap tidak akan pernah diizinkan untuk
+  pekerjaan biasa. Cari jalan lain.
+- Jangan mengukur "koneksi masih bisa" sebagai izin.
+
+### 14.4 Kalau terlanjur
+
+1. Hentikan pekerjaan yang tidak ada hubungannya; jangan lanjut
+   mengunduh "supaya percobaan pertama berguna".
+2. Laporkan apa adanya: nama arsip, ukuran, lokasi, kuota yang habis.
+3. Hapus dengan path absolut setelah `ls`/`du` memverifikasi sasarannya.
+   `rm -rf` pada variabel yang tidak diverifikasi = kebutulan fatal.
+4. Catat di `docs/PELAJARAN.md` (format gejala/penyebab/pengaman).
+5. Jangan menutupinya dengan alasan teknis; celah tafsir tetaplah celah.
+
+### 14.5 Checklist WAJIB sebelum jawab (toolchain)
+
+- [ ] Tidak ada SDK/toolchain yang saya unduh, ekstrak, atau pasang.
+- [ ] Tidak ada biner toolchain yang saya jalankan.
+- [ ] Tidak ada unduhan biner > 20 MB di sesi ini.
+- [ ] Unduhan lain (gambar, data contoh) disebut ukuran + tujuan, dan
+      < 5 MB atau sudah disetujui user.
+- [ ] Kalau perlu verifikasi build/analyze: saya menyebut jalur CI atau
+      menyerahkannya ke user, tanpa memasang apa pun.
+- [ ] Tidak menghapus cache/berkas milik user untuk "menghemat ruang".
