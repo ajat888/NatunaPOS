@@ -210,3 +210,28 @@ untuk dirinya.
 - [ ] Folder `android/` tidak tersentuh
 - [ ] Setelah push, uji endpoint/APK yang berubah, bukan hanya status build
 - [ ] Tidak ada SDK/toolchain baru di HP (`AI_RULES.md` §14); verifikasi build/analyze lewat CI
+
+---
+
+## P12. "Uang Keluar" dihitung HPP + pengeluaran
+
+**Gejala:** kartu Uang Keluar di layar Laporan menampilkan Rp 186.000
+(HPP 176.000 + pengeluaran 10.000) padahal uang yang benar-benar keluar
+dari kantong hari itu hanya Rp 10.000. HPP sudah muncul sendiri di rincian
+Alur Laba Rugi dan sudah dikurangkan dari omzet lewat Laba Kotor, jadi
+angka kartu menggandakan biaya bahan.
+
+**Penyebab:** commit `0308f23` ("Kembalikan tampilan laporan ke versi
+sebelum rombakan") mengembalikan file lama secara utuh, termasuk baris
+`totalOut = summary.totalHpp + summary.totalExpenses`. Perbaikan
+sebelumnya (`807cec3`, Uang Keluar = pengeluaran saja) ikut terhapus dan
+tidak ada tes yang memeriksa arti angka kartu, jadi build tetap hijau.
+
+**Pengaman:**
+
+- Uang Keluar = `totalExpenses` saja. HPP adalah biaya bahan yang sudah
+  dipotong di Laba Kotor; jangan dijumlahkan dua kali.
+- Saat mengembalikan file dari commit lama, diff dulu terhadap versi
+  terakhir yang sudah diperbaiki — revert membawa bug lama juga.
+- Subtitle kartu menyebut sumber angkanya ("Pengeluaran Operasional"),
+  bukan "Belanja + Operasional", supaya salah jumlah langsung terlihat.
