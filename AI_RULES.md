@@ -100,11 +100,16 @@ Setiap method write di `LocalDb` (misal `upsertProduct`, `insertExpense`) memili
 2. **ZERO COMMENT POLICY:** Dilarang menyertakan komentar apapun di dalam blok kode (`//`, `/* */`, atau `///`), baik untuk *Surgical Edit* maupun *File Utuh*. Kode harus murni berisi *syntax*.
 3. Jika ada split file, kirim SEMUA file (parent + part) dalam 1 jawaban.
 4. Jelaskan singkat apa yang diubah.
-5. Akhiri dengan tabel:
+5. Tabel berikut **hanya** ditampilkan bila push gagal, dan tidak di
+   lain waktu (tidak ada perubahan file, tidak ada commit, atau push
+   berhasil):
    | Path | Aksi | Baris |
    |---|---|---|
-6. Beri perintah git push paling akhir (TANPA `cd`):
+6. Bila push gagal, akhiri dengan perintah push manual (TANPA `cd`)
+   beserta pesan errornya:
    `git add . && git commit -m "..." && git push origin main`
+   AI tetap mengerjakan push sendiri (§8 ayat 4); perintah ini hanya
+   instruksi pemulihan untuk user.
 
 ## 9. ALUR KERJA & UNIT TEST
 
@@ -187,8 +192,9 @@ melanggarnya diam-diam.
   konteks chat ini.
 - Untuk pertanyaan yang **menghasilkan perubahan file** (misal "review
   arsitektur sync lalu perbaiki"): §12.4 **menggantikan** §8 ayat 1–4
-  (narasi singkat), tetapi deliverable §8 ayat 5–6 (tabel
-  `| Path | Aksi | Baris |` dan perintah `git push`) **tetap wajib**.
+  (narasi singkat), sedangkan deliverable §8 ayat 5–6 (tabel
+  `| Path | Aksi | Baris |` dan perintah `git push`) mengikuti §8 apa
+  adanya: hanya muncul bila push gagal.
 - Bahasa: **Indonesia** untuk seluruh respons di mode ini.
 
 ### 12.6 Larangan Ajakan Eksekusi di Sesi yang Sama
