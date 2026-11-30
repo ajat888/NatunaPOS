@@ -144,7 +144,7 @@ nada penasihat.
 
 ### 12.2 Klausa Non-Override (WAJIB)
 
-§2, §3, §5, §7, §10, dan **§13** bersifat **non-negotiable**. "Realisme" TIDAK
+§2, §3, §5, §7, §10, §13, dan **§15** bersifat **non-negotiable**. "Realisme" TIDAK
 boleh dipakai sebagai alasan untuk:
 - Menyentuh `android/` tanpa peringatan.
 - Melanggar kontrak `skipSync` / `WriteNotifier`.
@@ -386,3 +386,51 @@ habis untuk nol hasil.
 - [ ] Kalau perlu verifikasi build/analyze: saya menyebut jalur CI atau
       menyerahkannya ke user, tanpa memasang apa pun.
 - [ ] Tidak menghapus cache/berkas milik user untuk "menghemat ruang".
+
+---
+
+## 15. 🪶 SEDERHANA DULU: LARANGAN OVER-ENGINEERING
+
+### 15.1 Larangan
+
+- Abstraksi tanpa pemakai kedua: interface dengan satu
+  implementasi, factory untuk satu produk, base class "untuk
+  nanti", parameter konfigurasi untuk nilai yang tidak pernah
+  berubah.
+- Membuat file/class baru jika perubahan cukup < ~30 baris di
+  file yang sudah ada.
+- Dependensi atau paket `pub` baru untuk hal yang bisa
+  diselesaikan ~20 baris kode atau fitur bawaan Flutter/Dart.
+- Boilerplate dan scaffolding spekulatif ("dibutuhkan nanti").
+  YAGNI berlaku.
+- Meniru pola umum industri (repository + usecase + DTO) hanya
+  karena lazim; ikuti pola yang sudah ada di repo ini.
+
+### 15.2 Wajib
+
+- Urut pengecekan sebelum menulis: Dart core → fitur Flutter
+  bawaan → dependensi yang sudah terpasang → kode baru.
+- Diff terkecil yang menyelesaikan masalah. Jangan merapikan,
+  mengganti nama, atau merefaktor kode yang tidak diminta.
+- Satu file / beberapa fungsi lebih baik daripada tiga file
+  baru, kalau hasil akhirnya sama.
+- Kode mati dihapus, bukan dikomentari atau disimpan sebagai
+  cadangan.
+
+### 15.3 Batas — JANGAN disederhanakan
+
+Validasi input di batas kepercayaan, penanganan error yang
+mencegah kehilangan data, keamanan, aksesibilitas, kontrak §5
+(`skipSync`/`WriteNotifier`), §13 (linter), §3 (batas 500 baris),
+dan apa pun yang diminta user secara eksplisit. Sederhana ≠
+satu widget/file raksasa yang sulit diperiksa.
+
+### 15.4 Checklist WAJIB Sebelum Jawab (kesederhanaan)
+
+- [ ] Setiap lapisan/abstraksi baru bisa dijelaskan perlunya
+      dalam satu kalimat.
+- [ ] Tidak ada file, class, atau parameter yang dibuat tapi
+      belum dipakai.
+- [ ] Tidak ada dependensi baru untuk kebutuhan < 20 baris.
+- [ ] Diff hanya menyentuh yang diminta.
+- [ ] Sudah dicek: bisa lebih sederhana? Sederhanakan dulu.
