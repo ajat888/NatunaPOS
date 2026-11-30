@@ -18,31 +18,33 @@ class _ReportsMarginTable extends StatelessWidget {
 
     final fmt = NumberFormat.decimalPattern('id');
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Margin per Menu',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          title: Text(
+            'Margin per Menu (${rows.length})',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
               color: AppTheme.textColor,
             ),
           ),
-          const SizedBox(height: 4),
-          const Text(
+          subtitle: const Text(
             'Diurutkan dari margin terkecil. Menu di bawah 30% perlu dievaluasi sebelum diberi diskon.',
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
-          const SizedBox(height: 12),
-          ...rows.map((p) => _marginRow(p, fmt)),
-        ],
+          children: [for (final p in rows) _marginRow(p, fmt)],
+        ),
       ),
     );
   }

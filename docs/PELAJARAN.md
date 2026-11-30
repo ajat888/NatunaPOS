@@ -235,3 +235,28 @@ tidak ada tes yang memeriksa arti angka kartu, jadi build tetap hijau.
   terakhir yang sudah diperbaiki — revert membawa bug lama juga.
 - Subtitle kartu menyebut sumber angkanya ("Pengeluaran Operasional"),
   bukan "Belanja + Operasional", supaya salah jumlah langsung terlihat.
+
+---
+
+## P13. Batas angka ditulis di widget, bukan di filter
+
+**Gejala:** bagian Menu Terlaris hanya menampilkan 3 menu walau ada
+belasan yang terjual, dan kartu Margin per Menu memenuhi layar sehingga
+pemilik harus menggulir jauh untuk melihat Transaksi/Pengeluaran.
+Keduanya tertulis "MENU TERLARIS"/"Margin per Menu" tanpa tanda bisa
+diklik, padahal kartu lain di layar yang sama berformat bongkar-pasang.
+
+**Penyebab:** `reports_top_products.dart` memakai `take(3)` yang
+di-hardcode di dalam widget tampilan, jadi tidak pernah ikut berubah
+ketika kebutuhan daftar bertambah. `reports_margin_table.dart` dibangun
+sebagai `Column` biasa tanpa `ExpansionTile`, meski dua widget daftar di
+sebelahnya (`reports_lists.dart`) sudah memakai pola `ExpansionTile` +
+`Theme(dividerColor: transparent)`.
+
+**Pengaman:**
+
+- Batas jumlah baris taruh di satu konstanta/parameter di pemanggil,
+  jangan disebar sebagai literal di tengah `build`.
+- Daftar apa pun di layar Laporan yang panjangnya tak terbatas memakai
+  pola `ExpansionTile` yang sama dengan `_ReportsLists` supaya perilaku
+  layar seragam (bisa dibuka-tutup, bukan memanjang terus).
