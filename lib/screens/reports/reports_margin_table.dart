@@ -32,7 +32,7 @@ class _ReportsMarginTable extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           title: Text(
-            'Margin per Menu (${rows.length})',
+            'Keuntungan per Menu (${rows.length})',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -40,7 +40,7 @@ class _ReportsMarginTable extends StatelessWidget {
             ),
           ),
           subtitle: const Text(
-            'Diurutkan dari margin terkecil. Menu di bawah 30% perlu dievaluasi sebelum diberi diskon.',
+            'Diurutkan dari untung terkecil. Menu di bawah 30% perlu dievaluasi sebelum diberi diskon.',
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           children: [for (final p in rows) _marginRow(p, fmt)],
@@ -72,7 +72,7 @@ class _ReportsMarginTable extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Harga ${fmt.format(price)} · HPP ${fmt.format(hpp)}',
+                  'Harga ${fmt.format(price)} · Modal ${fmt.format(hpp)}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppTheme.textLightColor,
