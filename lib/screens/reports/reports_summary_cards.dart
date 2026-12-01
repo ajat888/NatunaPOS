@@ -2,7 +2,8 @@ part of '../reports_screen.dart';
 
 class _ReportsSummaryCards extends StatelessWidget {
   final ReportSummary summary;
-  const _ReportsSummaryCards({required this.summary});
+  final bool wholeMonth;
+  const _ReportsSummaryCards({required this.summary, this.wholeMonth = false});
 
   @override
   Widget build(BuildContext context) {
@@ -131,12 +132,17 @@ class _ReportsSummaryCards extends StatelessWidget {
     final days = summary.to.difference(summary.from).inDays + 1;
     final daysInMonth =
         DateUtils.getDaysInMonth(summary.to.year, summary.to.month);
-    final target = monthly * days / daysInMonth;
+    final target =
+        wholeMonth ? monthly.toDouble() : monthly * days / daysInMonth;
     if (summary.netProfit >= target) {
-      return 'Biaya tetap periode ini sudah tertutup.';
+      return wholeMonth
+          ? 'Biaya tetap bulan ini sudah tertutup.'
+          : 'Biaya tetap periode ini sudah tertutup.';
     }
     final percent = (summary.netProfit / target * 100).clamp(0, 100).round();
-    return 'Periode ini baru menutup $percent% biaya tetap.';
+    return wholeMonth
+        ? 'Bulan ini baru menutup $percent% biaya tetap.'
+        : 'Periode ini baru menutup $percent% biaya tetap.';
   }
 
   Widget _insightBanner(

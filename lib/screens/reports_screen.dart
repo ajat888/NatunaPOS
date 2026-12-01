@@ -350,9 +350,15 @@ Future<void> _openAIAnalysis() async {
                       ),
                     )
                   else ...[
-                        _ReportsSummaryCards(summary: _summary!),
+                        _ReportsSummaryCards(
+                          summary: _summary!,
+                          wholeMonth: _preset == ReportPreset.thisMonth,
+                        ),
                     const SizedBox(height: 16),
-                    _ReportsBreakEvenCard(summary: _summary!),
+                    _ReportsBreakEvenCard(
+                      summary: _summary!,
+                      wholeMonth: _preset == ReportPreset.thisMonth,
+                    ),
                     const SizedBox(height: 16),
                     _ReportsRemainingTarget(summary: _summary!),
                     const SizedBox(height: 16),

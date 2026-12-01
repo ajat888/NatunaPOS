@@ -2,7 +2,8 @@ part of '../reports_screen.dart';
 
 class _ReportsBreakEvenCard extends StatelessWidget {
   final ReportSummary summary;
-  const _ReportsBreakEvenCard({required this.summary});
+  final bool wholeMonth;
+  const _ReportsBreakEvenCard({required this.summary, this.wholeMonth = false});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,11 @@ class _ReportsBreakEvenCard extends StatelessWidget {
     final days = summary.to.difference(summary.from).inDays + 1;
     final daysInMonth =
         DateUtils.getDaysInMonth(summary.to.year, summary.to.month);
-    final target = (monthly * days / daysInMonth).round();
+    final target =
+        (wholeMonth ? monthly.toDouble() : monthly * days / daysInMonth).round();
+    final note = wholeMonth
+        ? 'Biaya tetap ${fmt.format(monthly)} per bulan, dibandingkan utuh untuk bulan ini.'
+        : 'Biaya tetap ${fmt.format(monthly)} per bulan dibagi sesuai jumlah hari: $days dari $daysInMonth hari.';
     final contribution = summary.grossProfit - summary.totalExpenses;
     final covered = (contribution / target).clamp(0.0, 1.0).toDouble();
     final reached = contribution >= target;
@@ -90,7 +95,7 @@ class _ReportsBreakEvenCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Biaya tetap ${fmt.format(monthly)} per bulan dibagi sesuai jumlah hari: $days dari $daysInMonth hari.',
+              note,
               style: const TextStyle(
                 fontSize: 11,
                 color: AppTheme.textLightColor,
