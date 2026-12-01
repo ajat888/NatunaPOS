@@ -115,13 +115,20 @@ class _ReportsRemainingTarget extends StatelessWidget {
               color: AppTheme.textColor,
             ),
           ),
+          subtitle: Text(
+            'Berdasarkan ${summary.to.day} hari data',
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.textLightColor,
+            ),
+          ),
           children: [
             _tgtRow('Sisa hari', '$remainingDays hari'),
             _tgtRow('Sisa biaya tetap yang belum tertutup',
                 'Rp ${fmt.format(gap)}'),
-            _tgtRow('Uang masuk per hari yang dibutuhkan',
+            _tgtRow('Uang Masuk per hari yang dibutuhkan',
                 'Rp ${fmt.format(perDayNeeded.round())}'),
-            _tgtRow('Rata-rata uang masuk per hari',
+            _tgtRow('Rata-rata Uang Masuk per hari',
                 'Rp ${fmt.format(avgDaily.round())}'),
             const SizedBox(height: 8),
             Text(

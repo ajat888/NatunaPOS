@@ -79,7 +79,7 @@ class _ReportsBreakEvenCard extends StatelessWidget {
             const SizedBox(height: 12),
             _row('Target periode', 'Rp ${fmt.format(target)}'),
             _row(
-              'Sisa uang (setelah bahan & belanja)',
+              'Sisa Uang (setelah bahan & belanja)',
               'Rp ${fmt.format(contribution)}',
               danger: contribution < 0,
             ),

@@ -99,7 +99,7 @@ class _ReportsSummaryCards extends StatelessWidget {
         context,
         icon: Icons.warning_amber_rounded,
         color: AppTheme.dangerColor,
-        title: 'Perhatian: Sisa uang negatif',
+        title: 'Perhatian: Sisa Uang negatif',
         message:
             'Uang keluar lebih besar dari uang masuk.$topExpenseText Segera kurangi pengeluaran atau evaluasi harga jual.',
       );
@@ -288,7 +288,7 @@ class _ReportsSummaryCards extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _row('Uang masuk', 'Rp ${fmt.format(summary.totalSales)}',
+          _row('Uang Masuk', 'Rp ${fmt.format(summary.totalSales)}',
               bold: true),
           const SizedBox(height: 6),
           if (summary.totalSales > 0) ...[
@@ -369,7 +369,7 @@ class _ReportsSummaryCards extends StatelessWidget {
           ),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
           _row(
-            'Sisa uang',
+            'Sisa Uang',
             'Rp ${fmt.format(summary.netProfit)}',
             bold: true,
             danger: summary.netProfit < 0,
@@ -536,7 +536,7 @@ class _ReportsSummaryCards extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
             ),
             SizedBox(height: 12),
-            Text('Sisa uang',
+            Text('Sisa Uang',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
