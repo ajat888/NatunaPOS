@@ -60,7 +60,7 @@ class _ReportsRemainingTarget extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: decoration,
         child: const Text(
-          'Titik impas bulan ini sudah tercapai.',
+          'Biaya tetap bulan ini sudah tertutup.',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -88,7 +88,7 @@ class _ReportsRemainingTarget extends StatelessWidget {
         child: Text(
           mtd.totalSales <= 0
               ? 'Belum bisa dihitung: belum ada penjualan bulan ini'
-              : 'Belum bisa dihitung: margin kotor bulan ini nol atau minus',
+              : 'Belum bisa dihitung: keuntungan kotor bulan ini nol atau minus',
           style: const TextStyle(fontSize: 13, color: AppTheme.textLightColor),
         ),
       );
@@ -115,15 +115,15 @@ class _ReportsRemainingTarget extends StatelessWidget {
           _tgtRow('Sisa hari', '$remainingDays hari'),
           _tgtRow('Sisa biaya tetap yang belum tertutup',
               'Rp ${fmt.format(gap)}'),
-          _tgtRow('Total omzet harian yang dibutuhkan (sisa hari)',
+          _tgtRow('Uang masuk per hari yang dibutuhkan',
               'Rp ${fmt.format(perDayNeeded.round())}'),
-          _tgtRow('Rata-rata omzet harian (total) bulan ini',
+          _tgtRow('Rata-rata uang masuk per hari',
               'Rp ${fmt.format(avgDaily.round())}'),
           const SizedBox(height: 8),
           Text(
             paceOk
-                ? 'Pace saat ini sudah cukup untuk impas.'
-                : 'Pace kurang Rp ${fmt.format(paceGap.round())} per hari.',
+                ? 'Uang masuk per hari sudah cukup untuk tertutup.'
+                : 'Uang masuk per hari masih kurang Rp ${fmt.format(paceGap.round())} dari target.',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -132,7 +132,7 @@ class _ReportsRemainingTarget extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Perkiraan: omzet dibagi margin kotor bulan berjalan, dengan pengeluaran dianggap tertutup dari margin itu.',
+            'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
             style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
         ],

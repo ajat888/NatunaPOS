@@ -96,7 +96,7 @@ class _DashboardTargetCard extends StatelessWidget {
             Text(
               covered
                   ? 'Biaya tetap hari ini tertutup. Lebih Rp ${formatCurrency.format(-remaining)}.'
-                  : 'Kurang Rp ${formatCurrency.format(remaining)} dari kontribusi hari ini.',
+                  : 'Kurang Rp ${formatCurrency.format(remaining)} dari sisa uang hari ini.',
               style: TextStyle(
                 fontSize: 13,
                 color: covered ? accent : AppTheme.dangerColor,
@@ -105,7 +105,7 @@ class _DashboardTargetCard extends StatelessWidget {
             if (!covered && marginRatio > 0) ...[
               const SizedBox(height: 4),
               Text(
-                'Perkiraan omzet tambahan yang dibutuhkan: Rp ${formatCurrency.format((remaining / marginRatio).round())}.',
+                'Perkiraan uang masuk tambahan yang dibutuhkan: Rp ${formatCurrency.format((remaining / marginRatio).round())}.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppTheme.textLightColor,

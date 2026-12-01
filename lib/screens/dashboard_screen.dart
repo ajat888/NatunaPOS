@@ -117,6 +117,19 @@ class DashboardScreenState extends State<DashboardScreen> {
     await _load();
   }
 
+  String _headline(int kontribusi) {
+    if (_isLoading) return 'Memuat ringkasan...';
+    if (_monthlyFixedCost <= 0) {
+      return 'Isi biaya tetap bulanan di Pengaturan agar target harian bisa dihitung.';
+    }
+    final now = DateTime.now();
+    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    final target = _monthlyFixedCost / daysInMonth;
+    if (kontribusi >= target) return 'Biaya tetap hari ini sudah tertutup.';
+    final percent = (kontribusi / target * 100).clamp(0, 100).round();
+    return 'Hari ini baru menutup $percent% biaya tetap.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
@@ -164,10 +177,18 @@ class DashboardScreenState extends State<DashboardScreen> {
                   color: AppTheme.textColor,
                 ),
               ),
+              const SizedBox(height: 8),
+              Text(
+                _headline(kontribusi),
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: AppTheme.textLightColor,
+                ),
+              ),
               const SizedBox(height: 24),
               if (isCompact) ...[
                 _buildSummaryCard(
-                  title: 'Total Penjualan',
+                  title: 'Uang Masuk',
                   value: _isLoading
                       ? '—'
                       : 'Rp ${formatCurrency.format(_totalSales)}',
@@ -181,7 +202,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 16),
                 _buildSummaryCard(
-                  title: 'Pengeluaran',
+                  title: 'Uang Keluar',
                   value: _isLoading
                       ? '—'
                       : '- Rp ${formatCurrency.format(_totalExpenses)}',
@@ -190,7 +211,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 16),
                 _buildSummaryCard(
-                  title: 'Kontribusi Harian',
+                  title: 'Sisa Uang',
                   value: _isLoading
                       ? '—'
                       : 'Rp ${formatCurrency.format(kontribusi)}',
@@ -202,7 +223,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 Row(
                   children: [
                     _buildSummaryCard(
-                      title: 'Total Penjualan',
+                      title: 'Uang Masuk',
                       value: _isLoading
                           ? '—'
                           : 'Rp ${formatCurrency.format(_totalSales)}',
@@ -222,7 +243,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 Row(
                   children: [
                     _buildSummaryCard(
-                      title: 'Pengeluaran',
+                      title: 'Uang Keluar',
                       value: _isLoading
                           ? '—'
                           : '- Rp ${formatCurrency.format(_totalExpenses)}',
@@ -232,7 +253,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(width: 16),
                     _buildSummaryCard(
-                      title: 'Kontribusi Harian',
+                      title: 'Sisa Uang',
                       value: _isLoading
                           ? '—'
                           : 'Rp ${formatCurrency.format(kontribusi)}',

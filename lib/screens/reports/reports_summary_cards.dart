@@ -4,125 +4,147 @@ class _ReportsSummaryCards extends StatelessWidget {
   final ReportSummary summary;
   const _ReportsSummaryCards({required this.summary});
 
-@override
-Widget build(BuildContext context) {
-  final fmt = NumberFormat.decimalPattern('id');
-  final totalOut = summary.totalExpenses;
+  @override
+  Widget build(BuildContext context) {
+    final fmt = NumberFormat.decimalPattern('id');
+    final totalOut = summary.totalExpenses;
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _buildSmartInsight(context),
-      const SizedBox(height: 12),
-      // KOTAK 1: UANG MASUK (Full Width)
-      _summaryCard(
-        'Uang Masuk',
-        'Rp ${fmt.format(summary.totalSales)}',
-        Icons.account_balance_wallet_outlined,
-        subtitle: '${summary.totalTransactions} transaksi',
-      ),
-      const SizedBox(height: 8),
-      // KOTAK 2 & 3: UANG KELUAR & SISA BERSIH (Split)
-      Row(
-        children: [
-          Expanded(
-            child: _summaryCard(
-              'Uang Keluar',
-              '- Rp ${fmt.format(totalOut)}',
-              Icons.money_off,
-              danger: totalOut > 0,
-              subtitle: 'Pengeluaran Operasional',
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _summaryCard(
-              'Sisa Bersih',
-              'Rp ${fmt.format(summary.netProfit)}',
-              Icons.trending_up,
-              danger: summary.netProfit < 0,
-              positive: summary.netProfit >= 0,
-              subtitle: summary.netProfit >= 0 ? 'Laba' : 'Rugi',
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      // DETAIL AKUNTANSI (Bungkus dengan ExpansionTile agar rapi)
-      Container(
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSmartInsight(context),
+        const SizedBox(height: 12),
+        _summaryCard(
+          'Uang Masuk',
+          'Rp ${fmt.format(summary.totalSales)}',
+          Icons.account_balance_wallet_outlined,
+          subtitle: '${summary.totalTransactions} transaksi',
         ),
-        child: Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            title: const Text(
-              'Lihat Detail Akuntansi',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-            iconColor: AppTheme.primaryColor,
-            collapsedIconColor: AppTheme.textLightColor,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: _detailsCard(context, fmt, summary.totalTransactions > 0 
-                    ? (summary.totalSales / summary.totalTransactions).round() 
-                    : 0),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _summaryCard(
+                'Uang Keluar',
+                '- Rp ${fmt.format(totalOut)}',
+                Icons.money_off,
+                danger: totalOut > 0,
+                subtitle: 'Belanja & biaya lain',
               ),
-            ],
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _summaryCard(
+                'Sisa Uang',
+                'Rp ${fmt.format(summary.netProfit)}',
+                Icons.trending_up,
+                danger: summary.netProfit < 0,
+                positive: summary.netProfit >= 0,
+                subtitle: 'Setelah bahan & belanja',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              title: const Text(
+                'Lihat Rincian Uang',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              iconColor: AppTheme.primaryColor,
+              collapsedIconColor: AppTheme.textLightColor,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: _detailsCard(
+                    context,
+                    fmt,
+                    summary.totalTransactions > 0
+                        ? (summary.totalSales / summary.totalTransactions)
+                            .round()
+                        : 0,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-Widget _buildSmartInsight(BuildContext context) {
-  if (summary.totalTransactions == 0) return const SizedBox.shrink();
-
-  final fmt = NumberFormat.decimalPattern('id');
-  String topExpenseText = '';
-  if (summary.expenses.isNotEmpty) {
-    final sortedExp = List<Expense>.from(summary.expenses)
-      ..sort((a, b) => b.amount.compareTo(a.amount));
-    final top = sortedExp.first;
-    topExpenseText = ' Pengeluaran terbesar Anda: ${top.itemName} (Rp ${fmt.format(top.amount)}).';
-  }
-
-  if (summary.netProfit < 0) {
-    return _insightBanner(
-      context,
-      icon: Icons.warning_amber_rounded,
-      color: AppTheme.dangerColor,
-      title: 'Perhatian: Bisnis Rugi',
-      message: 'Total uang keluar melebihi Uang Masuk (Omzet).$topExpenseText Segera kurangi pengeluaran atau evaluasi harga jual.',
-    );
-  } else if (summary.totalExpenses > (summary.totalSales * 0.3)) {
-    return _insightBanner(
-      context,
-      icon: Icons.info_outline,
-      color: Colors.orange.shade800,
-      title: 'Peringatan Pengeluaran',
-      message: 'Pengeluaran Anda mencapai lebih dari 30% dari Omzet.$topExpenseText Cek kembali apakah belanja ini mendesak.',
-    );
-  } else {
-    return _insightBanner(
-      context,
-      icon: Icons.check_circle_outline,
-      color: Colors.green.shade700,
-      title: 'Bisnis Sehat',
-      message: 'Laba bersih positif dan pengeluaran terkendali. Pertahankan!',
+      ],
     );
   }
-}
 
-  Widget _insightBanner(BuildContext context, {
-    required IconData icon, 
-    required Color color, 
-    required String title, 
-    required String message
+  Widget _buildSmartInsight(BuildContext context) {
+    if (summary.totalTransactions == 0) return const SizedBox.shrink();
+
+    final fmt = NumberFormat.decimalPattern('id');
+    String topExpenseText = '';
+    if (summary.expenses.isNotEmpty) {
+      final sortedExp = List<Expense>.from(summary.expenses)
+        ..sort((a, b) => b.amount.compareTo(a.amount));
+      final top = sortedExp.first;
+      topExpenseText =
+          ' Pengeluaran terbesar Anda: ${top.itemName} (Rp ${fmt.format(top.amount)}).';
+    }
+
+    if (summary.netProfit < 0) {
+      return _insightBanner(
+        context,
+        icon: Icons.warning_amber_rounded,
+        color: AppTheme.dangerColor,
+        title: 'Perhatian: Sisa uang negatif',
+        message:
+            'Uang keluar lebih besar dari uang masuk.$topExpenseText Segera kurangi pengeluaran atau evaluasi harga jual.',
+      );
+    } else if (summary.totalExpenses > (summary.totalSales * 0.3)) {
+      return _insightBanner(
+        context,
+        icon: Icons.info_outline,
+        color: Colors.orange.shade800,
+        title: 'Peringatan Pengeluaran',
+        message:
+            'Pengeluaran Anda mencapai lebih dari 30% dari uang masuk.$topExpenseText Cek kembali apakah belanja ini mendesak.',
+      );
+    } else {
+      return _insightBanner(
+        context,
+        icon: Icons.info_outline,
+        color: AppTheme.primaryColor,
+        title: 'Kesimpulan',
+        message: _conclusionText(),
+      );
+    }
+  }
+
+  String _conclusionText() {
+    final monthly = FixedCostSettings.instance.monthly.value;
+    if (monthly <= 0) {
+      return 'Isi biaya tetap bulanan di Pengaturan untuk melihat seberapa jauh biaya tetap tertutup.';
+    }
+    final days = summary.to.difference(summary.from).inDays + 1;
+    final daysInMonth =
+        DateUtils.getDaysInMonth(summary.to.year, summary.to.month);
+    final target = monthly * days / daysInMonth;
+    if (summary.netProfit >= target) {
+      return 'Biaya tetap periode ini sudah tertutup.';
+    }
+    final percent = (summary.netProfit / target * 100).clamp(0, 100).round();
+    return 'Periode ini baru menutup $percent% biaya tetap.';
+  }
+
+  Widget _insightBanner(
+    BuildContext context, {
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String message,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -166,63 +188,67 @@ Widget _buildSmartInsight(BuildContext context) {
   }
 
   Widget _summaryCard(
-  String title,
-  String value,
-  IconData icon, {
-  bool danger = false,
-  bool positive = false,
-  String? subtitle,
-}) {
-  return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: AppTheme.surfaceColor,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(children: [
-          Icon(
-            icon,
-            size: 16,
-            color: danger ? AppTheme.dangerColor : AppTheme.textLightColor,
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 11,
+    String title,
+    String value,
+    IconData icon, {
+    bool danger = false,
+    bool positive = false,
+    String? subtitle,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                icon,
+                size: 16,
                 color: danger ? AppTheme.dangerColor : AppTheme.textLightColor,
-                fontWeight: FontWeight.w500,
               ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color:
+                        danger ? AppTheme.dangerColor : AppTheme.textLightColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: danger
+                  ? AppTheme.dangerColor
+                  : (positive ? Colors.green.shade700 : AppTheme.textColor),
             ),
           ),
-        ]),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: danger
-                ? AppTheme.dangerColor
-                : (positive ? Colors.green.shade700 : AppTheme.textColor),
-          ),
-        ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 10, color: AppTheme.textLightColor),
-          ),
-        ]
-      ],
-    ),
-  );
-}
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style:
+                  const TextStyle(fontSize: 10, color: AppTheme.textLightColor),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _detailsCard(BuildContext context, NumberFormat fmt, int avgTx) {
     return Container(
@@ -238,7 +264,7 @@ Widget _buildSmartInsight(BuildContext context) {
           Row(
             children: [
               const Text(
-                'ALUR LABA RUGI',
+                'ALUR UANG',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -262,72 +288,99 @@ Widget _buildSmartInsight(BuildContext context) {
             ],
           ),
           const SizedBox(height: 12),
-          
-          // Alur Perhitungan Laba Bersih
-          _row('Omzet (Total Penjualan)', 'Rp ${fmt.format(summary.totalSales)}', bold: true),
+          _row('Uang masuk', 'Rp ${fmt.format(summary.totalSales)}',
+              bold: true),
           const SizedBox(height: 6),
-          
-          // PROGRESS BAR VISUAL
           if (summary.totalSales > 0) ...[
             _buildProgressBar(),
             const SizedBox(height: 12),
           ],
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Row(
                   children: [
-                    const Text('(-) HPP (Modal Bahan)', style: TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
+                    const Text(
+                      '(-) Modal bahan',
+                      style: TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor),
+                    ),
                     const SizedBox(width: 4),
                     InkWell(
-                      onTap: () => _showSpecificInfo(context, 'HPP (Harga Pokok Penjualan)', 'Biaya modal bahan baku yang melekat pada menu yang terjual hari ini. Contoh: harga daging, beras, dan sayur di piring pelanggan.'),
-                      child: const Icon(Icons.info_outline, size: 14, color: AppTheme.textLightColor),
+                      onTap: () => _showSpecificInfo(
+                        context,
+                        'Modal bahan',
+                        'Modal bahan baku dari menu yang terjual hari ini. Contoh: harga daging, beras, dan sayur di piring pelanggan.',
+                      ),
+                      child: const Icon(Icons.info_outline,
+                          size: 14, color: AppTheme.textLightColor),
                     ),
                   ],
                 ),
               ),
-              Text('Rp ${fmt.format(summary.totalHpp)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.dangerColor)),
+              Text(
+                'Rp ${fmt.format(summary.totalHpp)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.dangerColor,
+                ),
+              ),
             ],
           ),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
-          _row('Laba Kotor', 'Rp ${fmt.format(summary.grossProfit)}', bold: true),
+          _row('Sisa setelah bahan', 'Rp ${fmt.format(summary.grossProfit)}',
+              bold: true),
           const SizedBox(height: 6),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Row(
                   children: [
-                    const Text('(-) Pengeluaran Operasional', style: TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
+                    const Text(
+                      '(-) Belanja & biaya lain',
+                      style: TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor),
+                    ),
                     const SizedBox(width: 4),
                     InkWell(
-                      onTap: () => _showSpecificInfo(context, 'Pengeluaran Operasional', 'Biaya di luar menu yang dikeluarkan hari ini, seperti beli stok bulanan (beras/gas), gaji karyawan, listrik, atau peralatan.'),
-                      child: const Icon(Icons.info_outline, size: 14, color: AppTheme.textLightColor),
+                      onTap: () => _showSpecificInfo(
+                        context,
+                        'Belanja & biaya lain',
+                        'Biaya di luar menu yang dikeluarkan hari ini, seperti beli stok bulanan (beras/gas), gaji karyawan, listrik, atau peralatan.',
+                      ),
+                      child: const Icon(Icons.info_outline,
+                          size: 14, color: AppTheme.textLightColor),
                     ),
                   ],
                 ),
               ),
-              Text('Rp ${fmt.format(summary.totalExpenses)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.dangerColor)),
+              Text(
+                'Rp ${fmt.format(summary.totalExpenses)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.dangerColor,
+                ),
+              ),
             ],
           ),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
-          _row('Laba Bersih', 'Rp ${fmt.format(summary.netProfit)}', 
-              bold: true, 
-              danger: summary.netProfit < 0, 
-              positive: summary.netProfit >= 0),
-
+          _row(
+            'Sisa uang',
+            'Rp ${fmt.format(summary.netProfit)}',
+            bold: true,
+            danger: summary.netProfit < 0,
+            positive: summary.netProfit >= 0,
+          ),
           const SizedBox(height: 16),
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
-          
-          // Info Tambahan
           _row('Total Item Terjual', '${summary.totalItems} item'),
           const SizedBox(height: 6),
-          _row('Rata-rata Belanja / Transaksi', 'Rp ${fmt.format(avgTx)}'),
+          _row('Rata-rata per transaksi', 'Rp ${fmt.format(avgTx)}'),
           const SizedBox(height: 6),
-
           if (summary.voidTransactionCount > 0) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -335,19 +388,26 @@ Widget _buildSmartInsight(BuildContext context) {
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Transaksi Dibatalkan', style: TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
-                    Text('(Tidak masuk omzet)', style: TextStyle(fontSize: 10, color: AppTheme.textLightColor)),
+                    Text('Transaksi Dibatalkan',
+                        style: TextStyle(
+                            fontSize: 12, color: AppTheme.dangerColor)),
+                    Text('(Tidak dihitung)',
+                        style: TextStyle(
+                            fontSize: 10, color: AppTheme.textLightColor)),
                   ],
                 ),
                 Text(
                   '${summary.voidTransactionCount} • Rp ${fmt.format(summary.totalVoidAmount)}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.dangerColor),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.dangerColor,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
           ],
-          
           if (summary.voidOpenOrderCount > 0) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -355,41 +415,50 @@ Widget _buildSmartInsight(BuildContext context) {
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Pesanan Dibatalkan', style: TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
-                    Text('(Tidak masuk omzet)', style: TextStyle(fontSize: 10, color: AppTheme.textLightColor)),
+                    Text('Pesanan Dibatalkan',
+                        style: TextStyle(
+                            fontSize: 12, color: AppTheme.dangerColor)),
+                    Text('(Tidak dihitung)',
+                        style: TextStyle(
+                            fontSize: 10, color: AppTheme.textLightColor)),
                   ],
                 ),
                 Text(
                   '${summary.voidOpenOrderCount} • Rp ${fmt.format(summary.totalVoidOpenOrderAmount)}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.dangerColor),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.dangerColor,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
           ],
-
-          if (summary.voidTransactionCount == 0 && summary.voidOpenOrderCount == 0) ...[
-            _row('Pembatalan (Void)', 'Tidak ada', danger: false),
+          if (summary.voidTransactionCount == 0 &&
+              summary.voidOpenOrderCount == 0) ...[
+            _row('Pembatalan', 'Tidak ada', danger: false),
             const SizedBox(height: 6),
           ],
-
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
-          
-          // PEMISAHAN TUNAI & NON-TUNAI
           _row(
-            'Uang tunai dari penjualan (belum dikurangi belanja dari laci)',
+            'Uang tunai seharusnya di laci',
             'Rp ${fmt.format(summary.cashExpected)}',
             bold: true,
           ),
           const SizedBox(height: 6),
           _row(
-            'Penerimaan Non-Tunai (QRIS)',
+            'Pembayaran digital (QRIS)',
             'Rp ${fmt.format(summary.qrisTotal)}',
             bold: false,
           ),
           if (summary.unknownPaymentTotal > 0) ...[
             const SizedBox(height: 6),
-            _row('Tidak diketahui', 'Rp ${fmt.format(summary.unknownPaymentTotal)}', bold: false),
+            _row(
+              'Tidak diketahui',
+              'Rp ${fmt.format(summary.unknownPaymentTotal)}',
+              bold: false,
+            ),
           ],
         ],
       ),
@@ -399,7 +468,9 @@ Widget _buildSmartInsight(BuildContext context) {
   Widget _buildProgressBar() {
     final hpp = summary.totalHpp.clamp(0, summary.totalSales);
     final exp = summary.totalExpenses.clamp(0, summary.totalSales - hpp);
-    final profit = summary.netProfit > 0 ? summary.netProfit.clamp(0, summary.totalSales - hpp - exp) : 0;
+    final profit = summary.netProfit > 0
+        ? summary.netProfit.clamp(0, summary.totalSales - hpp - exp)
+        : 0;
 
     return Container(
       height: 10,
@@ -411,9 +482,15 @@ Widget _buildSmartInsight(BuildContext context) {
         borderRadius: BorderRadius.circular(5),
         child: Row(
           children: [
-            if (hpp > 0) Expanded(flex: hpp, child: Container(color: AppTheme.dangerColor)),
-            if (exp > 0) Expanded(flex: exp, child: Container(color: Colors.orange.shade800)),
-            if (profit > 0) Expanded(flex: profit, child: Container(color: Colors.green.shade700)),
+            if (hpp > 0)
+              Expanded(
+                  flex: hpp, child: Container(color: AppTheme.dangerColor)),
+            if (exp > 0)
+              Expanded(
+                  flex: exp, child: Container(color: Colors.orange.shade800)),
+            if (profit > 0)
+              Expanded(
+                  flex: profit, child: Container(color: Colors.green.shade700)),
           ],
         ),
       ),
@@ -426,9 +503,13 @@ Widget _buildSmartInsight(BuildContext context) {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         title: Text(title),
-        content: Text(message, style: const TextStyle(fontSize: 13, color: AppTheme.textColor)),
+        content: Text(message,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textColor)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('MENGERTI')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('MENGERTI'),
+          ),
         ],
       ),
     );
@@ -439,26 +520,50 @@ Widget _buildSmartInsight(BuildContext context) {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title: const Text('Informasi Alur Laba'),
+        title: const Text('Arti Angka-Angka'),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Laba Kotor', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textColor)),
+            Text('Sisa setelah bahan',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
             SizedBox(height: 4),
-            Text('Omzet Penjualan dikurangi HPP (Harga Modal Bahan). Ini adalah keuntungan kotor sebelum dipotong biaya operasional.', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+            Text(
+              'Uang masuk dikurangi modal bahan dari menu yang terjual. Ini belum dikurangi belanja dan biaya lain.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
             SizedBox(height: 12),
-            Text('Laba Bersih', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textColor)),
+            Text('Sisa uang',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
             SizedBox(height: 4),
-            Text('Laba Kotor dikurangi Pengeluaran Operasional (listrik, gaji, bahan tambahan, dll). Ini adalah uang bersih yang Anda kantongi.', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+            Text(
+              'Sisa setelah bahan dikurangi belanja dan biaya lain. Angka inilah yang dibandingkan dengan target biaya tetap.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
             SizedBox(height: 12),
-            Text('Uang tunai dari penjualan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textColor)),
+            Text('Uang tunai seharusnya di laci',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
             SizedBox(height: 4),
-            Text('Uang fisik (tunai) yang seharusnya ada di laci kasir dari penjualan. Belum dikurangi pengeluaran.', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+            Text(
+              'Uang fisik (tunai) yang seharusnya ada di laci kasir dari penjualan. Belum dikurangi belanja yang diambil dari laci.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('MENGERTI')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('MENGERTI'),
+          ),
         ],
       ),
     );
@@ -489,8 +594,8 @@ Widget _buildSmartInsight(BuildContext context) {
           style: TextStyle(
             fontSize: 13,
             fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-            color: danger 
-                ? AppTheme.dangerColor 
+            color: danger
+                ? AppTheme.dangerColor
                 : (positive ? Colors.green.shade700 : AppTheme.textColor),
           ),
         ),

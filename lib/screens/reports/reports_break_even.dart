@@ -24,7 +24,7 @@ class _ReportsBreakEvenCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: decoration,
         child: const Text(
-          'Isi biaya tetap bulanan di Pengaturan untuk melihat titik impas.',
+          'Isi biaya tetap bulanan di Pengaturan untuk melihat seberapa jauh biaya tetap tertutup.',
           style: TextStyle(fontSize: 13, color: AppTheme.textLightColor),
         ),
       );
@@ -47,7 +47,7 @@ class _ReportsBreakEvenCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Titik Impas Biaya Tetap',
+            'Target Biaya Tetap',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -75,18 +75,18 @@ class _ReportsBreakEvenCard extends StatelessWidget {
           const SizedBox(height: 12),
           _row('Target periode', 'Rp ${fmt.format(target)}'),
           _row(
-            'Kontribusi (laba kotor − pengeluaran)',
+            'Sisa uang (setelah bahan & belanja)',
             'Rp ${fmt.format(contribution)}',
             danger: contribution < 0,
           ),
           _row(
-            reached ? 'Status' : 'Sisa untuk impas',
-            reached ? 'Impas tercapai' : 'Rp ${fmt.format(gap)}',
+            reached ? 'Status' : 'Kurang untuk tertutup',
+            reached ? 'Tertutup' : 'Rp ${fmt.format(gap)}',
             danger: !reached,
           ),
           const SizedBox(height: 8),
           Text(
-            'Biaya tetap ${fmt.format(monthly)} per bulan dibagi proporsional: $days dari $daysInMonth hari.',
+            'Biaya tetap ${fmt.format(monthly)} per bulan dibagi sesuai jumlah hari: $days dari $daysInMonth hari.',
             style: const TextStyle(
               fontSize: 11,
               color: AppTheme.textLightColor,
