@@ -56,18 +56,7 @@ class _ReportsRemainingTarget extends StatelessWidget {
     );
 
     if (gap <= 0) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: decoration,
-        child: const Text(
-          'Biaya tetap bulan ini sudah tertutup.',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: Colors.green,
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     if (remainingDays <= 0) {
@@ -93,9 +82,6 @@ class _ReportsRemainingTarget extends StatelessWidget {
         ),
       );
     }
-
-    final paceOk = avgDaily >= perDayNeeded;
-    final paceGap = perDayNeeded - avgDaily;
 
     return Container(
       decoration: decoration,
@@ -130,17 +116,6 @@ class _ReportsRemainingTarget extends StatelessWidget {
                 'Rp ${fmt.format(perDayNeeded.round())}'),
             _tgtRow('Rata-rata Uang Masuk per hari',
                 'Rp ${fmt.format(avgDaily.round())}'),
-            const SizedBox(height: 8),
-            Text(
-              paceOk
-                  ? 'Uang masuk per hari sudah cukup untuk tertutup.'
-                  : 'Uang masuk per hari masih kurang Rp ${fmt.format(paceGap.round())} dari target.',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: paceOk ? Colors.green : AppTheme.dangerColor,
-              ),
-            ),
             const SizedBox(height: 8),
             const Text(
               'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
