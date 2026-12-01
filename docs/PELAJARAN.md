@@ -298,8 +298,10 @@ tidak ada di layar.
 |---|---|
 | Total Penjualan | Uang Masuk |
 | Pengeluaran (kartu) | Uang Keluar |
-| Kontribusi Harian / netProfit | Sisa Uang |
+| Kontribusi Harian / netProfit | Sisa Uang (sebelum biaya tetap) |
 | Laba kotor | Sisa setelah bahan |
+| Sisa Uang (setelah bahan & belanja) | Sisa Uang (sebelum biaya tetap) |
+| (baru) | Setelah biaya tetap (sebelum gaji owner): Laba atau Rugi |
 | HPP | Modal bahan |
 | Void | Pembatalan |
 | Untung per Menu / Margin per Menu | Keuntungan per Menu |

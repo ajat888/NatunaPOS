@@ -440,3 +440,45 @@ satu widget/file raksasa yang sulit diperiksa.
 - [ ] Tidak ada dependensi baru untuk kebutuhan < 20 baris.
 - [ ] Diff hanya menyentuh yang diminta.
 - [ ] Sudah dicek: bisa lebih sederhana? Sederhanakan dulu.
+
+---
+
+## 16. 🧾 ATURAN DARI KESALAHAN NYATA (PERMINTAAN OWNER)
+
+Aturan ini lahir dari kesalahan yang tercatat di `docs/PELAJARAN.md` (P16). Berlaku untuk setiap perubahan di `lib/`.
+
+### 16.1 Ubah, jangan hapus
+
+- Permintaan seperti "perbaiki", "ubah", atau "warnanya" berarti **ubah isi per kondisi** (warna, kalimat, angka). Dilarang menghapus elemen tampilan sebagai jalan pintas.
+- Jika tidak yakin apakah sebuah elemen harus dihapus atau diubah, tanyakan satu kali sebelum mengubah kode.
+
+### 16.2 Cocokkan permintaan sebelum commit
+
+- Sebelum commit, daftar ulang setiap poin permintaan owner dan tandai satu per satu.
+- Dua permintaan berbeda dikerjakan terpisah. Jangan digabung menjadi satu tindakan.
+
+### 16.3 Jangan mengarang angka, rumus, atau definisi
+
+- Setiap angka baru harus diturunkan dari data yang sudah ada di kode, dan rumusnya disebut di balasan.
+- Definisi bisnis (misalnya apakah biaya tetap sudah termasuk gaji owner) tidak boleh ditebak. Tanyakan, atau pakai default yang disebut jelas di balasan.
+- Jika sumber data belum ada, katakan itu. Jangan membuat sumbernya sendiri.
+
+### 16.4 Jawaban owner yang ambigu
+
+- Jika jawaban owner tidak jelas, tanyakan satu kali dengan pilihan konkret sebelum mengubah kode.
+- Jika owner menjawab dengan "default", pakai default yang sudah disebut sebelumnya dan sebutkan di balasan.
+
+### 16.5 Status dan kalimat
+
+- Setiap status punya kalimat sendiri untuk tiap kondisi. Kalimat untuk "belum" dan "sudah" tidak boleh sama.
+- Warna mengikuti kondisi: merah atau peringatan untuk "belum", hijau untuk "sudah".
+
+### 16.6 Label dan istilah
+
+- Setiap perubahan label di layar Laporan wajib memperbarui tabel P15 di `docs/PELAJARAN.md` dalam commit yang sama.
+- Nama kartu dan nama baris yang menunjukkan angka yang sama harus persis sama (huruf besar-kecil ikut dicek).
+
+### 16.7 Data sedikit
+
+- Angka proyeksi atau kesimpulan yang dihitung dari kurang dari 7 hari data wajib diberi peringatan di layar.
+- Dilarang menyimpulkan kondisi bisnis dari satu hari data saja tanpa peringatan.

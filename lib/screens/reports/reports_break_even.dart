@@ -44,6 +44,7 @@ class _ReportsBreakEvenCard extends StatelessWidget {
     final covered = (contribution / target).clamp(0.0, 1.0).toDouble();
     final reached = contribution >= target;
     final gap = target - contribution;
+    final laba = contribution - target;
 
     return Container(
       decoration: decoration,
@@ -84,9 +85,16 @@ class _ReportsBreakEvenCard extends StatelessWidget {
             const SizedBox(height: 12),
             _row('Target periode', 'Rp ${fmt.format(target)}'),
             _row(
-              'Sisa Uang (setelah bahan & belanja)',
+              'Sisa Uang (sebelum biaya tetap)',
               'Rp ${fmt.format(contribution)}',
               danger: contribution < 0,
+            ),
+            _row(
+              'Setelah biaya tetap (sebelum gaji owner)',
+              laba >= 0
+                  ? 'Laba Rp ${fmt.format(laba)}'
+                  : 'Rugi Rp ${fmt.format(-laba)}',
+              danger: laba < 0,
             ),
             _row(
               reached ? 'Status' : 'Kurang untuk tertutup',

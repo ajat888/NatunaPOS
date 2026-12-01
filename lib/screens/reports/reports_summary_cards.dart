@@ -36,7 +36,7 @@ class _ReportsSummaryCards extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _summaryCard(
-                'Sisa Uang',
+                'Sisa Uang (sebelum biaya tetap)',
                 'Rp ${fmt.format(summary.netProfit)}',
                 Icons.trending_up,
                 danger: summary.netProfit < 0,
@@ -134,15 +134,17 @@ class _ReportsSummaryCards extends StatelessWidget {
         DateUtils.getDaysInMonth(summary.to.year, summary.to.month);
     final target =
         wholeMonth ? monthly.toDouble() : monthly * days / daysInMonth;
+    final fmt = NumberFormat.decimalPattern('id');
     if (summary.netProfit >= target) {
       return wholeMonth
           ? 'Biaya tetap bulan ini sudah tertutup.'
           : 'Biaya tetap periode ini sudah tertutup.';
     }
     final percent = (summary.netProfit / target * 100).clamp(0, 100).round();
+    final shortfall = fmt.format((target - summary.netProfit).round());
     return wholeMonth
-        ? 'Bulan ini baru menutup $percent% biaya tetap.'
-        : 'Periode ini baru menutup $percent% biaya tetap.';
+        ? 'Bulan ini baru menutup $percent% biaya tetap, kurang Rp $shortfall sebelum gaji owner.'
+        : 'Periode ini baru menutup $percent% biaya tetap, kurang Rp $shortfall sebelum gaji owner.';
   }
 
   Widget _insightBanner(
@@ -375,7 +377,7 @@ class _ReportsSummaryCards extends StatelessWidget {
           ),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
           _row(
-            'Sisa Uang',
+            'Sisa Uang (sebelum biaya tetap)',
             'Rp ${fmt.format(summary.netProfit)}',
             bold: true,
             danger: summary.netProfit < 0,
@@ -542,7 +544,7 @@ class _ReportsSummaryCards extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
             ),
             SizedBox(height: 12),
-            Text('Sisa Uang',
+            Text('Sisa Uang (sebelum biaya tetap)',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,

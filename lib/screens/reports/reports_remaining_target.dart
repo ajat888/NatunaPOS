@@ -123,6 +123,8 @@ class _ReportsRemainingTarget extends StatelessWidget {
                   'Rp ${fmt.format(perDayNeeded.round())}'),
               _tgtRow('Rata-rata Uang Masuk per hari',
                   'Rp ${fmt.format(avgDaily.round())}'),
+              _tgtRow('Proyeksi Uang Masuk sebulan',
+                  'Rp ${fmt.format((avgDaily * daysInMonth).round())}'),
               const SizedBox(height: 8),
             ],
             Text(
@@ -133,6 +135,17 @@ class _ReportsRemainingTarget extends StatelessWidget {
                 color: statusColor,
               ),
             ),
+            if (summary.to.day < 7) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Data baru ${summary.to.day} hari. Proyeksi ini belum stabil.',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.dangerColor,
+                ),
+              ),
+            ],
             if (!covered) ...[
               const SizedBox(height: 8),
               const Text(
