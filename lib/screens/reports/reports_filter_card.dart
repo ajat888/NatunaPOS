@@ -57,6 +57,7 @@ class _ReportsFilterCard extends StatelessWidget {
               _chip('Kemarin', ReportPreset.yesterday),
               _chip('7 Hari', ReportPreset.last7),
               _chip('30 Hari', ReportPreset.last30),
+              _chip('Bulan Ini', ReportPreset.thisMonth),
             ],
           ),
           const SizedBox(height: 12),
