@@ -55,10 +55,6 @@ class _ReportsRemainingTarget extends StatelessWidget {
       border: Border.all(color: const Color(0xFFE2E8F0)),
     );
 
-    if (gap <= 0) {
-      return const SizedBox.shrink();
-    }
-
     if (remainingDays <= 0) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -82,6 +78,16 @@ class _ReportsRemainingTarget extends StatelessWidget {
         ),
       );
     }
+
+    final covered = gap <= 0;
+    final paceOk = avgDaily >= perDayNeeded;
+    final paceGap = perDayNeeded - avgDaily;
+    final statusText = covered
+        ? 'Sudah tertutup. Biaya tetap bulan ini sudah terpenuhi dari uang masuk sejauh ini.'
+        : paceOk
+            ? 'Belum tertutup. Laju uang masuk per hari sudah cukup, tetapi baru dihitung dari ${summary.to.day} hari data.'
+            : 'Belum tertutup. Uang masuk per hari masih kurang Rp ${fmt.format(paceGap.round())} dari target.';
+    final statusColor = covered ? Colors.green : AppTheme.dangerColor;
 
     return Container(
       decoration: decoration,
@@ -109,18 +115,31 @@ class _ReportsRemainingTarget extends StatelessWidget {
             ),
           ),
           children: [
-            _tgtRow('Sisa hari', '$remainingDays hari'),
-            _tgtRow('Sisa biaya tetap yang belum tertutup',
-                'Rp ${fmt.format(gap)}'),
-            _tgtRow('Uang Masuk per hari yang dibutuhkan',
-                'Rp ${fmt.format(perDayNeeded.round())}'),
-            _tgtRow('Rata-rata Uang Masuk per hari',
-                'Rp ${fmt.format(avgDaily.round())}'),
-            const SizedBox(height: 8),
-            const Text(
-              'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
-              style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+            if (!covered) ...[
+              _tgtRow('Sisa hari', '$remainingDays hari'),
+              _tgtRow('Sisa biaya tetap yang belum tertutup',
+                  'Rp ${fmt.format(gap)}'),
+              _tgtRow('Uang Masuk per hari yang dibutuhkan',
+                  'Rp ${fmt.format(perDayNeeded.round())}'),
+              _tgtRow('Rata-rata Uang Masuk per hari',
+                  'Rp ${fmt.format(avgDaily.round())}'),
+              const SizedBox(height: 8),
+            ],
+            Text(
+              statusText,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: statusColor,
+              ),
             ),
+            if (!covered) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
+                style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+              ),
+            ],
           ],
         ),
       ),

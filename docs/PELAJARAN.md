@@ -317,6 +317,21 @@ tidak ada di layar.
 
 ---
 
+## P16. Status diubah dengan menghapus, bukan dengan mengubah isinya
+
+**Gejala:** owner meminta status hijau di kartu Target Sisa Bulan Ini diperbaiki, yaitu merah saat belum tertutup dan hijau saat sudah tertutup dengan kalimat yang berbeda. AI malah menghapus status itu, lalu menyembunyikan kartu saat biaya tetap sudah tertutup. Kalimatnya pun tidak dibedakan.
+
+**Penyebab:** permintaan "perbaiki" ditafsirkan sebagai "hapus", tanpa membaca ulang kalimat permintaan dan tanpa bertanya. Penyederhanaan itu dipilih sendiri dan menghilangkan informasi yang diminta owner.
+
+**Pengaman:**
+
+- Permintaan yang menyebut warna, status, atau kalimat berarti **ubah** isi per kondisi, bukan hapus. Kalau ada keraguan, tanyakan satu kali sebelum menghapus.
+- Setiap status punya kalimat sendiri per kondisi (contoh: "Belum tertutup..." vs "Sudah tertutup..."), dan warnanya diikuti kondisi itu juga.
+- Sebelum commit, baca ulang permintaan owner dan cocokkan poin demi poin. Jangan menggabungkan dua permintaan yang berbeda menjadi satu tindakan.
+- Permintaan yang menyebut kesalahan AI diperlakukan sebagai aturan: catat di entri ini, bukan hanya diperbaiki di kode.
+
+---
+
 ## Checklist sebelum push
 
 - [ ] `python3 -m py_compile api/*.py` lolos (kalau `api/` berubah)
