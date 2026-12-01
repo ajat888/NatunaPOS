@@ -21,7 +21,7 @@ part 'reports/reports_break_even.dart';
 part 'reports/reports_remaining_target.dart';
 part 'reports/reports_margin_table.dart';
 
-enum ReportPreset { today, yesterday, last7, last30, thisMonth, custom }
+enum ReportPreset { today, yesterday, thisMonth, custom }
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -143,14 +143,6 @@ Future<void> _checkPinStatus() async {
       case ReportPreset.yesterday:
         from = today.subtract(const Duration(days: 1));
         to = from;
-        break;
-      case ReportPreset.last7:
-        from = today.subtract(const Duration(days: 6));
-        to = today;
-        break;
-      case ReportPreset.last30:
-        from = today.subtract(const Duration(days: 29));
-        to = today;
         break;
       case ReportPreset.thisMonth:
         from = DateTime(today.year, today.month, 1);

@@ -41,12 +41,16 @@ class _ReportsBreakEvenCard extends StatelessWidget {
     final gap = target - contribution;
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: decoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          title: const Text(
             'Target Biaya Tetap',
             style: TextStyle(
               fontSize: 14,
@@ -54,53 +58,54 @@ class _ReportsBreakEvenCard extends StatelessWidget {
               color: AppTheme.textColor,
             ),
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: covered,
-              minHeight: 10,
-              backgroundColor: const Color(0xFFE2E8F0),
-              color: reached ? Colors.green : AppTheme.primaryColor,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: covered,
+                minHeight: 10,
+                backgroundColor: const Color(0xFFE2E8F0),
+                color: reached ? Colors.green : AppTheme.primaryColor,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${(covered * 100).toStringAsFixed(0)}% tertutup',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textLightColor,
+            const SizedBox(height: 6),
+            Text(
+              '${(covered * 100).toStringAsFixed(0)}% tertutup',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textLightColor,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _row('Target periode', 'Rp ${fmt.format(target)}'),
-          _row(
-            'Sisa uang (setelah bahan & belanja)',
-            'Rp ${fmt.format(contribution)}',
-            danger: contribution < 0,
-          ),
-          _row(
-            reached ? 'Status' : 'Kurang untuk tertutup',
-            reached ? 'Tertutup' : 'Rp ${fmt.format(gap)}',
-            danger: !reached,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Biaya tetap ${fmt.format(monthly)} per bulan dibagi sesuai jumlah hari: $days dari $daysInMonth hari.',
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppTheme.textLightColor,
+            const SizedBox(height: 12),
+            _row('Target periode', 'Rp ${fmt.format(target)}'),
+            _row(
+              'Sisa uang (setelah bahan & belanja)',
+              'Rp ${fmt.format(contribution)}',
+              danger: contribution < 0,
             ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Jika sewa, listrik, atau gaji sudah dicatat sebagai pengeluaran, sebaiknya tidak diisi lagi di pengaturan biaya tetap.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppTheme.textLightColor,
+            _row(
+              reached ? 'Status' : 'Kurang untuk tertutup',
+              reached ? 'Tertutup' : 'Rp ${fmt.format(gap)}',
+              danger: !reached,
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              'Biaya tetap ${fmt.format(monthly)} per bulan dibagi sesuai jumlah hari: $days dari $daysInMonth hari.',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textLightColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Jika sewa, listrik, atau gaji sudah dicatat sebagai pengeluaran, sebaiknya tidak diisi lagi di pengaturan biaya tetap.',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppTheme.textLightColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

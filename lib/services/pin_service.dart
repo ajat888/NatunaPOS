@@ -29,7 +29,7 @@ class PinService {
   static const String _envApiUrl = String.fromEnvironment('API_BASE_URL');
   static const String _kActivePin = 'natunapos_active_pin';
   static const String _kLastVerifiedAtMs = 'natunapos_last_verified_at_ms';
-  static const int _validDurationMs = 15 * 60 * 1000; // 15 Menit
+  static const int _validDurationMs = 24 * 60 * 60 * 1000;
 
   String get _apiBase {
     if (_envApiUrl.isNotEmpty) return _envApiUrl;

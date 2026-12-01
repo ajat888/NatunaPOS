@@ -98,12 +98,16 @@ class _ReportsRemainingTarget extends StatelessWidget {
     final paceGap = perDayNeeded - avgDaily;
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: decoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          title: const Text(
             'Target Sisa Bulan Ini',
             style: TextStyle(
               fontSize: 14,
@@ -111,31 +115,32 @@ class _ReportsRemainingTarget extends StatelessWidget {
               color: AppTheme.textColor,
             ),
           ),
-          const SizedBox(height: 12),
-          _tgtRow('Sisa hari', '$remainingDays hari'),
-          _tgtRow('Sisa biaya tetap yang belum tertutup',
-              'Rp ${fmt.format(gap)}'),
-          _tgtRow('Uang masuk per hari yang dibutuhkan',
-              'Rp ${fmt.format(perDayNeeded.round())}'),
-          _tgtRow('Rata-rata uang masuk per hari',
-              'Rp ${fmt.format(avgDaily.round())}'),
-          const SizedBox(height: 8),
-          Text(
-            paceOk
-                ? 'Uang masuk per hari sudah cukup untuk tertutup.'
-                : 'Uang masuk per hari masih kurang Rp ${fmt.format(paceGap.round())} dari target.',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: paceOk ? Colors.green : AppTheme.dangerColor,
+          children: [
+            _tgtRow('Sisa hari', '$remainingDays hari'),
+            _tgtRow('Sisa biaya tetap yang belum tertutup',
+                'Rp ${fmt.format(gap)}'),
+            _tgtRow('Uang masuk per hari yang dibutuhkan',
+                'Rp ${fmt.format(perDayNeeded.round())}'),
+            _tgtRow('Rata-rata uang masuk per hari',
+                'Rp ${fmt.format(avgDaily.round())}'),
+            const SizedBox(height: 8),
+            Text(
+              paceOk
+                  ? 'Uang masuk per hari sudah cukup untuk tertutup.'
+                  : 'Uang masuk per hari masih kurang Rp ${fmt.format(paceGap.round())} dari target.',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: paceOk ? Colors.green : AppTheme.dangerColor,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
-            style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
-          ),
-        ],
+            const SizedBox(height: 8),
+            const Text(
+              'Perkiraan: uang masuk yang dibutuhkan dihitung dari keuntungan kotor bulan ini, dengan belanja dianggap tertutup dari keuntungan itu.',
+              style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+            ),
+          ],
+        ),
       ),
     );
   }
