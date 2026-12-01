@@ -8,13 +8,6 @@ double _marginOf(Map<String, dynamic> p) {
   return revenue > 0 ? _moneyOf(p, 'profit') / revenue * 100 : 0.0;
 }
 
-String _medal(int index) {
-  if (index == 0) return '\u{1F947}';
-  if (index == 1) return '\u{1F948}';
-  if (index == 2) return '\u{1F949}';
-  return '${index + 1}.';
-}
-
 class _ReportsTopProducts extends StatelessWidget {
   final List<Map<String, dynamic>> topProducts;
   const _ReportsTopProducts({required this.topProducts});
@@ -74,7 +67,7 @@ class _ReportsTopProducts extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Text(_medal(index), style: const TextStyle(fontSize: 16)),
+          Text('${index + 1}', style: const TextStyle(fontSize: 16)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
