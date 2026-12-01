@@ -260,3 +260,20 @@ sebelahnya (`reports_lists.dart`) sudah memakai pola `ExpansionTile` +
 - Daftar apa pun di layar Laporan yang panjangnya tak terbatas memakai
   pola `ExpansionTile` yang sama dengan `_ReportsLists` supaya perilaku
   layar seragam (bisa dibuka-tutup, bukan memanjang terus).
+
+---
+
+## P14. Nomor urut jangan digambar sebagai emoji
+
+**Gejala:** baris Menu Terlaris diawali emoji medali (🥇🥈🥉) untuk tiga
+teratas, jadi nomor yang dilihat hanya ada tiga; peringkat lain campur
+format "4." — lebar dan tinggi tiap baris pun ikut geser.
+
+**Penyebab:** `_medal()` di `reports_top_products.dart` menukar angka
+dengan emoji piala, padahal itu satu-satunya penanda peringkat di baris.
+
+**Pengaman:**
+
+- Penanda urutan cukup `'${index + 1}'`; emoji punya lebar dan idiom
+  platform yang berbeda-beda dan tidak dipin rapi di kolom teks.
+- Nomor urut daftar tidak perlu helper sendiri selama hanya angka.
