@@ -7,6 +7,11 @@ Tujuannya: kesalahan yang sama tidak terulang.
 (misal: "baca docs/PELAJARAN.md"). Model tidak mengingat sesi sebelumnya;
 file inilah penggantinya.
 
+**Aturan pemeliharaan:** jika kode, label UI, istilah, atau perilaku yang
+dicatat di file ini berbeda dengan kenyataan di repo, perbarui file ini di
+commit yang sama dengan perubahan kode itu, bukan di commit terpisah
+sesudahnya. Bila yang berubah adalah label atau istilah, catat juga di P15.
+
 ---
 
 ## P1. File Python rusak tidak selalu terlihat
@@ -129,7 +134,7 @@ yang sama.
 ## P9. Satu menu jadi dua baris di laporan
 
 **Gejala:** nama menu yang sama muncul dua kali di MENU PALING LAKU dan
-Untung per Menu, dengan angka berbeda.
+Keuntungan per Menu (dulu "Untung per Menu"), dengan angka berbeda.
 
 **Penyebab:** `getProductPerformanceBetween` mengelompokkan per
 `product_id, product_name, price, hpp`. Begitu harga atau modal bahan menu
@@ -144,21 +149,24 @@ diubah di tengah periode, transaksi lama dan baru masuk grup berbeda.
 
 ## P10. Biaya bahan bisa terhitung dua kali tanpa peringatan
 
+**Status:** belum diperbaiki. Menunggu keputusan pemilik tentang penanda
+kategori belanja bahan.
+
 **Gejala:** laporan menampilkan untung bersih "rugi" padahal uang di laci
 bertambah; selisihnya kira-kira sebesar nilai belanja dapur. Pemilik
 mengira aplikasi salah hitung.
 
-**Penyebab:** ada dua jalur biaya bahan — modal bahan (HPP) per menu yang
-wajib diisi, dan catatan pengeluaran kategori dapur/bar. Kategori belanja
-bahan harus ditandai manual (default mati), jadi tanpa penanda, bahan yang
-sama dipotong lewat HPP **dan** lewat daftar pengeluaran. Angka tetap
-"masuk akal", jadi tidak ada yang mencurigakan.
+**Penyebab:** ada dua jalur biaya bahan — modal bahan (HPP, di layar
+disebut "Modal bahan") per menu yang wajib diisi, dan catatan pengeluaran
+kategori dapur/bar. Kategori belanja bahan harus ditandai manual (default
+mati), jadi tanpa penanda, bahan yang sama dipotong lewat modal bahan
+**dan** lewat daftar pengeluaran. Angka tetap "masuk akal", jadi tidak ada
+yang mencurigakan.
 
 **Pengaman:**
 
-- Kartu "Uang Keluar Periode Ini" memperingatkan bila belanja bahan Rp 0
-  padahal modal bahan yang terjual > 0 — tanda penanda kategori belum
-  dipakai.
+- Kartu Uang Keluar memperingatkan bila belanja bahan Rp 0 padahal modal
+  bahan yang terjual > 0 — tanda penanda kategori belum dipakai.
 - Switch kategori diberi konfirmasi yang menyebut contoh benar (beras,
   daging, sayur) dan salah (listrik, gas, gaji, sewa).
 - Sebelum menambah jalur biaya baru, periksa jalur biaya yang sudah ada.
@@ -201,25 +209,17 @@ untuk dirinya.
 
 ---
 
-## Checklist sebelum push
+## P12. "Uang Keluar" dihitung modal bahan + pengeluaran
 
-- [ ] `python3 -m py_compile api/*.py` lolos (kalau `api/` berubah)
-- [ ] Tidak ada file Dart > 500 baris; `part`/`part of` lengkap
-- [ ] Tidak ada `.withValues()`, `print()`, import menganggur
-- [ ] Kontrak `skipSync` / `WriteNotifier` tidak dilanggar
-- [ ] Folder `android/` tidak tersentuh
-- [ ] Setelah push, uji endpoint/APK yang berubah, bukan hanya status build
-- [ ] Tidak ada SDK/toolchain baru di HP (`AI_RULES.md` §14); verifikasi build/analyze lewat CI
-
----
-
-## P12. "Uang Keluar" dihitung HPP + pengeluaran
+**Status:** rumus sudah diperbaiki di cabang `ui-kesimpulan`
+(`totalOut = summary.totalExpenses`). Subtitle "Belanja & biaya lain" sudah
+dipakai dan sudah benar. Belum diverifikasi lewat CI.
 
 **Gejala:** kartu Uang Keluar di layar Laporan menampilkan Rp 186.000
-(HPP 176.000 + pengeluaran 10.000) padahal uang yang benar-benar keluar
-dari kantong hari itu hanya Rp 10.000. HPP sudah muncul sendiri di rincian
-Alur Laba Rugi dan sudah dikurangkan dari omzet lewat Laba Kotor, jadi
-angka kartu menggandakan biaya bahan.
+(modal bahan 176.000 + pengeluaran 10.000) padahal uang yang benar-benar
+keluar dari kantong hari itu hanya Rp 10.000. Modal bahan sudah muncul
+sendiri di rincian ALUR UANG dan sudah dikurangkan dari omzet lewat
+"Sisa setelah bahan", jadi angka kartu menggandakan biaya bahan.
 
 **Penyebab:** commit `0308f23` ("Kembalikan tampilan laporan ke versi
 sebelum rombakan") mengembalikan file lama secara utuh, termasuk baris
@@ -229,22 +229,23 @@ tidak ada tes yang memeriksa arti angka kartu, jadi build tetap hijau.
 
 **Pengaman:**
 
-- Uang Keluar = `totalExpenses` saja. HPP adalah biaya bahan yang sudah
-  dipotong di Laba Kotor; jangan dijumlahkan dua kali.
+- Uang Keluar = `totalExpenses` saja. Modal bahan adalah biaya bahan yang
+  sudah dipotong di "Sisa setelah bahan"; jangan dijumlahkan dua kali.
 - Saat mengembalikan file dari commit lama, diff dulu terhadap versi
   terakhir yang sudah diperbaiki — revert membawa bug lama juga.
-- Subtitle kartu menyebut sumber angkanya ("Pengeluaran Operasional"),
-  bukan "Belanja + Operasional", supaya salah jumlah langsung terlihat.
+- Subtitle kartu menyebut sumber angkanya ("Belanja & biaya lain"), supaya
+  salah jumlah langsung terlihat.
 
 ---
 
 ## P13. Batas angka ditulis di widget, bukan di filter
 
 **Gejala:** bagian Menu Terlaris hanya menampilkan 3 menu walau ada
-belasan yang terjual, dan kartu Margin per Menu memenuhi layar sehingga
-pemilik harus menggulir jauh untuk melihat Transaksi/Pengeluaran.
-Keduanya tertulis "MENU TERLARIS"/"Margin per Menu" tanpa tanda bisa
-diklik, padahal kartu lain di layar yang sama berformat bongkar-pasang.
+belasan yang terjual, dan kartu Margin per Menu (sekarang bernama
+Keuntungan per Menu) memenuhi layar sehingga pemilik harus menggulir jauh
+untuk melihat Transaksi/Pengeluaran. Keduanya tertulis "MENU TERLARIS" dan
+"Keuntungan per Menu" tanpa tanda bisa diklik, padahal kartu lain di layar
+yang sama berformat bongkar-pasang.
 
 **Penyebab:** `reports_top_products.dart` memakai `take(3)` yang
 di-hardcode di dalam widget tampilan, jadi tidak pernah ikut berubah
@@ -277,3 +278,55 @@ dengan emoji piala, padahal itu satu-satunya penanda peringkat di baris.
 - Penanda urutan cukup `'${index + 1}'`; emoji punya lebar dan idiom
   platform yang berbeda-beda dan tidak dipin rapi di kolom teks.
 - Nomor urut daftar tidak perlu helper sendiri selama hanya angka.
+
+---
+
+## P15. Istilah layar Laporan berubah tanpa dicatat
+
+**Gejala:** label di layar, dialog "Arti Angka-Angka", dan dokumen tidak
+sama. Misalnya kartu bernama "Uang Keluar" sementara dokumen masih menyebut
+"Uang Keluar Periode Ini" dan "HPP"; pemilik dan AI yang membaca dokumen
+bisa mengira istilah lama masih dipakai.
+
+**Penyebab:** perubahan istilah dilakukan di kode, tetapi `docs/PELAJARAN.md`
+tidak ikut diperbarui. Akibatnya catatan P-nomor memakai istilah yang sudah
+tidak ada di layar.
+
+**Glosarium saat ini (layar Laporan):**
+
+| Istilah lama | Istilah sekarang |
+|---|---|
+| Total Penjualan | Uang Masuk |
+| Pengeluaran (kartu) | Uang Keluar |
+| Kontribusi Harian / netProfit | Sisa Uang |
+| Laba kotor | Sisa setelah bahan |
+| HPP | Modal bahan |
+| Void | Pembatalan |
+| Untung per Menu / Margin per Menu | Keuntungan per Menu |
+| QRIS | Pembayaran digital (QRIS) |
+| Bisnis Sehat (banner) | Kesimpulan (netral, dari `_conclusionText()`) |
+| Pace | per hari |
+
+**Pengaman:**
+
+- Setiap perubahan label yang terlihat pengguna wajib memperbarui tabel
+  ini dan menandai P-nomor yang terdampak.
+- Nama kartu dan nama di dialog harus sama persis (huruf besar/kecil
+  ikut dicek: "Sisa Uang" dan "Sisa uang" tidak boleh berbeda).
+- Angka yang sama diberi satu nama saja di seluruh layar.
+
+---
+
+## Checklist sebelum push
+
+- [ ] `python3 -m py_compile api/*.py` lolos (kalau `api/` berubah)
+- [ ] Tidak ada file Dart > 500 baris; `part`/`part of` lengkap
+- [ ] Tidak ada `.withValues()`, `print()`, import menganggur
+- [ ] Kontrak `skipSync` / `WriteNotifier` tidak dilanggar
+- [ ] Folder `android/` tidak tersentuh
+- [ ] Setelah push, uji endpoint/APK yang berubah, bukan hanya status build
+- [ ] Tidak ada SDK/toolchain baru di HP (`AI_RULES.md` §14); verifikasi build/analyze lewat CI
+- [ ] Label UI yang berubah sudah dicatat di P15 (glosarium layar Laporan)
+- [ ] Bila ada perbedaan dengan catatan di `docs/PELAJARAN.md`, file itu sudah diperbarui di commit yang sama
+
+---
