@@ -16,7 +16,6 @@ part 'reports/reports_summary_cards.dart';
 part 'reports/reports_lists.dart';
 part 'reports/reports_pin_gate.dart';
 part 'reports/reports_ai_view.dart';
-part 'reports/reports_chart.dart';
 part 'reports/reports_top_products.dart';
 part 'reports/reports_break_even.dart';
 part 'reports/reports_remaining_target.dart';
@@ -360,15 +359,6 @@ Future<void> _openAIAnalysis() async {
                     _ReportsBreakEvenCard(summary: _summary!),
                     const SizedBox(height: 16),
                     _ReportsRemainingTarget(summary: _summary!),
-                    if (_summary!.dailySales.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      _ReportsChart(
-  dailySales: _summary!.dailySales,
-  hourlySales: _summary!.hourlySales, // <-- TAMBAHAN
-  from: _from,
-  to: _to,
-),
-                    ],
                     const SizedBox(height: 16),
                     _ReportsTopProducts(topProducts: _summary!.topProducts),
                     const SizedBox(height: 16),
