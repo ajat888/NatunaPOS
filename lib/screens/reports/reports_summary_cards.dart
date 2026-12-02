@@ -2,8 +2,7 @@ part of '../reports_screen.dart';
 
 class _ReportsSummaryCards extends StatelessWidget {
   final ReportSummary summary;
-  final bool wholeMonth;
-  const _ReportsSummaryCards({required this.summary, this.wholeMonth = false});
+  const _ReportsSummaryCards({required this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -132,19 +131,14 @@ class _ReportsSummaryCards extends StatelessWidget {
     final days = summary.to.difference(summary.from).inDays + 1;
     final daysInMonth =
         DateUtils.getDaysInMonth(summary.to.year, summary.to.month);
-    final target =
-        wholeMonth ? monthly.toDouble() : monthly * days / daysInMonth;
+    final target = monthly * days / daysInMonth;
     final fmt = NumberFormat.decimalPattern('id');
     if (summary.netProfit >= target) {
-      return wholeMonth
-          ? 'Biaya tetap bulan ini sudah tertutup.'
-          : 'Biaya tetap periode ini sudah tertutup.';
+      return 'Biaya tetap periode ini sudah tertutup.';
     }
     final percent = (summary.netProfit / target * 100).clamp(0, 100).round();
     final shortfall = fmt.format((target - summary.netProfit).round());
-    return wholeMonth
-        ? 'Bulan ini baru menutup $percent% biaya tetap. Kurang Rp $shortfall dari sisa uang bulan ini.'
-        : 'Periode ini baru menutup $percent% biaya tetap. Kurang Rp $shortfall dari sisa uang periode ini.';
+    return 'Periode ini baru menutup $percent% biaya tetap. Kurang Rp $shortfall dari sisa uang periode ini.';
   }
 
   Widget _insightBanner(
@@ -450,7 +444,7 @@ class _ReportsSummaryCards extends StatelessWidget {
           ],
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
           _row(
-            'Uang tunai seharusnya di laci',
+            'Penjualan tunai',
             'Rp ${fmt.format(summary.cashExpected)}',
             bold: true,
           ),
@@ -555,14 +549,14 @@ class _ReportsSummaryCards extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
             ),
             SizedBox(height: 12),
-            Text('Uang tunai seharusnya di laci',
+            Text('Penjualan tunai',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: AppTheme.textColor)),
             SizedBox(height: 4),
             Text(
-              'Uang fisik (tunai) yang seharusnya ada di laci kasir dari penjualan. Belum dikurangi belanja yang diambil dari laci.',
+              'Uang tunai dari penjualan (tunai diterima dikurangi kembalian). Belum dikurangi belanja yang diambil dari laci.',
               style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
             ),
           ],

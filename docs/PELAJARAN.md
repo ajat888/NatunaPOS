@@ -308,6 +308,7 @@ tidak ada di layar.
 | QRIS | Pembayaran digital (QRIS) |
 | Bisnis Sehat (banner) | Kesimpulan (netral, dari `_conclusionText()`) |
 | Pace | per hari |
+| Uang tunai seharusnya di laci | Penjualan tunai (P18) |
 
 **Pengaman:**
 
@@ -331,6 +332,30 @@ tidak ada di layar.
 - Setiap status punya kalimat sendiri per kondisi (contoh: "Belum tertutup..." vs "Sudah tertutup..."), dan warnanya diikuti kondisi itu juga.
 - Sebelum commit, baca ulang permintaan owner dan cocokkan poin demi poin. Jangan menggabungkan dua permintaan yang berbeda menjadi satu tindakan.
 - Permintaan yang menyebut kesalahan AI diperlakukan sebagai aturan: catat di entri ini, bukan hanya diperbaiki di kode.
+
+---
+
+## P17. Target biaya tetap memakai dua basis untuk periode yang sama
+
+**Gejala:** pada 2 Desember, kartu Bulan Ini tertulis "baru menutup 4% biaya tetap" (target utuh Rp 30.500.000), sedangkan kartu Hari Ini memakai target prorata. Awal bulan selalu tampak gagal, dan owner tidak tahu basisnya berbeda.
+
+**Penyebab:** `_ReportsBreakEvenCard` dan `_ReportsSummaryCards._conclusionText` memakai parameter `wholeMonth`, yang di-set `true` hanya untuk preset "Bulan Ini". Catatan basis hanya ada di teks abu-abu kecil.
+
+**Pengaman:**
+
+- Satu rumus target untuk semua periode: `monthly * days / daysInMonth`, dengan `days` = jumlah hari dalam periode yang dipilih. Parameter `wholeMonth` dihapus.
+- Setiap kartu yang membandingkan angka dengan biaya tetap harus memakai rumus yang sama.
+
+## P18. Label "Uang tunai seharusnya di laci" tidak sesuai angkanya
+
+**Gejala:** kartu menampilkan Rp 1.508.000 sebagai "uang tunai seharusnya di laci", padahal angka itu hanya tunai dari penjualan dikurangi kembalian. Belanja dan bahan yang diambil dari laci tidak dikurangi, sehingga owner bisa mengira laci harus berisi angka itu.
+
+**Penyebab:** `getCashExpectedBetween` (`lib/core/local_db/local_db_reports.dart`) hanya menjumlah `cash_received - change_amount` untuk transaksi tunai. Label dibuat seolah-olah itu saldo laci.
+
+**Pengaman:**
+
+- Label mengikuti angka: "Penjualan tunai". Dialog "Arti Angka-Angka" menjelaskan bahwa belanja belum dikurangi.
+- Jika owner ingin saldo laci yang sebenarnya, angka itu harus dihitung terpisah (tunai masuk dikurangi belanja tunai). Itu butuh penanda belanja tunai di data dan belum dikerjakan.
 
 ---
 
