@@ -90,16 +90,13 @@ class _ReportsBreakEvenCard extends StatelessWidget {
               danger: contribution < 0,
             ),
             _row(
-              'Setelah biaya tetap (sebelum gaji owner)',
               laba >= 0
-                  ? 'Laba Rp ${fmt.format(laba)}'
-                  : 'Rugi Rp ${fmt.format(-laba)}',
+                  ? 'Lebih (uang milik owner)'
+                  : 'Kurang (belum tertutup)',
+              laba >= 0
+                  ? 'Rp ${fmt.format(laba)}'
+                  : 'Rp ${fmt.format(-laba)}',
               danger: laba < 0,
-            ),
-            _row(
-              reached ? 'Status' : 'Kurang untuk tertutup',
-              reached ? 'Tertutup' : 'Rp ${fmt.format(gap)}',
-              danger: !reached,
             ),
             const SizedBox(height: 8),
             Text(

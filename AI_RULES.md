@@ -478,6 +478,11 @@ Aturan ini lahir dari kesalahan yang tercatat di `docs/PELAJARAN.md` (P16). Berl
 - Setiap perubahan label di layar Laporan wajib memperbarui tabel P15 di `docs/PELAJARAN.md` dalam commit yang sama.
 - Nama kartu dan nama baris yang menunjukkan angka yang sama harus persis sama (huruf besar-kecil ikut dicek).
 
+### 16.6a Samakan dengan beranda
+
+- Sebelum menulis kalimat atau label baru tentang angka yang juga tampil di beranda, cek dulu wording di `lib/screens/dashboard/dashboard_target_card.dart`. Angka yang sama wajib memakai kalimat yang sama.
+- Dilarang menambah istilah baru (misalnya "laba", "gaji owner") jika beranda sudah memakai istilah lain untuk angka itu.
+
 ### 16.7 Data sedikit
 
 - Angka proyeksi atau kesimpulan yang dihitung dari kurang dari 7 hari data wajib diberi peringatan di layar.

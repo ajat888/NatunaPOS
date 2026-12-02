@@ -301,7 +301,7 @@ tidak ada di layar.
 | Kontribusi Harian / netProfit | Sisa Uang (sebelum biaya tetap) |
 | Laba kotor | Sisa setelah bahan |
 | Sisa Uang (setelah bahan & belanja) | Sisa Uang (sebelum biaya tetap) |
-| (baru) | Setelah biaya tetap (sebelum gaji owner): Laba atau Rugi |
+| Setelah biaya tetap (sebelum gaji owner) | Lebih (uang milik owner) / Kurang, sama dengan beranda |
 | HPP | Modal bahan |
 | Void | Pembatalan |
 | Untung per Menu / Margin per Menu | Keuntungan per Menu |

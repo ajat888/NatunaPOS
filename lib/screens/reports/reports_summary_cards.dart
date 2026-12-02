@@ -143,8 +143,8 @@ class _ReportsSummaryCards extends StatelessWidget {
     final percent = (summary.netProfit / target * 100).clamp(0, 100).round();
     final shortfall = fmt.format((target - summary.netProfit).round());
     return wholeMonth
-        ? 'Bulan ini baru menutup $percent% biaya tetap, kurang Rp $shortfall sebelum gaji owner.'
-        : 'Periode ini baru menutup $percent% biaya tetap, kurang Rp $shortfall sebelum gaji owner.';
+        ? 'Bulan ini baru menutup $percent% biaya tetap. Kurang Rp $shortfall dari sisa uang bulan ini.'
+        : 'Periode ini baru menutup $percent% biaya tetap. Kurang Rp $shortfall dari sisa uang periode ini.';
   }
 
   Widget _insightBanner(
