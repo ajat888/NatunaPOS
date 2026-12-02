@@ -40,7 +40,6 @@ class _ReportsBreakEvenCard extends StatelessWidget {
     final contribution = summary.grossProfit - summary.totalExpenses;
     final covered = (contribution / target).clamp(0.0, 1.0).toDouble();
     final reached = contribution >= target;
-    final gap = target - contribution;
     final laba = contribution - target;
 
     return Container(
