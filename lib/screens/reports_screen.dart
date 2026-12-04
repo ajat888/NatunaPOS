@@ -13,6 +13,7 @@ import '../core/fixed_cost_settings.dart';
 
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_summary_cards.dart';
+part 'reports/reports_details_card.dart';
 part 'reports/reports_lists.dart';
 part 'reports/reports_pin_gate.dart';
 part 'reports/reports_ai_view.dart';
@@ -357,8 +358,6 @@ Future<void> _openAIAnalysis() async {
                     _ReportsBreakEvenCard(
                       summary: _summary!,
                     ),
-                    const SizedBox(height: 16),
-                    _ReportsRemainingTarget(summary: _summary!),
                     const SizedBox(height: 16),
                     _ReportsTopProducts(topProducts: _summary!.topProducts),
                     const SizedBox(height: 16),

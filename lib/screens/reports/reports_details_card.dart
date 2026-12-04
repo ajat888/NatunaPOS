@@ -1,0 +1,385 @@
+part of '../reports_screen.dart';
+
+class _ReportsDetailsCard extends StatelessWidget {
+  final ReportSummary summary;
+  const _ReportsDetailsCard({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = NumberFormat.decimalPattern('id');
+    final avgTx = summary.totalTransactions > 0
+        ? (summary.totalSales / summary.totalTransactions).round()
+        : 0;
+
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        title: const Text(
+          'Lihat Rincian Uang',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+        iconColor: AppTheme.primaryColor,
+        collapsedIconColor: AppTheme.textLightColor,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
+            child: _detailsCard(context, fmt, avgTx),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailsCard(BuildContext context, NumberFormat fmt, int avgTx) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'ALUR UANG',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: AppTheme.textLightColor,
+                ),
+              ),
+              const SizedBox(width: 4),
+              InkWell(
+                onTap: () => _showDetailInfo(context),
+                borderRadius: BorderRadius.circular(16),
+                child: const Padding(
+                  padding: EdgeInsets.all(2.0),
+                  child: Icon(
+                    Icons.help_outline,
+                    size: 16,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _row('Uang Masuk', 'Rp ${fmt.format(summary.totalSales)}',
+              bold: true),
+          const SizedBox(height: 6),
+          if (summary.totalSales > 0) ...[
+            _buildProgressBar(),
+            const SizedBox(height: 12),
+          ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    const Text(
+                      '(-) Modal bahan',
+                      style: TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: () => _showSpecificInfo(
+                        context,
+                        'Modal bahan',
+                        'Modal bahan baku dari menu yang terjual hari ini. Contoh: harga daging, beras, dan sayur di piring pelanggan.',
+                      ),
+                      child: const Icon(Icons.info_outline,
+                          size: 14, color: AppTheme.textLightColor),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'Rp ${fmt.format(summary.totalHpp)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.dangerColor,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 16, color: Color(0xFFE2E8F0)),
+          _row('Sisa setelah bahan', 'Rp ${fmt.format(summary.grossProfit)}',
+              bold: true),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    const Text(
+                      '(-) Belanja & biaya lain',
+                      style: TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: () => _showSpecificInfo(
+                        context,
+                        'Belanja & biaya lain',
+                        'Biaya di luar menu yang dikeluarkan hari ini, seperti beli stok bulanan (beras/gas), gaji karyawan, listrik, atau peralatan.',
+                      ),
+                      child: const Icon(Icons.info_outline,
+                          size: 14, color: AppTheme.textLightColor),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'Rp ${fmt.format(summary.totalExpenses)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.dangerColor,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 16, color: Color(0xFFE2E8F0)),
+          _row(
+            'Sisa Uang (sebelum biaya tetap)',
+            'Rp ${fmt.format(summary.netProfit)}',
+            bold: true,
+            danger: summary.netProfit < 0,
+            positive: summary.netProfit >= 0,
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 20, color: Color(0xFFE2E8F0)),
+          _row('Total Item Terjual', '${summary.totalItems} item'),
+          const SizedBox(height: 6),
+          _row('Rata-rata per transaksi', 'Rp ${fmt.format(avgTx)}'),
+          const SizedBox(height: 6),
+          if (summary.voidTransactionCount > 0) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Transaksi Dibatalkan',
+                        style: TextStyle(
+                            fontSize: 12, color: AppTheme.dangerColor)),
+                    Text('(Tidak dihitung)',
+                        style: TextStyle(
+                            fontSize: 10, color: AppTheme.textLightColor)),
+                  ],
+                ),
+                Text(
+                  '${summary.voidTransactionCount} • Rp ${fmt.format(summary.totalVoidAmount)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.dangerColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          if (summary.voidOpenOrderCount > 0) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Pesanan Dibatalkan',
+                        style: TextStyle(
+                            fontSize: 12, color: AppTheme.dangerColor)),
+                    Text('(Tidak dihitung)',
+                        style: TextStyle(
+                            fontSize: 10, color: AppTheme.textLightColor)),
+                  ],
+                ),
+                Text(
+                  '${summary.voidOpenOrderCount} • Rp ${fmt.format(summary.totalVoidOpenOrderAmount)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.dangerColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          if (summary.voidTransactionCount == 0 &&
+              summary.voidOpenOrderCount == 0) ...[
+            _row('Pembatalan', 'Tidak ada', danger: false),
+            const SizedBox(height: 6),
+          ],
+          const Divider(height: 20, color: Color(0xFFE2E8F0)),
+          _row(
+            'Penjualan tunai',
+            'Rp ${fmt.format(summary.cashExpected)}',
+            bold: true,
+          ),
+          const SizedBox(height: 6),
+          _row(
+            'Pembayaran digital (QRIS)',
+            'Rp ${fmt.format(summary.qrisTotal)}',
+            bold: false,
+          ),
+          if (summary.unknownPaymentTotal > 0) ...[
+            const SizedBox(height: 6),
+            _row(
+              'Tidak diketahui',
+              'Rp ${fmt.format(summary.unknownPaymentTotal)}',
+              bold: false,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgressBar() {
+    final hpp = summary.totalHpp.clamp(0, summary.totalSales);
+    final exp = summary.totalExpenses.clamp(0, summary.totalSales - hpp);
+    final profit = summary.netProfit > 0
+        ? summary.netProfit.clamp(0, summary.totalSales - hpp - exp)
+        : 0;
+
+    return Container(
+      height: 10,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: const Color(0xFFE2E8F0),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: Row(
+          children: [
+            if (hpp > 0)
+              Expanded(
+                  flex: hpp, child: Container(color: AppTheme.dangerColor)),
+            if (exp > 0)
+              Expanded(
+                  flex: exp, child: Container(color: Colors.orange.shade800)),
+            if (profit > 0)
+              Expanded(
+                  flex: profit, child: Container(color: Colors.green.shade700)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showSpecificInfo(BuildContext context, String title, String message) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        title: Text(title),
+        content: Text(message,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textColor)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('MENGERTI'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDetailInfo(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        title: const Text('Arti Angka-Angka'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sisa setelah bahan',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
+            SizedBox(height: 4),
+            Text(
+              'Uang masuk dikurangi modal bahan dari menu yang terjual. Ini belum dikurangi belanja dan biaya lain.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
+            SizedBox(height: 12),
+            Text('Sisa Uang (sebelum biaya tetap)',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
+            SizedBox(height: 4),
+            Text(
+              'Sisa setelah bahan dikurangi belanja dan biaya lain. Angka inilah yang dibandingkan dengan target biaya tetap.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
+            SizedBox(height: 12),
+            Text('Penjualan tunai',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppTheme.textColor)),
+            SizedBox(height: 4),
+            Text(
+              'Uang tunai dari penjualan (tunai diterima dikurangi kembalian). Belum dikurangi belanja yang diambil dari laci.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('MENGERTI'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    String label,
+    String value, {
+    bool danger = false,
+    bool bold = false,
+    bool positive = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
+              color: danger ? AppTheme.dangerColor : AppTheme.textLightColor,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+            color: danger
+                ? AppTheme.dangerColor
+                : (positive ? Colors.green.shade700 : AppTheme.textColor),
+          ),
+        ),
+      ],
+    );
+  }
+}

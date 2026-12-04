@@ -301,12 +301,13 @@ tidak ada di layar.
 | Kontribusi Harian / netProfit | Sisa Uang (sebelum biaya tetap) |
 | Laba kotor | Sisa setelah bahan |
 | Sisa Uang (setelah bahan & belanja) | Sisa Uang (sebelum biaya tetap) |
-| Setelah biaya tetap (sebelum gaji owner) | Lebih (uang milik owner) / Kurang, sama dengan beranda |
+| Setelah biaya tetap (sebelum gaji owner) | Lebih dari target gaji karyawan & sewa / Kurang (belum tertutup), sementara sampai gaji owner ditentukan (P20) |
+| Target Biaya Tetap, Target Sisa Bulan Ini (dua kartu terpisah) | Satu kartu Target Biaya Tetap dengan tiga bagian: Hasil Periode Ini, Biaya Tetap Hari Ini / Periode Ini, Estimasi Bulan Ini (P19) |
 | HPP | Modal bahan |
 | Void | Pembatalan |
 | Untung per Menu / Margin per Menu | Keuntungan per Menu |
 | QRIS | Pembayaran digital (QRIS) |
-| Bisnis Sehat (banner) | Kesimpulan (netral, dari `_conclusionText()`) |
+| Bisnis Sehat (banner) | Peringatan di bagian Hasil Periode Ini; kalimat kesimpulan kini di bagian Biaya Tetap (banner Kesimpulan dihapus) |
 | Pace | per hari |
 | Uang tunai seharusnya di laci | Penjualan tunai (P18) |
 
@@ -356,6 +357,31 @@ tidak ada di layar.
 
 - Label mengikuti angka: "Penjualan tunai". Dialog "Arti Angka-Angka" menjelaskan bahwa belanja belum dikurangi.
 - Jika owner ingin saldo laci yang sebenarnya, angka itu harus dihitung terpisah (tunai masuk dikurangi belanja tunai). Itu butuh penanda belanja tunai di data dan belum dikerjakan.
+
+## P19. Estimasi bulan ini tidak memasukkan belanja
+
+**Gejala:** kartu "Target Sisa Bulan Ini" menyebut uang masuk yang dibutuhkan per hari sebesar Rp 2.405.118 pada 3 Desember, dengan catatan "belanja dianggap tertutup". Belanja & biaya lain sebenarnya tidak ikut dihitung, sehingga kebutuhan omzet terlihat sekitar 12% lebih kecil dari seharusnya.
+
+**Penyebab:** `neededOmzet = gap / marginRatio`, dengan `marginRatio = grossProfit / totalSales`. Pembaginya margin sebelum belanja, jadi belanja tidak masuk hitungan.
+
+**Pengaman:**
+
+- Pembagi memakai margin setelah belanja `(grossProfit - totalExpenses) / totalSales`, dengan anggapan belanja naik sebanding dengan uang masuk. Anggapan ini disebut di kalimat perkiraan di layar.
+- Estimasi tidak ditampilkan sebelum 7 hari data (`AI_RULES.md` §16.7); layar hanya menampilkan "Belum cukup data".
+
+**Belum:** rata-rata harian (`avgDaily = totalSales / to.day`) masih menghitung hari berjalan secara penuh, dan label "Berdasarkan N hari data" memakai `to.day` yang juga menghitung hari berjalan. Menunggu konfirmasi apakah hari berjalan harus dikecualikan.
+
+## P20. "Lebih" disebut uang owner padahal gaji owner belum masuk target
+
+**Gejala:** kartu target menampilkan "Lebih (uang milik owner)", seolah-olah sisa itu uang pribadi owner. Padahal target Rp 30.500.000 hanya gaji karyawan dan sewa, dan sisa itu belum dikurangi stok, pajak, atau biaya yang akan datang.
+
+**Penyebab:** label dibuat sebelum target gaji owner dipisahkan dari target biaya tetap.
+
+**Pengaman:**
+
+- Label sementara "Lebih dari target gaji karyawan & sewa", dan kalimat catatan di bawah target menyebut bahwa gaji owner belum termasuk.
+- Label dihapus dan diganti setelah gaji owner ditentukan sebagai target terpisah.
+- Beranda (`dashboard_target_card.dart`) belum diubah pada commit ini. Kalimatnya belum memakai "milik owner", tetapi belum memberi tahu bahwa gaji owner belum masuk target. Ini pekerjaan berikutnya.
 
 ---
 
