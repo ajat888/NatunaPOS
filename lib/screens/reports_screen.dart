@@ -9,7 +9,6 @@ import '../models/expense.dart';
 import '../services/report_service.dart';
 import '../services/pin_service.dart';
 import '../services/ai_report_service.dart';
-import '../core/fixed_cost_settings.dart';
 
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_summary_cards.dart';
@@ -18,8 +17,6 @@ part 'reports/reports_lists.dart';
 part 'reports/reports_pin_gate.dart';
 part 'reports/reports_ai_view.dart';
 part 'reports/reports_top_products.dart';
-part 'reports/reports_break_even.dart';
-part 'reports/reports_remaining_target.dart';
 part 'reports/reports_margin_table.dart';
 
 enum ReportPreset { today, yesterday, thisMonth, custom }
@@ -355,9 +352,7 @@ Future<void> _openAIAnalysis() async {
                           summary: _summary!,
                         ),
                     const SizedBox(height: 16),
-                    _ReportsBreakEvenCard(
-                      summary: _summary!,
-                    ),
+                    _ReportsDetailsCard(summary: _summary!),
                     const SizedBox(height: 16),
                     _ReportsTopProducts(topProducts: _summary!.topProducts),
                     const SizedBox(height: 16),
