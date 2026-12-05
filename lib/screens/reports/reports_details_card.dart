@@ -11,33 +11,37 @@ class _ReportsDetailsCard extends StatelessWidget {
         ? (summary.totalSales / summary.totalTransactions).round()
         : 0;
 
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        title: const Text(
-          'Lihat Rincian Uang',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-        iconColor: AppTheme.primaryColor,
-        collapsedIconColor: AppTheme.textLightColor,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
-            child: _detailsCard(context, fmt, avgTx),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _detailsCard(BuildContext context, NumberFormat fmt, int avgTx) {
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          title: const Text(
+            'Lihat Rincian Uang',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textColor,
+            ),
+          ),
+          children: [_detailsCard(context, fmt, avgTx)],
+        ),
+      ),
+    );
+  }
+
+  Widget _detailsCard(BuildContext context, NumberFormat fmt, int avgTx) {
+    return Padding(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

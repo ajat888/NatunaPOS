@@ -69,3 +69,12 @@
 - `point.md` (diubah: entri ini)
 **Langkah berikutnya:** (1) commit dan push; (2) cek run GitHub Actions (`flutter analyze`, `flutter test`, `build`) untuk commit tersebut; (3) bila ada keputusan baru, tambah entri di bawah.
 **Catatan:** entri lama di atas yang menyebut `docs/PELAJARAN.md` tetap dibiarkan sebagai riwayat. File itu sudah tidak ada di repo. Commit pertama dari perubahan kode ini adalah `cb056d6` (sudah di-push); commit untuk perubahan dokumen ini menyusul.
+
+## Lihat Rincian Uang dibuat seperti kartu Menu Terlaris dan Transaksi — 2026-12-05 18:55
+
+**Tujuan:** kartu rincian uang tampil seragam dengan kartu daftar lain di layar Laporan.
+**Putusan:** kartu dibungkus Container bergaris dan ExpansionTile dengan padding seperti kartu Transaksi. Judul "Lihat Rincian Uang" tetap, ukuran dan warna mengikuti judul Transaksi. Kotak bergaris di dalam kartu (ALUR UANG) dihapus agar tidak bersarang. Pilihan lain (mempertahankan kotak dalam) ditolak karena menghasilkan dua kotak bertumpuk.
+**Belum:** tidak ada.
+**Berkas:** `lib/screens/reports/reports_details_card.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** cek tampilan di APK setelah build CI; cek run GitHub Actions untuk commit ini.
+**Catatan:** perubahan belum diverifikasi dengan `flutter analyze` karena analyzer tidak bisa dijalankan di sesi ini.
