@@ -278,10 +278,6 @@ class _DashboardTopProductsCard extends StatelessWidget {
                 ],
               ),
             ),
-          const Text(
-            'Aplikasi ini tidak melacak stok. Pastikan menu di atas masih bisa dijual.',
-            style: TextStyle(fontSize: 12, color: AppTheme.textLightColor),
-          ),
         ],
       ),
     );
