@@ -231,7 +231,7 @@ class _ReportsDetailsCard extends StatelessWidget {
           ],
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
           _row(
-            'Penjualan tunai',
+            'Pembayaran Tunai',
             'Rp ${fmt.format(summary.cashExpected)}',
             bold: true,
           ),
@@ -249,6 +249,12 @@ class _ReportsDetailsCard extends StatelessWidget {
               bold: false,
             ),
           ],
+          const Divider(height: 20, color: Color(0xFFE2E8F0)),
+          _row(
+            'Total Pembayaran',
+            'Rp ${fmt.format(summary.cashExpected + summary.qrisTotal + summary.unknownPaymentTotal)}',
+            bold: true,
+          ),
         ],
       ),
     );
