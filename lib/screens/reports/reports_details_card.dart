@@ -291,11 +291,10 @@ class _ReportsDetailsCard extends StatelessWidget {
         ),
         const Divider(height: 16, color: Color(0xFFE2E8F0)),
         _row(
-          'Untung/rugi periode ini',
+          'Hasil Akhir',
           '${isLoss ? '- ' : ''}Rp ${fmt.format(result.abs())}',
           bold: true,
-          danger: isLoss,
-          positive: !isLoss,
+          color: conclusionColor,
         ),
         const SizedBox(height: 8),
         Text(
@@ -423,6 +422,7 @@ class _ReportsDetailsCard extends StatelessWidget {
     bool danger = false,
     bool bold = false,
     bool positive = false,
+    Color? color,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -442,9 +442,10 @@ class _ReportsDetailsCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-            color: danger
-                ? AppTheme.dangerColor
-                : (positive ? Colors.green.shade700 : AppTheme.textColor),
+            color: color ??
+                (danger
+                    ? AppTheme.dangerColor
+                    : (positive ? Colors.green.shade700 : AppTheme.textColor)),
           ),
         ),
       ],
