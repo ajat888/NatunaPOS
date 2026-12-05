@@ -69,15 +69,13 @@ class _ReportsSummaryCards extends StatelessWidget {
     final status = isLoss
         ? 'Kurang Rp ${fmt.format(-result)} dari target biaya tetap $days hari'
         : 'Lebih Rp ${fmt.format(result)} dari target biaya tetap $days hari';
-    final warning =
-        days < 7 ? '\nData baru $days hari, belum mewakili satu bulan.' : '';
     return _summaryCard(
       'Untung/rugi periode ini',
       '${isLoss ? '- ' : ''}Rp ${fmt.format(result.abs())}',
       isLoss ? Icons.trending_down : Icons.trending_up,
       danger: isLoss,
       positive: !isLoss,
-      subtitle: '$status$warning',
+      subtitle: status,
     );
   }
 
