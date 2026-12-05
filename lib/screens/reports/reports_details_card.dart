@@ -159,6 +159,11 @@ class _ReportsDetailsCard extends StatelessWidget {
             danger: summary.netProfit < 0,
             positive: summary.netProfit >= 0,
           ),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<int>(
+            valueListenable: FixedCostSettings.instance.monthly,
+            builder: (context, monthly, _) => _targetRows(fmt, monthly),
+          ),
           const SizedBox(height: 16),
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
           _row('Total Item Terjual', '${summary.totalItems} item'),
@@ -246,6 +251,42 @@ class _ReportsDetailsCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _targetRows(NumberFormat fmt, int monthly) {
+    if (monthly <= 0) {
+      return const Text(
+        'Target biaya tetap belum diisi. Isi di Pengaturan.',
+        style: TextStyle(fontSize: 11, color: AppTheme.textLightColor),
+      );
+    }
+    final view = BreakEvenMath.periodView(monthly: monthly, summary: summary);
+    final days = view['hari_periode'] as int;
+    final daysInMonth = view['hari_dalam_bulan'] as int;
+    final target = view['target_periode'] as int;
+    final result = summary.netProfit - target;
+    final isLoss = result < 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _row('(-) Target biaya tetap', 'Rp ${fmt.format(target)}', danger: true),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            'Rp ${fmt.format(monthly)} ÷ $daysInMonth hari × $days hari',
+            style: const TextStyle(fontSize: 10, color: AppTheme.textLightColor),
+          ),
+        ),
+        const Divider(height: 16, color: Color(0xFFE2E8F0)),
+        _row(
+          'Untung/rugi periode ini',
+          '${isLoss ? '- ' : ''}Rp ${fmt.format(result.abs())}',
+          bold: true,
+          danger: isLoss,
+          positive: !isLoss,
+        ),
+      ],
     );
   }
 
