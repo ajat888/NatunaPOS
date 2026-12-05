@@ -267,6 +267,17 @@ class _ReportsDetailsCard extends StatelessWidget {
     final target = view['target_periode'] as int;
     final result = summary.netProfit - target;
     final isLoss = result < 0;
+    final isThin = !isLoss && result < target * 0.2;
+    final conclusion = isLoss
+        ? 'Penjualan belum menutup biaya tetap. Setelah modal bahan, belanja, dan target gaji serta sewa dihitung, kekurangannya Rp ${fmt.format(-result)} dari target $days hari.'
+        : isThin
+            ? 'Penjualan terlihat besar, tapi setelah modal bahan, belanja, dan target gaji serta sewa dihitung, hasil akhirnya hanya Rp ${fmt.format(result)} untuk $days hari. Hasil setipis ini bisa berubah jadi rugi kalau satu pesanan batal atau belum lunas.'
+            : 'Setelah modal bahan, belanja, dan target gaji serta sewa dihitung, masih ada Rp ${fmt.format(result)} di atas target biaya tetap $days hari.';
+    final conclusionColor = isLoss
+        ? AppTheme.dangerColor
+        : isThin
+            ? Colors.orange.shade800
+            : Colors.green.shade700;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -286,6 +297,18 @@ class _ReportsDetailsCard extends StatelessWidget {
           danger: isLoss,
           positive: !isLoss,
         ),
+        const SizedBox(height: 8),
+        Text(
+          conclusion,
+          style: TextStyle(fontSize: 12, color: conclusionColor),
+        ),
+        if (!isLoss) ...[
+          const SizedBox(height: 4),
+          const Text(
+            'Dianggap tipis jika sisa kurang dari 20% target biaya tetap.',
+            style: TextStyle(fontSize: 10, color: AppTheme.textLightColor),
+          ),
+        ],
       ],
     );
   }
