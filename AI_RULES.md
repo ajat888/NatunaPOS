@@ -481,8 +481,3 @@ Aturan ini lahir dari kesalahan nyata yang pernah terjadi di repo ini. Berlaku u
 
 - Sebelum menulis kalimat atau label baru tentang angka yang juga tampil di beranda, cek dulu wording di `lib/screens/dashboard/dashboard_target_card.dart`. Angka yang sama wajib memakai kalimat yang sama.
 - Dilarang menambah istilah baru (misalnya "laba", "gaji owner") jika beranda sudah memakai istilah lain untuk angka itu.
-
-### 16.7 Data sedikit
-
-- Angka proyeksi atau kesimpulan yang dihitung dari kurang dari 7 hari data wajib diberi peringatan di layar.
-- Dilarang menyimpulkan kondisi bisnis dari satu hari data saja tanpa peringatan.
