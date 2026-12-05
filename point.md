@@ -53,3 +53,19 @@
 4. Sesuaikan kalimat beranda (`dashboard_target_card.dart`) dengan label baru, sesuai aturan §16.6a.
 5. Tanyakan keputusan hari berjalan untuk rata-rata harian.
 **Catatan:** `reports_summary_cards.dart` sebelumnya 607 baris (melanggar §3); sekarang 112 baris setelah dipecah. Pengecekan statis (referensi menggantung, batas baris, `withValues`, `print`) lolos, tetapi analyzer tidak bisa dijalankan di sesi ini. Angka "12%" di P19 adalah perkiraan dari perbandingan margin 42,2% dan 37,6%; angka sebenarnya 11–12%.
+
+## Hapus kartu Biaya Tetap dan docs/PELAJARAN.md — 2026-12-05 18:45
+
+**Tujuan:** layar Laporan lebih sederhana untuk owner awam; hapus data usang di `docs/PELAJARAN.md`.
+**Putusan:** dihapus kartu Target Biaya Tetap, Hasil Periode Ini (termasuk peringatan "Sisa Uang negatif" dan "pengeluaran > 30%", dibiarkan hilang atas keputusan owner), Biaya Tetap Hari Ini / Periode Ini, dan Estimasi Bulan Ini. Lihat Rincian Uang dipertahankan sebagai kartu sendiri. `docs/PELAJARAN.md` dihapus; referensinya di `AGENTS.md` dan `AI_RULES.md` diubah. Aturan `AI_RULES.md` §16.6 mengganti kewajiban tabel P15 dengan kewajiban menyebut perubahan label di pesan commit. Kalimat beranda (`dashboard_target_card.dart`) dibiarkan.
+**Belum:** tidak ada.
+**Berkas:**
+- `lib/screens/reports_screen.dart` (diubah: import `fixed_cost_settings` dan dua `part` dihapus, pemanggilan kartu diganti `_ReportsDetailsCard`)
+- `lib/screens/reports/reports_break_even.dart` (dihapus)
+- `lib/screens/reports/reports_remaining_target.dart` (dihapus)
+- `docs/PELAJARAN.md` (dihapus; riwayat tetap ada di commit `440e4ed`)
+- `AGENTS.md` (diubah: referensi PELAJARAN dihapus, nomor disesuaikan)
+- `AI_RULES.md` (diubah: §14.4, §16 pembuka, §16.6 disesuaikan)
+- `point.md` (diubah: entri ini)
+**Langkah berikutnya:** (1) commit dan push; (2) cek run GitHub Actions (`flutter analyze`, `flutter test`, `build`) untuk commit tersebut; (3) bila ada keputusan baru, tambah entri di bawah.
+**Catatan:** entri lama di atas yang menyebut `docs/PELAJARAN.md` tetap dibiarkan sebagai riwayat. File itu sudah tidak ada di repo. Commit pertama dari perubahan kode ini adalah `cb056d6` (sudah di-push); commit untuk perubahan dokumen ini menyusul.

@@ -379,8 +379,7 @@ habis untuk nol hasil.
 2. Laporkan apa adanya: nama arsip, ukuran, lokasi, kuota yang habis.
 3. Hapus dengan path absolut setelah `ls`/`du` memverifikasi sasarannya.
    `rm -rf` pada variabel yang tidak diverifikasi = kebutulan fatal.
-4. Catat di `docs/PELAJARAN.md` (format gejala/penyebab/pengaman).
-5. Jangan menutupinya dengan alasan teknis; celah tafsir tetaplah celah.
+4. Jangan menutupinya dengan alasan teknis; celah tafsir tetaplah celah.
 
 ### 14.5 Checklist WAJIB sebelum jawab (toolchain)
 
@@ -445,7 +444,7 @@ satu widget/file raksasa yang sulit diperiksa.
 
 ## 16. 🧾 ATURAN DARI KESALAHAN NYATA (PERMINTAAN OWNER)
 
-Aturan ini lahir dari kesalahan yang tercatat di `docs/PELAJARAN.md` (P16). Berlaku untuk setiap perubahan di `lib/`.
+Aturan ini lahir dari kesalahan nyata yang pernah terjadi di repo ini. Berlaku untuk setiap perubahan di `lib/`.
 
 ### 16.1 Ubah, jangan hapus
 
@@ -475,7 +474,7 @@ Aturan ini lahir dari kesalahan yang tercatat di `docs/PELAJARAN.md` (P16). Berl
 
 ### 16.6 Label dan istilah
 
-- Setiap perubahan label di layar Laporan wajib memperbarui tabel P15 di `docs/PELAJARAN.md` dalam commit yang sama.
+- Setiap perubahan label di layar Laporan wajib disebut di pesan commit yang sama.
 - Nama kartu dan nama baris yang menunjukkan angka yang sama harus persis sama (huruf besar-kecil ikut dicek).
 
 ### 16.6a Samakan dengan beranda
