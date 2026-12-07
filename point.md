@@ -1,0 +1,21 @@
+## Hapus PIN owner di halaman Laporan — 2026-12-07 20:20
+
+**Tujuan:** Halaman Laporan (`lib/screens/reports_screen.dart`) tidak lagi meminta PIN owner saat dibuka.
+**Putusan:** Belum ada perubahan kode. Menunggu keputusan user soal fitur Analisis AI (lihat "Belum").
+**Belum:** Analisis AI (`api/analyze.py`) memverifikasi PIN di server lewat `verify_pin` (tabel Supabase `owner_pins`). Jika PIN hanya dihapus di Flutter, tombol Analisis AI akan gagal atau tidak bisa dipakai karena `_verifiedPin` tidak ada. Pilihan yang terbuka:
+  - A (direkomendasikan): hapus gate di Flutter, hapus juga pengecekan PIN di `api/analyze.py` (login JWT Supabase tetap wajib). Ini menyentuh folder `api/` di luar `lib/`.
+  - B: hapus gate di Flutter, dan tombol Analisis AI ikut dihapus.
+  - C: hapus gate di Flutter, PIN tetap dicek di server (AI tetap butuh PIN, berarti user masih diminta PIN saat memakai AI).
+**Berkas:**
+  - `lib/screens/reports_screen.dart` (belum disentuh): gate PIN di `initState` → `_checkPinStatus`, `_showPinDialog`, dan `_verifiedPin`.
+  - `lib/screens/reports/reports_pin_gate.dart` (belum disentuh, rencana dihapus beserta `part` di `reports_screen.dart` baris 19).
+  - `lib/services/ai_report_service.dart` (belum disentuh): field `'pin': pin` di payload dan parameter `pin`.
+  - `api/analyze.py` (belum disentuh): blok validasi PIN baris 258–270 (hanya jika pilihan A/C).
+  - `lib/services/pin_service.dart` (belum disentuh): tetap dipakai oleh `lock()` di `supabase_service.dart` baris 165, jadi tidak dihapus.
+**Langkah berikutnya:**
+  1. User memilih A, B, atau C.
+  2. Untuk A atau B: edit `reports_screen.dart` (hapus gate dan `part` pin gate), hapus `reports/reports_pin_gate.dart`, edit `ai_report_service.dart` (hapus `pin`).
+  3. Untuk A: edit `api/analyze.py` (hapus pengecekan PIN, tetap cek JWT).
+  4. Cek tidak ada `unused_*` lint (§13), tidak ada `.withValues()`, tidak ada `print`.
+  5. Commit dan push (AGENTS.md: `git push origin main`).
+**Catatan:** Tidak perlu SQL Supabase untuk langkah di atas. `owner_pins` tidak dihapus. Jika nanti ingin membersihkan tabel itu, itu permintaan terpisah.
