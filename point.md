@@ -37,3 +37,19 @@
   2. Verifikasi lewat GitHub Actions (`flutter analyze` + `flutter test`). Tidak ada toolchain di sandbox, jadi analyze tidak dijalankan lokal.
   3. Jika user ingin, buat permintaan terpisah untuk menghapus `PinService` dan `api/pin.py`.
 **Catatan:** Sebelum commit ini, Analisis AI memerlukan PIN di server. Setelah commit, endpoint `/api/analyze` hanya memerlukan JWT. Jika ada build lama yang masih mengirim `pin`, field itu diabaikan server (tidak error).
+
+## Pembersihan kode PIN yang mati — 2026-12-08 17:05
+
+**Tujuan:** Menghapus sisa kode PIN yang tidak lagi dipakai setelah gate PIN di Laporan dihapus.
+**Putusan:** Dikerjakan. Hapus `PinService` seluruhnya (termasuk `lock()`), `api/pin.py`, dan fungsi PIN di `api/_shared.py`. `verify_jwt` tetap. Tabel `owner_pins` di Supabase TIDAK dihapus (itu data, bukan kode; butuh keputusan user).
+**Belum:** Tabel Supabase `owner_pins` masih ada. Jika ingin dibuang, perlu perintah SQL terpisah dan konfirmasi user. Di perangkat user, SharedPreferences masih menyimpan kunci lama `natunapos_active_pin` (PIN dalam teks biasa). Tidak ada kode yang membacanya lagi, tetapi data itu tidak terhapus otomatis.
+**Berkas:**
+  - `lib/services/pin_service.dart` (dihapus)
+  - `api/pin.py` (dihapus; rute `/api/pin` hilang)
+  - `api/_shared.py` (diubah: hanya `verify_jwt` dan konstanta URL/anon key yang tersisa)
+  - `lib/services/supabase_service.dart` (diubah: import dan `PinService.instance.lock()` di `logout` dihapus)
+  - `pubspec.yaml` (tidak diubah; `shared_preferences` masih dipakai file lain)
+**Langkah berikutnya:**
+  1. Cek GitHub Actions (`flutter analyze` + `flutter test`) untuk commit ini.
+  2. Jika user ingin tabel `owner_pins` dihapus: minta konfirmasi dulu, lalu buat SQL `DROP TABLE` terpisah.
+**Catatan:** Setelah ini, endpoint `/api/pin` tidak ada. Build web atau APK lama yang masih memanggilnya akan gagal (hanya untuk pemanggilan PIN, yang sudah tidak ada di UI).

@@ -19,7 +19,6 @@ import 'auto_sync_scheduler.dart';
 import 'sync_runner.dart';
 import 'sync_status_service.dart';
 import 'app_settings.dart';
-import 'pin_service.dart';
 
 part 'supabase_service_data.dart';
 
@@ -162,7 +161,6 @@ if (onlineErr is AuthApiException && onlineErr.statusCode == '400') {
 
 Future<void> logout({bool force = false}) async {
   AutoSyncScheduler.instance.stop();
-  await PinService.instance.lock();
 
   final pending = await _localDb.countPendingSync();
   if (pending > 0) {
