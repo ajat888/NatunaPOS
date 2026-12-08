@@ -55,6 +55,13 @@ extension PrinterClosingReceipt on PrinterService {
       if (hasil < 0) {
         bytes.addAll(g.text(
             'Penjualan belum menutup biaya tetap. Kekurangannya ${_rp(fmt, -hasil)}'));
+        final marginRatio = c.totalSales > 0 ? sisaBahan / c.totalSales : 0.0;
+        if (marginRatio > 0) {
+          bytes.addAll(g.text(
+            'Perkiraan uang masuk tambahan yang dibutuhkan: ${_rp(fmt, ((-hasil) / marginRatio).round())}.',
+            styles: const PosStyles(bold: true),
+          ));
+        }
       }
     }
     bytes.addAll(g.hr());
