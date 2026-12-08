@@ -4,7 +4,10 @@ import 'package:intl/intl.dart';
 import '../core/theme.dart';
 import '../core/local_db.dart';
 import '../models/daily_closing.dart';
+import '../core/fixed_cost_settings.dart';
 import '../services/app_settings.dart';
+import '../services/break_even_math.dart';
+import '../services/printer_service.dart';
 import '../services/report_service.dart';
 import '../services/supabase_service.dart';
 import '../services/auto_sync_scheduler.dart';
@@ -104,6 +107,30 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
   }
 
+  Future<void> _printClosing(
+    DailyClosing closing,
+    ReportSummary summary,
+    ScaffoldMessengerState messenger,
+  ) async {
+    if ((AppSettings.instance.printerMac.value ?? '').isEmpty) return;
+    final monthly = FixedCostSettings.instance.currentMonthly;
+    final int? target = monthly > 0
+        ? BreakEvenMath.periodView(monthly: monthly, summary: summary)[
+            'target_periode'] as int
+        : null;
+    final printed = await PrinterService.instance
+        .printClosing(closing, target: target)
+        .timeout(const Duration(seconds: 15), onTimeout: () => false);
+    if (!printed) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Struk closing gagal dicetak. Closing tetap tersimpan.'),
+          backgroundColor: AppTheme.dangerColor,
+        ),
+      );
+    }
+  }
+
   Future<void> _submit() async {
   if (_isSaving) return;
   final summary = _todaySummary;
@@ -149,6 +176,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
     );
 
     await LocalDb.instance.insertDailyClosing(closing);
+    await _printClosing(closing, summary, messenger);
 AutoSyncScheduler.instance
     .scheduleSync(delay: const Duration(seconds: 1));
 

@@ -4,10 +4,12 @@ import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:intl/intl.dart'; // <-- TAMBAHAN
 import 'package:image/image.dart' as img; // <-- TAMBAHAN
+import '../models/daily_closing.dart';
 import '../models/transaction.dart';
 import 'app_settings.dart';
 
 part 'printer_receipt.dart'; // Pastikan file ini ada di folder yang sama
+part 'printer_closing_receipt.dart';
 
 class PrinterService {
   PrinterService._();
@@ -36,7 +38,12 @@ class PrinterService {
     }
   }
 
-Future<bool> printReceipt(Transaction tx) async {
+Future<bool> printReceipt(Transaction tx) {
+  return _printBytesOf((generator) => _generateReceiptBytes(tx, generator));
+}
+
+  Future<bool> _printBytesOf(
+      Future<List<int>> Function(Generator generator) build) async {
   try {
     final bool isBluetoothOn = await PrintBluetoothThermal.bluetoothEnabled;
     if (!isBluetoothOn) {
@@ -61,7 +68,7 @@ Future<bool> printReceipt(Transaction tx) async {
 
     final profile = await CapabilityProfile.load();
     final generator = Generator(PaperSize.mm58, profile);
-    final bytes = await _generateReceiptBytes(tx, generator);
+    final bytes = await build(generator);
 
     if (Platform.isAndroid) {
       final res = await PrintBluetoothThermal.writeBytes(bytes)

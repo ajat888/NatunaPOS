@@ -61,11 +61,11 @@ class _AlreadyClosedView extends StatelessWidget {
             'DETAIL CLOSING',
             Column(
               children: [
-                _row('Total Penjualan',
+                _row('Uang Masuk',
                     'Rp ${formatter.format(closing.totalSales)}'),
                 _row('Jumlah Transaksi', '${closing.totalTransactions}'),
-                _row('Total HPP', 'Rp ${formatter.format(closing.totalHpp)}'),
-                _row('Pengeluaran',
+                _row('Modal bahan', 'Rp ${formatter.format(closing.totalHpp)}'),
+                _row('Belanja & biaya lain',
                     'Rp ${formatter.format(closing.totalExpenses)}'),
                 _row(
                   'Total Void',

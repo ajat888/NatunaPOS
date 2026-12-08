@@ -72,14 +72,15 @@ class _ClosingSummarySection extends StatelessWidget {
 
   Widget _grid(NumberFormat fmt) {
     final items = <Widget>[
-      _stat('Total Penjualan', 'Rp ${fmt.format(summary.totalSales)}',
+      _stat('Uang Masuk', 'Rp ${fmt.format(summary.totalSales)}',
           primary: true),
       _stat('Jumlah Transaksi', '${summary.totalTransactions}'),
-      _stat('Total HPP', 'Rp ${fmt.format(summary.totalHpp)}'),
-      _stat('Laba Kotor', 'Rp ${fmt.format(summary.grossProfit)}'),
-      _stat('Pengeluaran', '- Rp ${fmt.format(summary.totalExpenses)}',
+      _stat('Modal bahan', 'Rp ${fmt.format(summary.totalHpp)}'),
+      _stat('Sisa setelah bahan', 'Rp ${fmt.format(summary.grossProfit)}'),
+      _stat('Belanja & biaya lain', '- Rp ${fmt.format(summary.totalExpenses)}',
           danger: summary.totalExpenses > 0),
-      _stat('Laba Bersih', 'Rp ${fmt.format(summary.netProfit)}',
+      _stat('Sisa Uang (sebelum biaya tetap)',
+          'Rp ${fmt.format(summary.netProfit)}',
           danger: summary.netProfit < 0,
           positive: summary.netProfit >= 0),
       _stat(
