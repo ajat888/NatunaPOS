@@ -23,7 +23,6 @@ class AiReportService {
   String? get _jwt => Supabase.instance.client.auth.currentSession?.accessToken;
 
   Future<String> analyze({
-    required String pin,
     required DateTime from,
     required DateTime to,
     required ReportSummary summary,
@@ -54,7 +53,6 @@ class AiReportService {
     final breakEven =
         monthly > 0 ? await _breakEvenPayload(monthly, summary) : null;
     final payload = {
-      'pin': pin,
       'report': {
         'period': {
           'from': _fmtDate(from),

@@ -9,14 +9,12 @@ import '../models/transaction.dart';
 import '../models/expense.dart';
 import '../services/break_even_math.dart';
 import '../services/report_service.dart';
-import '../services/pin_service.dart';
 import '../services/ai_report_service.dart';
 
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_summary_cards.dart';
 part 'reports/reports_details_card.dart';
 part 'reports/reports_lists.dart';
-part 'reports/reports_pin_gate.dart';
 part 'reports/reports_ai_view.dart';
 part 'reports/reports_top_products.dart';
 part 'reports/reports_margin_table.dart';
@@ -37,9 +35,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   ReportSummary? _summary;
   bool _isLoading = true;
 
-  bool _pinGateLoading = true;
-  String? _pinGateError;
-  String? _verifiedPin;
   bool _aiLoading = false;
 
   static DateTime _todayStart() {
@@ -50,62 +45,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_checkPinStatus());
-  }
-
-Future<void> _checkPinStatus() async {
-  setState(() {
-    _pinGateLoading = true;
-    _pinGateError = null;
-  });
-  try {
-    final isUnlocked = await PinService.instance.checkUnlocked();
-    if (isUnlocked) {
-      final activePin = await PinService.instance.getActivePin();
-      if (!mounted) return;
-      setState(() {
-        _pinGateLoading = false;
-        _verifiedPin = activePin;
-      });
-      unawaited(_load());
-      return;
-    }
-
-    final status = await PinService.instance.getStatus();
-    if (!mounted) return;
-    setState(() {
-      _pinGateLoading = false;
-    });
-    unawaited(_showPinDialog(isSetup: !status.hasPin));
-  } catch (e) {
-    if (!mounted) return;
-    final msg = e.toString().replaceAll('Exception: ', '');
-    setState(() {
-      _pinGateLoading = false;
-      _pinGateError = msg.isEmpty
-          ? 'Halaman Laporan memerlukan koneksi internet. Periksa jaringan Anda.'
-          : msg;
-    });
-  }
-}
-
-  Future<void> _showPinDialog({required bool isSetup}) async {
-    final result = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _PinGateDialog(
-        isSetup: isSetup,
-        onVerify: PinService.instance.verifyPin,
-        onSetup: PinService.instance.setPin,
-        onReset: PinService.instance.resetPin,
-      ),
-    );
-    if (!mounted) return;
-    if (result == null) {
-      Navigator.pop(context);
-      return;
-    }
-    setState(() => _verifiedPin = result);
     unawaited(_load());
   }
 
@@ -195,12 +134,10 @@ Future<void> _checkPinStatus() async {
 
 Future<void> _openAIAnalysis() async {
   final summary = _summary;
-  final pin = _verifiedPin;
-  if (summary == null || pin == null || _aiLoading) return;
+  if (summary == null || _aiLoading) return;
   setState(() => _aiLoading = true);
   try {
     final analysis = await AiReportService.instance.analyze(
-      pin: pin,
       from: _from,
       to: _to,
       summary: summary,
@@ -235,57 +172,6 @@ Future<void> _openAIAnalysis() async {
 
   @override
   Widget build(BuildContext context) {
-    if (_pinGateLoading) {
-      return Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(title: const Text('Laporan')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (_pinGateError != null) {
-      return Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: 'Kembali',
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: const Text('Laporan'),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.wifi_off,
-                    size: 48, color: AppTheme.dangerColor),
-                const SizedBox(height: 16),
-                Text(
-                  _pinGateError!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppTheme.textColor),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: _checkPinStatus,
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    if (_verifiedPin == null) {
-      return Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(title: const Text('Laporan')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(

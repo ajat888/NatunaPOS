@@ -4,7 +4,7 @@ import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler
 import requests
-from api._shared import verify_jwt, validate_pin, verify_pin
+from api._shared import verify_jwt
 
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
 GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
@@ -255,18 +255,6 @@ class handler(BaseHTTPRequestHandler):
         uid = verify_jwt(jwt)
         if not uid:
             self._respond(401, {'error': 'Sesi tidak valid. Silakan login ulang.'})
-            return
-
-        pin = body.get('pin', '')
-        if not validate_pin(pin):
-            self._respond(400, {'error': 'PIN tidak valid'})
-            return
-        pin_result = verify_pin(uid, pin)
-        if not pin_result.get('valid'):
-            if pin_result.get('reason') == 'locked':
-                self._respond(429, {'error': 'PIN terkunci sementara. Coba lagi nanti.'})
-                return
-            self._respond(401, {'error': 'PIN salah'})
             return
 
         report = body.get('report', {})
