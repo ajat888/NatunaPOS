@@ -16,6 +16,7 @@ class AutoSyncScheduler {
   Timer? _debounce;
   Timer? _retryTimer;
   int _retryAttempt = 0;
+  DateTime? _nextRetryAt;
 
   bool _started = false;
   bool _inFlight = false;
@@ -27,6 +28,11 @@ class AutoSyncScheduler {
   final ValueNotifier<int> authFailureTick = ValueNotifier<int>(0);
 
   bool get isStarted => _started;
+
+  /// Waktu percobaan otomatis berikutnya. Null jika tidak ada jadwal.
+  DateTime? get nextRetryAt => _nextRetryAt;
+  int get retryAttempt => _retryAttempt;
+  int get maxRetryAttempts => _maxRetryAttempts;
 
   void start() {
     if (_started) return;
@@ -41,6 +47,7 @@ class AutoSyncScheduler {
     _debounce = null;
     _retryTimer?.cancel();
     _retryTimer = null;
+    _nextRetryAt = null;
     _retryAttempt = 0;
     _inFlight = false;
     _queuedAgain = false;
@@ -51,6 +58,7 @@ class AutoSyncScheduler {
     if (!_started) return;
     _debounce?.cancel();
     _retryTimer?.cancel();
+    _nextRetryAt = null;
     _retryAttempt = 0;
     _debounce = Timer(delay ?? _debounceDelay, _runSync);
   }
@@ -63,11 +71,13 @@ class AutoSyncScheduler {
   void _scheduleNextRetry() {
   if (!_started) return;
   _retryTimer?.cancel();
+  _nextRetryAt = null;
 
   if (_retryAttempt >= _maxRetryAttempts) {
     debugPrint('AutoSyncScheduler: Batas maksimal retry ($_maxRetryAttempts) tercapai. Jeda ${_maxRetryInterval.inMinutes} menit.');
     SyncStatusService.instance.markFailed(
         'Sinkronisasi gagal berulang kali. Silakan periksa koneksi atau login ulang.');
+    _nextRetryAt = DateTime.now().add(_maxRetryInterval);
     _retryTimer = Timer(_maxRetryInterval, () {
       _retryAttempt = 0;
       unawaited(_tick());
@@ -81,6 +91,7 @@ class AutoSyncScheduler {
     delay = _maxRetryInterval;
   }
 
+  _nextRetryAt = DateTime.now().add(delay);
   _retryTimer = Timer(delay, () => _tick());
 }
 
@@ -154,6 +165,7 @@ class AutoSyncScheduler {
       if (stopRetry) {
         _retryTimer?.cancel();
         _retryTimer = null;
+        _nextRetryAt = null;
       } else if (_queuedAgain && _started) {
         _queuedAgain = false;
         _debounce?.cancel();

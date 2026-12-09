@@ -29,6 +29,22 @@ class _AboutSectionState extends State<_AboutSection> {
     super.dispose();
   }
 
+  /// Hitung mundur percobaan sync otomatis berikutnya, diperbarui tiap detik.
+  String _retryInfo() {
+    final sched = AutoSyncScheduler.instance;
+    final gagal = sched.retryAttempt;
+    final maks = sched.maxRetryAttempts;
+    if (!sched.isStarted) return 'Penjadwal mati';
+    final at = sched.nextRetryAt;
+    if (at == null) return 'Gagal $gagal dari $maks. Tidak ada jadwal';
+    final sisa = at.difference(_now);
+    if (sisa.isNegative) return 'Gagal $gagal dari $maks. Sedang dicoba...';
+    final total = sisa.inSeconds;
+    final mm = (total ~/ 60).toString().padLeft(2, '0');
+    final ss = (total % 60).toString().padLeft(2, '0');
+    return 'Gagal $gagal dari $maks. Coba lagi $mm:$ss';
+  }
+
   void _startTicker() {
     _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
@@ -187,6 +203,8 @@ Widget build(BuildContext context) {
             _infoTile('Sesi Login', SupabaseService().debugSessionInfo()),
             const Divider(height: 1, color: Color(0xFFE2E8F0)),
             _infoTile('Status Scheduler', AutoSyncScheduler.instance.debugState),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            _infoTile('Percobaan Otomatis', _retryInfo()),
             const Divider(height: 1, color: Color(0xFFE2E8F0)),
             _infoTile(
                 'Error Sync Terakhir',
