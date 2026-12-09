@@ -7,6 +7,7 @@ import '../models/daily_closing.dart';
 import '../core/fixed_cost_settings.dart';
 import '../services/app_settings.dart';
 import '../services/break_even_math.dart';
+import '../services/closing_pdf.dart';
 import '../services/printer_service.dart';
 import '../services/report_service.dart';
 import '../services/supabase_service.dart';
@@ -107,17 +108,26 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
   }
 
+  int? _targetFor(ReportSummary summary) {
+    final monthly = FixedCostSettings.instance.currentMonthly;
+    if (monthly <= 0) return null;
+    return BreakEvenMath.periodView(monthly: monthly, summary: summary)[
+        'target_periode'] as int;
+  }
+
+  void _sharePdf(DailyClosing closing, ReportSummary summary) {
+    ClosingPdf.share(closing, _targetFor(summary)).catchError((Object e) {
+      debugPrint('Bagikan PDF gagal: $e');
+    });
+  }
+
   Future<void> _printClosing(
     DailyClosing closing,
     ReportSummary summary,
     ScaffoldMessengerState messenger,
   ) async {
     if ((AppSettings.instance.printerMac.value ?? '').isEmpty) return;
-    final monthly = FixedCostSettings.instance.currentMonthly;
-    final int? target = monthly > 0
-        ? BreakEvenMath.periodView(monthly: monthly, summary: summary)[
-            'target_periode'] as int
-        : null;
+    final int? target = _targetFor(summary);
     final printed = await PrinterService.instance
         .printClosing(closing, target: target)
         .timeout(const Duration(seconds: 15), onTimeout: () => false);
@@ -177,6 +187,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
 
     await LocalDb.instance.insertDailyClosing(closing);
     await _printClosing(closing, summary, messenger);
+    _sharePdf(closing, summary);
 AutoSyncScheduler.instance
     .scheduleSync(delay: const Duration(seconds: 1));
 
