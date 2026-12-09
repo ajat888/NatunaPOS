@@ -4,7 +4,6 @@ import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:intl/intl.dart'; // <-- TAMBAHAN
 import 'package:image/image.dart' as img; // <-- TAMBAHAN
-import '../core/closing_figures.dart';
 import '../models/daily_closing.dart';
 import '../models/transaction.dart';
 import 'app_settings.dart';

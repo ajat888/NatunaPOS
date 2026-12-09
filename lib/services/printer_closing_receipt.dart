@@ -10,9 +10,8 @@ extension PrinterClosingReceipt on PrinterService {
     final settings = AppSettings.instance;
     final fmt = NumberFormat.decimalPattern('id');
     final bytes = <int>[];
-    final f = ClosingFigures(c, target);
-    final sisaBahan = f.sisaBahan;
-    final sisaUang = f.sisaUang;
+    final sisaBahan = c.totalSales - c.totalHpp;
+    final sisaUang = sisaBahan - c.totalExpenses;
 
     bytes.addAll(g.reset());
     bytes.addAll(g.text(
@@ -45,7 +44,7 @@ extension PrinterClosingReceipt on PrinterService {
     if (target == null) {
       bytes.addAll(g.text('Target biaya tetap belum diisi. Isi di Pengaturan.'));
     } else {
-      final hasil = f.hasil!;
+      final hasil = sisaUang - target;
       bytes.addAll(_line(g, 'Target biaya tetap', _rp(fmt, target)));
       bytes.addAll(_line(
         g,
@@ -53,14 +52,13 @@ extension PrinterClosingReceipt on PrinterService {
         hasil < 0 ? '- ${_rp(fmt, -hasil)}' : _rp(fmt, hasil),
         bold: true,
       ));
-      final kurang = f.kekurangan;
-      if (kurang != null) {
+      if (hasil < 0) {
         bytes.addAll(g.text(
-            'Penjualan belum menutup biaya tetap. Kekurangannya ${_rp(fmt, kurang)}'));
-        final tambahan = f.tambahanUangMasuk;
-        if (tambahan != null) {
+            'Penjualan belum menutup biaya tetap. Kekurangannya ${_rp(fmt, -hasil)}'));
+        final marginRatio = c.totalSales > 0 ? sisaBahan / c.totalSales : 0.0;
+        if (marginRatio > 0) {
           bytes.addAll(g.text(
-            'Perkiraan uang masuk tambahan yang dibutuhkan: ${_rp(fmt, tambahan)}.',
+            'Perkiraan uang masuk tambahan yang dibutuhkan: ${_rp(fmt, ((-hasil) / marginRatio).round())}.',
             styles: const PosStyles(bold: true),
           ));
         }
