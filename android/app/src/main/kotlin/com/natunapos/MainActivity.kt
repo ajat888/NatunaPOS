@@ -1,4 +1,4 @@
-package com.example.natunapos
+package com.natunapos
 
 import io.flutter.embedding.android.FlutterActivity
 

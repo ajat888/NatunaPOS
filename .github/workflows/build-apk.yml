@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -45,9 +47,14 @@ jobs:
           API_BASE_URL: "https://natunapos.vercel.app"
         run: flutter build apk --release --target-platform android-arm64 --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" --dart-define=UPDATE_MANIFEST_URL="$UPDATE_MANIFEST_URL" --dart-define=API_BASE_URL="$API_BASE_URL"
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 7
+      - name: Siapkan APK dengan nama NatunaPOS
+        run: cp build/app/outputs/flutter-apk/app-release.apk NatunaPOS.apk
+
+      # Release tidak dibungkus zip, jadi APK langsung bisa diunduh di HP
+      - name: Publish APK ke GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ github.run_number }}" NatunaPOS.apk \
+            --title "NatunaPOS build ${{ github.run_number }}" \
+            --notes "Build otomatis dari commit ${{ github.sha }}"
