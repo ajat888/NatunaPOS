@@ -31,6 +31,13 @@ class SyncRunner {
   final LocalDb localDb;
   final Random rng;
 
+  /// Nama langkah yang gagal pada siklus sync terakhir, untuk pesan di layar.
+  final List<String> failedSteps = [];
+
+  void _mark(String name, int n) {
+    if (n > 0) failedSteps.add('$name ($n)');
+  }
+
   SyncRunner({
     required this.client,
     required this.localDb,
@@ -44,11 +51,19 @@ Future<int> run() async {
   if (!kIsWeb) {
     final pushRes = await _SyncPusher(this).pushAll();
     failures += pushRes.blocking;
+    _mark('push produk', pushRes.blocking);
 
-    failures += await openOrderSync.pushDeletes();
-    failures += await openOrderSync.pushUpserts();
+    final delOrders = await openOrderSync.pushDeletes();
+    failures += delOrders;
+    _mark('hapus order terbuka', delOrders);
 
-    failures += await _SyncExpensesPusher(this).pushAll();
+    final upsOrders = await openOrderSync.pushUpserts();
+    failures += upsOrders;
+    _mark('simpan order terbuka', upsOrders);
+
+    final expPush = await _SyncExpensesPusher(this).pushAll();
+    failures += expPush;
+    _mark('push pengeluaran', expPush);
   }
 
   if (failures > 0) return failures;
@@ -57,18 +72,23 @@ Future<int> run() async {
 
   final pullRes = await _SyncPuller(this).pullAll();
   pullFailures += pullRes.failures;
+  _mark('tarik produk/transaksi', pullRes.failures);
 
   final openPullRes = await openOrderSync.pull();
   pullFailures += openPullRes.failures;
+  _mark('tarik order terbuka', openPullRes.failures);
 
   final expPullRes = await _SyncExpensesPuller(this).pullAll();
   pullFailures += expPullRes.failures;
+  _mark('tarik pengeluaran', expPullRes.failures);
 
   final closingRes = await _SyncClosings(this).sync();
   pullFailures += closingRes.failures;
+  _mark('closing', closingRes.failures);
 
   final settingsFailures = await _SyncSettings(this).sync();
   pullFailures += settingsFailures;
+  _mark('pengaturan', settingsFailures);
 
   if (pullFailures == 0) {
     String? maxUpdatedAt = pullRes.maxUpdatedAt;

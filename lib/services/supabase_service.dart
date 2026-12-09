@@ -269,11 +269,12 @@ Future<void> _performSync() async {
   SyncStatusService.instance.markSyncing();
   int? failures;
   Object? error;
-  final done = SyncRunner(
+  final runner = SyncRunner(
     client: _client,
     localDb: _localDb,
     rng: _rng,
-  ).run().then<void>((v) {
+  );
+  final done = runner.run().then<void>((v) {
     failures = v;
   }).catchError((Object e) {
     error = e;
@@ -301,8 +302,11 @@ Future<void> _performSync() async {
     debugPrint('syncData unexpected error: $error');
     SyncStatusService.instance.markFailed('Sinkronisasi gagal: $error');
   } else if ((failures ?? 0) > 0) {
+    final detail = runner.failedSteps.isEmpty
+        ? ''
+        : ': ${runner.failedSteps.join(', ')}';
     SyncStatusService.instance.markFailed(
-        'Sinkronisasi gagal (${failures ?? 0} operasi). Akan dicoba lagi otomatis.');
+        'Sinkronisasi gagal (${failures ?? 0} operasi$detail). Akan dicoba lagi otomatis.');
   } else {
     await SyncStatusService.instance.markSynced();
   }
