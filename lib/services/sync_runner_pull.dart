@@ -266,76 +266,75 @@ const query = 'id, total, subtotal, bill_discount, discount_type, discount_value
           }
           
           try {
-          final id = (m['id'] as num).toInt();
-          if (existing.contains(id)) {
-            final isVoided = (m['is_voided'] as bool?) ?? false;
-            if (isVoided) {
-              await _localDb.updateVoidedTransactionFromPull(
-                id: id,
-                isVoided: isVoided,
-                voidReason: m['void_reason'] as String?,
-                voidedBy: m['voided_by'] as String?,
-                voidedAtMs: _parseTimestamp(m['voided_at']),
-                skipSync: true,
+            final id = (m['id'] as num).toInt();
+            if (existing.contains(id)) {
+              final isVoided = (m['is_voided'] as bool?) ?? false;
+              if (isVoided) {
+                await _localDb.updateVoidedTransactionFromPull(
+                  id: id,
+                  isVoided: isVoided,
+                  voidReason: m['void_reason'] as String?,
+                  voidedBy: m['voided_by'] as String?,
+                  voidedAtMs: _parseTimestamp(m['voided_at']),
+                  skipSync: true,
+                );
+              }
+              continue;
+            }
+
+            final rawItems = (m['transaction_items'] as List?) ?? const <dynamic>[];
+            final items = rawItems.map<TransactionLine>((i) {
+              final im = i as Map<String, dynamic>;
+              return TransactionLine(
+                productId: (im['product_id'] as num?)?.toInt(),
+                productName: im['product_name'] as String? ?? '',
+                price: (im['price'] as num?)?.toInt() ?? 0,
+                hpp: (im['hpp'] as num?)?.toInt() ?? 0,
+                qty: (im['qty'] as num?)?.toInt() ?? 0,
               );
-            }
-            continue;
-          }
+            }).toList();
 
-          final rawItems = (m['transaction_items'] as List?) ?? const <dynamic>[];
-          final items = rawItems.map<TransactionLine>((i) {
-            final im = i as Map<String, dynamic>;
-            return TransactionLine(
-              productId: (im['product_id'] as num?)?.toInt(),
-              productName: im['product_name'] as String? ?? '',
-              price: (im['price'] as num?)?.toInt() ?? 0,
-              hpp: (im['hpp'] as num?)?.toInt() ?? 0,
-              qty: (im['qty'] as num?)?.toInt() ?? 0,
+            int createdAtMs = 0;
+            final rawLocal = m['created_at_local'];
+            if (rawLocal is num) {
+              createdAtMs = rawLocal.toInt();
+            } else if (rawLocal is String) {
+              createdAtMs = DateTime.tryParse(rawLocal)?.millisecondsSinceEpoch ?? 0;
+            } else if (m['created_at'] != null) {
+              final rawCreated = m['created_at'];
+              if (rawCreated is num) {
+                createdAtMs = rawCreated.toInt();
+              } else {
+                createdAtMs = DateTime.tryParse(rawCreated.toString())?.millisecondsSinceEpoch ?? 0;
+              }
+            }
+
+            await _localDb.insertPulledTransaction(
+              id: id,
+              total: (m['total'] as num?)?.toInt() ?? 0,
+              subtotal: (m['subtotal'] as num?)?.toInt() ?? 0,
+              billDiscount: (m['bill_discount'] as num?)?.toInt() ?? 0,
+              discountType: (m['discount_type'] as String?) ?? 'nominal',
+              discountValue: (m['discount_value'] as num?)?.toInt() ?? 0,
+              taxRate: (m['tax_rate'] as num?)?.toDouble() ?? 0,
+              taxAmount: (m['tax_amount'] as num?)?.toInt() ?? 0,
+              createdAtLocalMs: createdAtMs,
+              items: items,
+              cashReceived: (m['cash_received'] as num?)?.toInt() ?? 0,
+              changeAmount: (m['change_amount'] as num?)?.toInt() ?? 0,
+              tableNumber: m['table_number'] as String?,
+              orderType: m['order_type'] as String?,
+              parentOrderKey: m['parent_order_key'] as String?,
+              paymentMethod: m['payment_method'] as String?,
+              isVoided: (m['is_voided'] as bool?) ?? false,
+              voidReason: m['void_reason'] as String?,
+              voidedBy: m['voided_by'] as String?,
+              voidedAtMs: _parseTimestamp(m['voided_at']),
+              skipSync: true,
             );
-          }).toList();
-
-          int createdAtMs = 0;
-          final rawLocal = m['created_at_local'];
-          if (rawLocal is num) {
-            createdAtMs = rawLocal.toInt();
-          } else if (rawLocal is String) {
-            createdAtMs = DateTime.tryParse(rawLocal)?.millisecondsSinceEpoch ?? 0;
-          } else if (m['created_at'] != null) {
-            final rawCreated = m['created_at'];
-            if (rawCreated is num) {
-              createdAtMs = rawCreated.toInt();
-            } else {
-              createdAtMs = DateTime.tryParse(rawCreated.toString())?.millisecondsSinceEpoch ?? 0;
-            }
-          }
-
-          await _localDb.insertPulledTransaction(
-            id: id,
-            total: (m['total'] as num?)?.toInt() ?? 0,
-            subtotal: (m['subtotal'] as num?)?.toInt() ?? 0,
-            billDiscount: (m['bill_discount'] as num?)?.toInt() ?? 0,
-            discountType: (m['discount_type'] as String?) ?? 'nominal',
-            discountValue: (m['discount_value'] as num?)?.toInt() ?? 0,
-            taxRate: (m['tax_rate'] as num?)?.toDouble() ?? 0,
-            taxAmount: (m['tax_amount'] as num?)?.toInt() ?? 0,
-            createdAtLocalMs: createdAtMs,
-            items: items,
-            cashReceived: (m['cash_received'] as num?)?.toInt() ?? 0,
-            changeAmount: (m['change_amount'] as num?)?.toInt() ?? 0,
-            tableNumber: m['table_number'] as String?,
-            orderType: m['order_type'] as String?,
-            parentOrderKey: m['parent_order_key'] as String?,
-            paymentMethod: m['payment_method'] as String?,
-            isVoided: (m['is_voided'] as bool?) ?? false,
-            voidReason: m['void_reason'] as String?,
-            voidedBy: m['voided_by'] as String?,
-            voidedAtMs: _parseTimestamp(m['voided_at']),
-            skipSync: true,
-          );
           } catch (e) {
             // Satu transaksi rusak tidak boleh menggagalkan seluruh halaman.
-            _runner.skippedRows.add(
-                'transaksi ${raw is Map ? raw['id'] : '?'}: $e');
+            _runner.skippedRows.add('transaksi ${m['id']}: $e');
             debugPrint('Pull transaction row skipped: $e');
           }
         }
