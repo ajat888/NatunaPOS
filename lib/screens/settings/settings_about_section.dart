@@ -210,6 +210,10 @@ Widget build(BuildContext context) {
                 'Error Sync Terakhir',
                 SyncStatusService.instance.lastErrorMessage ?? '-'),
             const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            _infoTile(
+                'Baris Dilewati',
+                SyncStatusService.instance.lastWarning ?? '-'),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
             _actionTile(
               icon: Icons.sync,
               label: 'Sinkron Sekarang',

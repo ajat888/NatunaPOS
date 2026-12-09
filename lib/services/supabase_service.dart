@@ -309,6 +309,10 @@ Future<void> _performSync() async {
         'Sinkronisasi gagal (${failures ?? 0} operasi$detail). Akan dicoba lagi otomatis.');
   } else {
     await SyncStatusService.instance.markSynced();
+    final skipped = runner.skippedRows;
+    SyncStatusService.instance.setWarning(skipped.isEmpty
+        ? null
+        : '${skipped.length} baris dilewati, contoh: ${skipped.first}');
   }
 }
 

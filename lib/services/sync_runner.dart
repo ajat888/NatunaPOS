@@ -34,6 +34,10 @@ class SyncRunner {
   /// Nama langkah yang gagal pada siklus sync terakhir, untuk pesan di layar.
   final List<String> failedSteps = [];
 
+  /// Baris data yang dilewati karena rusak (ID + pesan error). Tidak membuat
+  /// sync gagal, tetapi harus terlihat agar data yang hilang tidak diam-diam.
+  final List<String> skippedRows = [];
+
   void _mark(String name, int n) {
     if (n > 0) failedSteps.add('$name ($n)');
   }

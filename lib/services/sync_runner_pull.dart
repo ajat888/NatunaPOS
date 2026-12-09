@@ -3,10 +3,12 @@ part of 'sync_runner.dart';
 class _SyncPuller {
   final SupabaseClient _client;
   final LocalDb _localDb;
+  final SyncRunner _runner;
 
   _SyncPuller(SyncRunner r)
       : _client = r.client,
-        _localDb = r.localDb;
+        _localDb = r.localDb,
+        _runner = r;
 
 Future<({int failures, String? maxUpdatedAt})> pullAll() async {
   final userId = _client.auth.currentUser?.id;
@@ -152,19 +154,25 @@ Future<void> _cleanupOrphanProducts(String userId) async {
             .gt('updated_at', lastPull)
             .order('updated_at', ascending: true)
             .range(offset, offset + pageSize - 1);
-        final list = (response as List).map((j) => Product.fromJson(j)).toList();
-        final rawList = response;
+        final rawList = response as List;
 
-        for (int i = 0; i < list.length; i++) {
-          final p = list[i];
-          final raw = rawList[i];
-          if (raw['updated_at'] != null) {
-            maxUpdatedAt = _maxStr(maxUpdatedAt, raw['updated_at'] as String);
+        for (final raw in rawList) {
+          final rawMap = raw as Map<String, dynamic>;
+          final rowUpdated = rawMap['updated_at'];
+          if (rowUpdated is String) {
+            maxUpdatedAt = _maxStr(maxUpdatedAt, rowUpdated);
           }
-          if (unsyncedIds.contains(p.id)) continue;
-          await _localDb.upsertProductFromPull(p);
+          try {
+            final p = Product.fromJson(rawMap);
+            if (unsyncedIds.contains(p.id)) continue;
+            await _localDb.upsertProductFromPull(p);
+          } catch (e) {
+            // Satu baris rusak tidak boleh menggagalkan seluruh halaman.
+            _runner.skippedRows.add('produk ${rawMap['id']}: $e');
+            debugPrint('Pull product row skipped (${rawMap['id']}): $e');
+          }
         }
-        if (list.length < pageSize) break;
+        if (rawList.length < pageSize) break;
         offset += pageSize;
       }
       await _downloadMissingImages();
@@ -243,7 +251,11 @@ const query = 'id, total, subtotal, bill_discount, discount_type, discount_value
         String? pageMax;
 
         if (list.isEmpty) break;
-        final ids = list.map((e) => ((e as Map)['id'] as num).toInt()).toList();
+        final ids = list
+            .whereType<Map>()
+            .map((e) => (e['id'] as num?)?.toInt())
+            .whereType<int>()
+            .toList();
         final existing = await _localDb.existingTransactionIds(ids);
 
         for (final raw in list) {
@@ -253,6 +265,7 @@ const query = 'id, total, subtotal, bill_discount, discount_type, discount_value
             pageMax = _maxStr(pageMax, m['updated_at'] as String);
           }
           
+          try {
           final id = (m['id'] as num).toInt();
           if (existing.contains(id)) {
             final isVoided = (m['is_voided'] as bool?) ?? false;
@@ -319,6 +332,12 @@ const query = 'id, total, subtotal, bill_discount, discount_type, discount_value
             voidedAtMs: _parseTimestamp(m['voided_at']),
             skipSync: true,
           );
+          } catch (e) {
+            // Satu transaksi rusak tidak boleh menggagalkan seluruh halaman.
+            _runner.skippedRows.add(
+                'transaksi ${raw is Map ? raw['id'] : '?'}: $e');
+            debugPrint('Pull transaction row skipped: $e');
+          }
         }
         if (pageMax != null) {
           await AppSettings.instance.setLastTxPullTime(pageMax);

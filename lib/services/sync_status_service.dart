@@ -18,9 +18,17 @@ class SyncStatusService {
   final ValueNotifier<DateTime?> lastSyncedAt = ValueNotifier(null);
 
   String? _lastErrorMessage;
+  String? _lastWarning;
   bool _failedNotifiedThisSession = false;
 
   String? get lastErrorMessage => _lastErrorMessage;
+
+  /// Peringatan sync yang tidak membuat sync gagal, misalnya baris yang dilewati.
+  String? get lastWarning => _lastWarning;
+
+  void setWarning(String? message) {
+    _lastWarning = message;
+  }
 
   Future<void> refreshPendingCount() async {
     try {
@@ -57,6 +65,7 @@ class SyncStatusService {
   void markSyncing() {
     state.value = SyncState.syncing;
     _lastErrorMessage = null;
+    _lastWarning = null;
   }
 
   Future<void> markSynced() async {
