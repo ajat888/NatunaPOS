@@ -60,3 +60,13 @@
 - Konfirmasi: total diskon otomatis = jumlah semua diskon yang valid, dibatasi subtotal. Benar?
 
 **Berkas:** belum ada yang disentuh.
+
+## Fitur diskon otomatis — konfirmasi akhir, 2026-12-10 20:51
+
+**Putusan (final):**
+- Total diskon otomatis = jumlah nominal semua diskon yang valid untuk pesanan, dibatasi maksimal subtotal. Dikonfirmasi pemilik.
+
+**Belum:**
+- Daftar berkas yang akan disentuh dan persetujuan sebelum menulis kode (AI_RULES §9).
+
+**Berkas:** belum ada yang disentuh.
