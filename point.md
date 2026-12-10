@@ -48,3 +48,15 @@
 **Langkah berikutnya:**
 1. Jawab pertanyaan "Belum".
 2. Susun daftar berkas yang akan disentuh, lalu minta persetujuan sebelum menulis kode (AI_RULES §9).
+
+## Fitur diskon otomatis — jawaban pemilik, 2026-12-10 20:47
+
+**Putusan (tambahan):**
+- Dua diskon yang sama-sama valid (A+B dan B+C pada pesanan A+B+C) diterapkan keduanya. Harga menu B tidak diubah; masing-masing diskon mengurangi total transaksi sekali dengan nominalnya sendiri.
+- Total diskon otomatis = jumlah nominal semua diskon yang valid, dibatasi maksimal subtotal.
+- Struk menampilkan satu baris per diskon yang diterapkan, di atas total, dengan judul masing-masing.
+
+**Belum:**
+- Konfirmasi: total diskon otomatis = jumlah semua diskon yang valid, dibatasi subtotal. Benar?
+
+**Berkas:** belum ada yang disentuh.
