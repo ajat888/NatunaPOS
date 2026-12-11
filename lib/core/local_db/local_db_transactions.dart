@@ -46,6 +46,25 @@ mixin LocalDbTransactions {
     await db.execute('CREATE INDEX idx_tx_created ON transactions(created_at)');
   }
 
+  Future<String> nextNotaNo(DateTime day) async {
+    final db = await database;
+    final ymd = '${day.year.toString().padLeft(4, '0')}'
+        '${day.month.toString().padLeft(2, '0')}'
+        '${day.day.toString().padLeft(2, '0')}';
+    final prefix = 'NTN-$ymd-';
+    final rows = await db.rawQuery(
+      'SELECT nota_no FROM transactions WHERE nota_no LIKE ?',
+      ['$prefix%'],
+    );
+    int maxSeq = 0;
+    for (final r in rows) {
+      final raw = (r['nota_no'] as String?) ?? '';
+      final seq = int.tryParse(raw.substring(prefix.length)) ?? 0;
+      if (seq > maxSeq) maxSeq = seq;
+    }
+    return '$prefix${(maxSeq + 1).toString().padLeft(4, '0')}';
+  }
+
   Future<void> insertTransaction({
     required int transactionId,
     required int total,
@@ -62,12 +81,14 @@ mixin LocalDbTransactions {
     String? tableNumber,
     String? orderType,
     String? paymentMethod,
+    String? notaNo,
     bool skipSync = false,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
       await txn.insert('transactions', {
         'id': transactionId,
+        'nota_no': notaNo,
         'total': total,
         'subtotal': subtotal,
         'bill_discount': billDiscount,
@@ -315,6 +336,7 @@ mixin LocalDbTransactions {
     String? paymentMethod,
     int autoDiscount = 0,
     String? autoDiscountName,
+    String? notaNo,
     bool isVoided = false,
     String? voidReason,
     String? voidedBy,
@@ -349,6 +371,7 @@ mixin LocalDbTransactions {
           'payment_method': paymentMethod,
           'auto_discount': autoDiscount,
           'auto_discount_name': autoDiscountName,
+          'nota_no': notaNo,
         },
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );

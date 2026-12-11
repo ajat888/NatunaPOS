@@ -24,6 +24,7 @@ mixin LocalDbTransactionsPay {
     required String? paymentMethod,
     int autoDiscount = 0,
     String? autoDiscountName,
+    String? notaNo,
     bool skipSync = false,
   }) async {
     final db = await database;
@@ -49,6 +50,7 @@ mixin LocalDbTransactionsPay {
         'payment_method': paymentMethod,
         'auto_discount': autoDiscount,
         'auto_discount_name': autoDiscountName,
+        'nota_no': notaNo,
       });
       for (final line in lines) {
         await txn.insert('transaction_items', {
@@ -96,6 +98,7 @@ mixin LocalDbTransactionsPay {
     required String? paymentMethod,
     int autoDiscount = 0,
     String? autoDiscountName,
+    String? notaNo,
     bool skipSync = false,
   }) async {
     final db = await database;
@@ -121,6 +124,7 @@ mixin LocalDbTransactionsPay {
         'payment_method': paymentMethod,
         'auto_discount': autoDiscount,
         'auto_discount_name': autoDiscountName,
+        'nota_no': notaNo,
       });
       for (final line in lines) {
         await txn.insert('transaction_items', {

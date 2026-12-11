@@ -49,7 +49,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 23,
+      version: 24,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -71,6 +71,7 @@ class LocalDb with
     await LocalDbAutoDiscounts.createTableAutoDiscounts(db);
     await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount_name TEXT');
+    await db.execute('ALTER TABLE transactions ADD COLUMN nota_no TEXT');
     await db.execute('ALTER TABLE transactions ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE products ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
@@ -180,6 +181,13 @@ class LocalDb with
         await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount_name TEXT');
       } catch (e) {
         debugPrint('transactions.auto_discount_name already exists: $e');
+      }
+    }
+    if (oldVersion < 24) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN nota_no TEXT');
+      } catch (e) {
+        debugPrint('transactions.nota_no already exists: $e');
       }
     }
   }

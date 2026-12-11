@@ -385,6 +385,7 @@ class _SyncPusher {
   'discount_value': tx.discountValue,
   'auto_discount': tx.autoDiscount,
   'auto_discount_name': tx.autoDiscountName,
+  'nota_no': tx.notaNo,
   'tax_rate': tx.taxRate,
   'tax_amount': tx.taxAmount,
   'created_at_local': localCreatedMs,

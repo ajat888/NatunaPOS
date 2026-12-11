@@ -85,12 +85,14 @@ extension SupabaseServiceData on SupabaseService {
   }) async {
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
+    final notaNo = await _localDb.nextNotaNo(now);
     await _localDb.insertTransaction(
       transactionId: transactionId,
       total: total,
       subtotal: total,
       createdAt: now,
       lines: lines,
+      notaNo: notaNo,
     );
   }
 
@@ -110,6 +112,7 @@ extension SupabaseServiceData on SupabaseService {
     final subtotal = order.subtotal;
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
+    final notaNo = await _localDb.nextNotaNo(now);
     final lines = order.items
         .map((e) => TransactionLine(
               productId: e.productId,
@@ -138,6 +141,7 @@ extension SupabaseServiceData on SupabaseService {
       billDiscount: manualDiscount,
       autoDiscount: autoDiscount,
       autoDiscountName: AutoDiscountMath.encodeDetail(autoResult.applied),
+      notaNo: notaNo,
       discountType: discountType,
       discountValue: discountValue,
       taxRate: taxRate,
@@ -198,6 +202,7 @@ extension SupabaseServiceData on SupabaseService {
 
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
+    final notaNo = await _localDb.nextNotaNo(now);
 
     await _localDb.payPartialOpenOrderAtomic(
       transactionId: transactionId,
@@ -207,6 +212,7 @@ extension SupabaseServiceData on SupabaseService {
       billDiscount: manualDiscount,
       autoDiscount: autoDiscount,
       autoDiscountName: AutoDiscountMath.encodeDetail(autoResult.applied),
+      notaNo: notaNo,
       discountType: discountType,
       discountValue: discountValue,
       taxRate: taxRate,

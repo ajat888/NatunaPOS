@@ -100,7 +100,7 @@ final resized = img.copyResize(rawImage, width: 240);
     final seq = idDigits.length > 4
         ? idDigits.substring(idDigits.length - 4)
         : idDigits.padLeft(4, '0');
-    final noNota = 'NTN-$dateFmt-$seq';
+    final noNota = tx.notaNo ?? 'NTN-$dateFmt-$seq';
     final table = tx.tableNumber ?? '-';
 
     bytes.addAll(generator.row([

@@ -166,3 +166,23 @@
 **Perbaikan sementara:** nota memakai 4 digit terakhir dari nilai absolut ID (`printer_receipt.dart`).
 **Risiko yang belum diselesaikan:** setelah sync, ID berubah ke angka server. Cetak ulang struk yang sama bisa menghasilkan nomor nota berbeda, dan dua transaksi bisa kebetulan memiliki 4 digit terakhir yang sama.
 **Belum:** pemilik perlu memutuskan apakah nomor nota dibuat stabil (kolom tersimpan saat bayar, misalnya `NTN-YYYYMMDD-urutan`).
+
+## No. Nota stabil (format urutan harian), 2026-12-11 21:05
+
+**Putusan pemilik:** format `NTN-YYYYMMDD-0001`, urutan harian (pilihan b). SQL `nota_no` sudah dijalankan.
+**Penggantian:** perbaikan sementara 4 digit dari ID (commit `ae289c2`) digantikan. Transaksi baru memakai nomor tersimpan. Transaksi lama tanpa nomor tetap memakai format fallback.
+
+**Cara kerja:** `LocalDbTransactions.nextNotaNo(day)` mengambil nomor tertinggi hari itu dari database lokal, lalu menambah 1. Nomor disimpan saat bayar (kedua jalur bayar dan jalur simpan langsung), ikut dikirim saat sync, dan ikut ditarik saat pull.
+
+**Berkas:**
+- `lib/models/transaction.dart` (diubah: field `notaNo`)
+- `lib/core/local_db.dart` (diubah: versi DB 24, kolom `nota_no` di create dan migrasi)
+- `lib/core/local_db/local_db_transactions.dart` (diubah: `nextNotaNo`, `notaNo` di insert dan pull)
+- `lib/core/local_db/local_db_transactions_pay.dart` (diubah: `notaNo` di dua jalur bayar)
+- `lib/services/supabase_service_data.dart` (diubah: nomor dibuat dan dikirim di tiga jalur)
+- `lib/services/sync_runner_push.dart`, `sync_runner_pull.dart` (diubah: kolom `nota_no`)
+- `lib/services/printer_receipt.dart` (diubah: pakai nomor tersimpan)
+
+**Risiko yang diketahui:** nomor dibuat dari data lokal. Jika dua perangkat membayar saat offline di hari yang sama, keduanya bisa menghasilkan nomor yang sama, karena belum saling melihat data. Perbaikannya butuh penghitung dari server atau awalan per perangkat. Belum diputuskan.
+
+**Belum:** verifikasi compile (`flutter analyze`, AI_RULES §14) lewat GitHub Actions.
