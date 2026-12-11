@@ -6,6 +6,7 @@ import 'package:intl/intl.dart'; // <-- TAMBAHAN
 import 'package:image/image.dart' as img; // <-- TAMBAHAN
 import '../models/daily_closing.dart';
 import '../models/transaction.dart';
+import '../core/auto_discount_math.dart';
 import 'app_settings.dart';
 
 part 'printer_receipt.dart'; // Pastikan file ini ada di folder yang sama

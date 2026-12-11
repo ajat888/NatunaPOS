@@ -11,6 +11,9 @@ import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import '../core/theme.dart';
 import '../core/tax_settings.dart';
 import '../core/fixed_cost_settings.dart';
+import '../models/auto_discount.dart';
+import '../models/product.dart';
+import '../widgets/common/thousand_formatter.dart';
 import '../services/app_settings.dart';
 import '../services/auto_sync_scheduler.dart';
 import '../services/supabase_service.dart';
@@ -26,6 +29,8 @@ part 'settings/settings_store_form.dart';
 part 'settings/settings_profile_form.dart';
 part 'settings/settings_tax_form.dart';
 part 'settings/settings_fixed_cost_form.dart';
+part 'settings/settings_auto_discount_section.dart';
+part 'settings/settings_auto_discount_form.dart';
 part 'settings/settings_printer_form.dart';
 part 'settings/settings_about_section.dart';
 
@@ -110,6 +115,17 @@ const SizedBox(height: 8),
           const SizedBox(height: 8),
           ],
           if (!kIsWeb) ...[
+          _SettingsMenuItem(
+            icon: Icons.local_offer_outlined,
+            title: 'Diskon Otomatis',
+            subtitle: 'Diskon untuk kombinasi menu, berlaku sampai tanggal tertentu',
+            onTap: () => _openSection(
+              context,
+              'Diskon Otomatis',
+              const _AutoDiscountSection(),
+            ),
+          ),
+          const SizedBox(height: 8),
           _SettingsMenuItem(
             icon: Icons.payments_outlined,
             title: 'Biaya Tetap',

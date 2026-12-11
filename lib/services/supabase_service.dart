@@ -14,6 +14,8 @@ import '../models/category.dart';
 import '../models/transaction.dart';
 import '../models/auth_cache.dart';
 import '../models/voided_open_order.dart';
+import '../models/auto_discount.dart';
+import '../core/auto_discount_math.dart';
 import '../core/local_db.dart';
 import 'auto_sync_scheduler.dart';
 import 'sync_runner.dart';
@@ -21,6 +23,7 @@ import 'sync_status_service.dart';
 import 'app_settings.dart';
 
 part 'supabase_service_data.dart';
+part 'supabase_service_auto_discount.dart';
 
 class PendingSyncException implements Exception {
   final int pendingCount;

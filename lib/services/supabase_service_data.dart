@@ -108,11 +108,6 @@ extension SupabaseServiceData on SupabaseService {
     if (order == null) throw Exception('Pesanan tidak ditemukan');
 
     final subtotal = order.subtotal;
-    final safeDiscount = billDiscount.clamp(0, subtotal).toInt();
-    final dasarPajak = subtotal - safeDiscount;
-    final taxAmount = taxRate > 0 ? (dasarPajak * taxRate / 100).round() : 0;
-    final grandTotal = dasarPajak + taxAmount;
-
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
     final lines = order.items
@@ -124,13 +119,25 @@ extension SupabaseServiceData on SupabaseService {
               qty: e.qty,
             ))
         .toList();
+    final autoResult = await computeAutoDiscount(
+      qtyByProductId: qtyByProductFromLines(lines),
+      subtotal: subtotal,
+    );
+    final autoDiscount = autoResult.discountTotal;
+    final manualDiscount =
+        billDiscount.clamp(0, subtotal - autoDiscount).toInt();
+    final dasarPajak = subtotal - autoDiscount - manualDiscount;
+    final taxAmount = taxRate > 0 ? (dasarPajak * taxRate / 100).round() : 0;
+    final grandTotal = dasarPajak + taxAmount;
 
     await _localDb.payOpenOrderAtomic(
       transactionId: transactionId,
       orderKey: orderKey,
       total: grandTotal,
       subtotal: subtotal,
-      billDiscount: safeDiscount,
+      billDiscount: manualDiscount,
+      autoDiscount: autoDiscount,
+      autoDiscountName: AutoDiscountMath.encodeDetail(autoResult.applied),
       discountType: discountType,
       discountValue: discountValue,
       taxRate: taxRate,
@@ -178,8 +185,14 @@ extension SupabaseServiceData on SupabaseService {
     }
     if (lines.isEmpty) throw Exception('Tidak ada item yang dipilih');
 
-    final safeDiscount = billDiscount.clamp(0, subtotal).toInt();
-    final dasarPajak = subtotal - safeDiscount;
+    final autoResult = await computeAutoDiscount(
+      qtyByProductId: qtyByProductFromLines(lines),
+      subtotal: subtotal,
+    );
+    final autoDiscount = autoResult.discountTotal;
+    final manualDiscount =
+        billDiscount.clamp(0, subtotal - autoDiscount).toInt();
+    final dasarPajak = subtotal - autoDiscount - manualDiscount;
     final taxAmount = taxRate > 0 ? (dasarPajak * taxRate / 100).round() : 0;
     final grandTotal = dasarPajak + taxAmount;
 
@@ -191,7 +204,9 @@ extension SupabaseServiceData on SupabaseService {
       orderKey: orderKey,
       total: grandTotal,
       subtotal: subtotal,
-      billDiscount: safeDiscount,
+      billDiscount: manualDiscount,
+      autoDiscount: autoDiscount,
+      autoDiscountName: AutoDiscountMath.encodeDetail(autoResult.applied),
       discountType: discountType,
       discountValue: discountValue,
       taxRate: taxRate,

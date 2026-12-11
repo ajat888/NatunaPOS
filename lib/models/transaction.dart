@@ -57,6 +57,8 @@ class Transaction {
   final int billDiscount;
   final String discountType;
   final int discountValue;
+  final int autoDiscount;
+  final String? autoDiscountName;
   final double taxRate;
   final int taxAmount;
   final DateTime createdAt;
@@ -82,6 +84,8 @@ class Transaction {
     this.billDiscount = 0,
     this.discountType = 'nominal',
     this.discountValue = 0,
+    this.autoDiscount = 0,
+    this.autoDiscountName,
     this.taxRate = 0,
     this.taxAmount = 0,
     required this.createdAt,
@@ -121,6 +125,8 @@ class Transaction {
       billDiscount: (m['bill_discount'] as num?)?.toInt() ?? 0,
       discountType: (m['discount_type'] as String?) ?? 'nominal',
       discountValue: (m['discount_value'] as num?)?.toInt() ?? 0,
+      autoDiscount: (m['auto_discount'] as num?)?.toInt() ?? 0,
+      autoDiscountName: m['auto_discount_name'] as String?,
       taxRate: (m['tax_rate'] as num?)?.toDouble() ?? 0,
       taxAmount: (m['tax_amount'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -153,6 +159,8 @@ class Transaction {
     int? billDiscount,
     String? discountType,
     int? discountValue,
+    int? autoDiscount,
+    Object? autoDiscountName = _sentinel,
     double? taxRate,
     int? taxAmount,
     DateTime? createdAt,
@@ -176,6 +184,10 @@ class Transaction {
       billDiscount: billDiscount ?? this.billDiscount,
       discountType: discountType ?? this.discountType,
       discountValue: discountValue ?? this.discountValue,
+      autoDiscount: autoDiscount ?? this.autoDiscount,
+      autoDiscountName: identical(autoDiscountName, _sentinel)
+          ? this.autoDiscountName
+          : autoDiscountName as String?,
       taxRate: taxRate ?? this.taxRate,
       taxAmount: taxAmount ?? this.taxAmount,
       createdAt: createdAt ?? this.createdAt,

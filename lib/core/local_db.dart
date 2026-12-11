@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 import 'local_db/local_db_products.dart';
 import 'local_db/local_db_categories.dart';
 import 'local_db/local_db_transactions.dart';
+import 'local_db/local_db_transactions_migrations.dart';
 import 'local_db/local_db_transactions_pay.dart';
 import 'local_db/local_db_open_orders.dart';
 import 'local_db/local_db_auth.dart';
@@ -14,11 +15,13 @@ import 'local_db/local_db_voided_open_orders.dart';
 import 'local_db/local_db_reports.dart';
 import 'local_db/local_db_history.dart';
 import 'local_db/local_db_closings.dart';
+import 'local_db/local_db_auto_discounts.dart';
 
 class LocalDb with
     LocalDbProducts,
     LocalDbCategories,
     LocalDbTransactions,
+    LocalDbTransactionsMigrations,
     LocalDbTransactionsPay,
     LocalDbOpenOrders,
     LocalDbAuth,
@@ -28,7 +31,8 @@ class LocalDb with
     LocalDbVoidedOpenOrders,
     LocalDbReports,
     LocalDbHistory,
-    LocalDbClosings {
+    LocalDbClosings,
+    LocalDbAutoDiscounts {
   static final LocalDb instance = LocalDb._init();
   static Future<Database>? _dbFuture;
 
@@ -45,7 +49,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 22,
+      version: 23,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -64,6 +68,9 @@ class LocalDb with
     await LocalDbExpenses.createTableExpenses(db);
     await LocalDbVoidedOpenOrders.createTableVoidedOpenOrders(db);
     await LocalDbClosings.createTableDailyClosings(db);
+    await LocalDbAutoDiscounts.createTableAutoDiscounts(db);
+    await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount INTEGER DEFAULT 0');
+    await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount_name TEXT');
     await db.execute('ALTER TABLE transactions ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE products ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
@@ -104,23 +111,23 @@ class LocalDb with
       }
     }
     if (oldVersion < 6) {
-      await LocalDbTransactions.createTableTransactionsLegacy(db);
+      await LocalDbTransactionsMigrations.createTableTransactionsLegacy(db);
     }
     if (oldVersion < 7) {
       await LocalDbAuth.createTableAuthCache(db);
     }
     if (oldVersion < 8) {
-      await LocalDbTransactions.upgradeTransactionsV8(db);
+      await LocalDbTransactionsMigrations.upgradeTransactionsV8(db);
       await LocalDbOpenOrders.createTableOpenOrders(db);
     }
     if (oldVersion < 9) {
-      await LocalDbTransactions.upgradeTransactionsV9(db);
+      await LocalDbTransactionsMigrations.upgradeTransactionsV9(db);
     }
     if (oldVersion < 10) {
       await LocalDbOpenOrders.createTableDeletedOpenOrderKeys(db);
     }
     if (oldVersion < 11) {
-      await LocalDbTransactions.upgradeTransactionsV11(db);
+      await LocalDbTransactionsMigrations.upgradeTransactionsV11(db);
     }
     if (oldVersion < 12) {
       await LocalDbExpenseCategories.createTableExpenseCategories(db);
@@ -128,7 +135,7 @@ class LocalDb with
       await LocalDbExpenses.createTableExpenses(db);
     }
     if (oldVersion < 13) {
-      await LocalDbTransactions.upgradeTransactionsV13(db);
+      await LocalDbTransactionsMigrations.upgradeTransactionsV13(db);
     }
     if (oldVersion < 14) {
       await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV14(db);
@@ -143,7 +150,7 @@ class LocalDb with
       await LocalDbProducts.upgradeProductsV17(db);
     }
     if (oldVersion < 18) {
-  await LocalDbTransactions.upgradeTransactionsV18(db);
+  await LocalDbTransactionsMigrations.upgradeTransactionsV18(db);
     }
     if (oldVersion < 19) {
       await LocalDbOpenOrders.createTablePendingOpenOrderKeys(db);
@@ -162,6 +169,19 @@ class LocalDb with
         debugPrint('expense_categories.is_stock already exists: $e');
       }
     }
+    if (oldVersion < 23) {
+      await LocalDbAutoDiscounts.createTableAutoDiscounts(db);
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount INTEGER DEFAULT 0');
+      } catch (e) {
+        debugPrint('transactions.auto_discount already exists: $e');
+      }
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount_name TEXT');
+      } catch (e) {
+        debugPrint('transactions.auto_discount_name already exists: $e');
+      }
+    }
   }
 
 Future<int> countPendingSync() async {
@@ -175,6 +195,7 @@ Future<int> countPendingSync() async {
     + (SELECT COUNT(*) FROM expense_items       WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM expenses            WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM daily_closings      WHERE is_synced = 0)
+    + (SELECT COUNT(*) FROM auto_discounts      WHERE is_synced = 0 AND sync_rejected = 0)
     AS total
   ''');
   final v = result.first['total'];

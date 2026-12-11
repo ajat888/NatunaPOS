@@ -70,3 +70,42 @@
 - Daftar berkas yang akan disentuh dan persetujuan sebelum menulis kode (AI_RULES §9).
 
 **Berkas:** belum ada yang disentuh.
+
+## Fitur diskon otomatis — implementasi, 2026-12-11
+
+**Tujuan:** Pengaturan > Diskon Otomatis (daftar aktif + tambah). Diskon dihitung saat bayar; semua menu terpilih harus ada di pesanan; potongan Rp sekali per transaksi; satu baris per diskon di struk tepat sebelum TOTAL; diskon ganda pada pesanan diterapkan keduanya; duplikasi himpunan menu ditolak dengan pesan error.
+
+**Putusan:**
+- Kolom baru `transactions.auto_discount` (int) dan `transactions.auto_discount_name` (text, berisi JSON rincian `[{title, amount}]`). Diskon manual tetap di `bill_discount`.
+- Hitung total: `dasarPajak = subtotal - autoDiscount - manualDiscount`, lalu pajak bila aktif.
+- Logika hitung ada di `lib/core/auto_discount_math.dart` dan dipakai dialog bayar serta layanan simpan, supaya layar dan data tersimpan selalu sama.
+- Sync: tabel `auto_discounts` dan `auto_discount_items`, pull memakai `updated_at` (klien mengirimnya eksplisit di update/hapus).
+- Ditolak: menggabung ke `bill_discount` (merusak arti kolom dan laporan).
+
+**Berkas:**
+- `lib/models/auto_discount.dart` (dibuat)
+- `lib/core/auto_discount_math.dart` (dibuat)
+- `lib/core/local_db/local_db_auto_discounts.dart` (dibuat)
+- `lib/core/local_db/local_db_transactions_migrations.dart` (dibuat; dipindah dari `local_db_transactions.dart` agar di bawah 500 baris)
+- `lib/core/local_db/local_db_transactions.dart` (diubah)
+- `lib/core/local_db/local_db_transactions_pay.dart` (diubah)
+- `lib/core/local_db.dart` (diubah: mixin, versi DB 23, migrasi, hitung pending sync)
+- `lib/models/transaction.dart` (diubah)
+- `lib/services/supabase_service.dart`, `supabase_service_data.dart`, `supabase_service_auto_discount.dart` (dibuat/diubah)
+- `lib/services/sync_runner.dart`, `sync_runner_auto_discounts.dart` (dibuat), `sync_runner_push.dart`, `sync_runner_pull.dart` (diubah)
+- `lib/services/printer_receipt.dart`, `printer_service.dart` (diubah)
+- `lib/screens/pos_screen.dart`, `pos/pos_payment_dialog.dart` (diubah)
+- `lib/screens/settings_screen.dart`, `settings/settings_auto_discount_section.dart`, `settings/settings_auto_discount_form.dart` (dibuat)
+
+**Belum:**
+- Verifikasi compile: `flutter analyze` belum dijalankan (AI_RULES §14). Harus lewat GitHub Actions.
+- Aturan "hanya pemilik" belum dijaga di kode aplikasi. Tidak ada pengecekan peran di `lib/`. Yang ada hanya isolasi per `user_id` (RLS). Perlu keputusan: apakah cukup begitu, atau perlu cek peran.
+- Laporan (`report_service.dart`, `reports_*`) belum menampilkan label diskon otomatis terpisah.
+- Dialog pembayaran tidak memuat ulang aturan jika aturan berubah saat dialog terbuka.
+
+**Langkah berikutnya:**
+1. Push dan tunggu hasil GitHub Actions (`flutter analyze`, `flutter test`).
+2. Putuskan aturan peran pemilik.
+3. Kerjakan label laporan.
+
+**Catatan:** Diskon yang sudah berakhir tetap memblokir pembuatan diskon dengan kombinasi menu yang sama (cek duplikasi memakai semua aturan non-hapus).

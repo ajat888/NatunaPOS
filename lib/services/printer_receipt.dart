@@ -177,6 +177,19 @@ final resized = img.copyResize(rawImage, width: 240);
       ]));
     }
 
+    for (final ad in AutoDiscountMath.decodeDetail(tx.autoDiscountName)) {
+      bytes.addAll(generator.row([
+        PosColumn(
+            text: 'Diskon ${ad.title}',
+            width: 6,
+            styles: const PosStyles(bold: true)),
+        PosColumn(
+            text: '-Rp ${fmt.format(ad.amount)}',
+            width: 6,
+            styles: const PosStyles(align: PosAlign.right)),
+      ]));
+    }
+
     bytes.addAll(generator.row([
       PosColumn(text: 'TOTAL', width: 6, styles: const PosStyles(bold: true)),
       PosColumn(

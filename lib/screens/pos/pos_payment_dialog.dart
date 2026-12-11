@@ -32,11 +32,33 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   bool _applyTax = false;
   double _taxRate = 0;
 
+  AutoDiscountResult _auto = const AutoDiscountResult(discountTotal: 0, applied: []);
+  bool _autoReady = false;
+
   @override
   void initState() {
     super.initState();
     _applyTax = TaxSettings.instance.isEnabled;
     _taxRate = TaxSettings.instance.currentRate;
+    unawaited(_loadAutoDiscount());
+  }
+
+  Future<void> _loadAutoDiscount() async {
+    final qty = <int, int>{};
+    for (final item in widget.order.items) {
+      final pid = item.productId;
+      if (pid == null || item.qty <= 0) continue;
+      qty[pid] = (qty[pid] ?? 0) + item.qty;
+    }
+    final res = await widget.service.computeAutoDiscount(
+      qtyByProductId: qty,
+      subtotal: widget.order.subtotal,
+    );
+    if (!mounted) return;
+    setState(() {
+      _auto = res;
+      _autoReady = true;
+    });
   }
 
   @override
@@ -46,7 +68,13 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   }
 
   int get _subtotal => widget.order.subtotal;
-  int get _dasarPajak => _subtotal - _billDiscount;
+  int get _manualDiscountEffective {
+    final cap = _subtotal - _auto.discountTotal;
+    final raw = _billDiscount < cap ? _billDiscount : cap;
+    return raw < 0 ? 0 : raw;
+  }
+
+  int get _dasarPajak => _subtotal - _auto.discountTotal - _manualDiscountEffective;
   int get _taxAmount => _applyTax && _taxRate > 0 ? (_dasarPajak * _taxRate / 100).round() : 0;
   int get _grandTotal => _dasarPajak + _taxAmount;
 
@@ -62,6 +90,7 @@ int get _change {
 }
 
 bool get _canPay {
+  if (!_autoReady) return false;
   if (_paymentMethod == 'QRIS') return true;
   return _cashReceived >= _grandTotal;
 }
@@ -211,6 +240,11 @@ Future<void> _pay() async {
               const SizedBox(height: 12),
               _breakdownRow('Subtotal', 'Rp ${_formatter.format(_subtotal)}'),
               const SizedBox(height: 6),
+              for (final ad in _auto.applied) ...[
+                const SizedBox(height: 6),
+                _breakdownRow(ad.title, '−Rp ${_formatter.format(ad.amount)}'),
+              ],
+              const SizedBox(height: 6),
               InkWell(
                 onTap: _editDiscount,
                 borderRadius: BorderRadius.circular(4),
@@ -221,12 +255,12 @@ Future<void> _pay() async {
                     children: [
                       Row(
                         children: [
-                          Text(_billDiscount > 0 ? 'Diskon' : 'Tambah Diskon', style: TextStyle(fontSize: 12, color: _billDiscount > 0 ? AppTheme.dangerColor : AppTheme.primaryColor, fontWeight: FontWeight.w500)),
+                          Text(_manualDiscountEffective > 0 ? 'Diskon' : 'Tambah Diskon', style: TextStyle(fontSize: 12, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor, fontWeight: FontWeight.w500)),
                           const SizedBox(width: 4),
-                          Icon(_billDiscount > 0 ? Icons.edit_outlined : Icons.add_circle_outline, size: 13, color: _billDiscount > 0 ? AppTheme.dangerColor : AppTheme.primaryColor),
+                          Icon(_manualDiscountEffective > 0 ? Icons.edit_outlined : Icons.add_circle_outline, size: 13, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor),
                         ],
                       ),
-                      Text(_billDiscount > 0 ? '−Rp ${_formatter.format(_billDiscount)}' : 'Rp 0', style: TextStyle(fontSize: _billDiscount > 0 ? 13 : 12, fontWeight: FontWeight.w600, color: _billDiscount > 0 ? AppTheme.dangerColor : AppTheme.textLightColor)),
+                      Text(_manualDiscountEffective > 0 ? '−Rp ${_formatter.format(_manualDiscountEffective)}' : 'Rp 0', style: TextStyle(fontSize: _manualDiscountEffective > 0 ? 13 : 12, fontWeight: FontWeight.w600, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.textLightColor)),
                     ],
                   ),
                 ),

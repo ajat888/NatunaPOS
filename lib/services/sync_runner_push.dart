@@ -383,6 +383,8 @@ class _SyncPusher {
   'bill_discount': tx.billDiscount,
   'discount_type': tx.discountType,
   'discount_value': tx.discountValue,
+  'auto_discount': tx.autoDiscount,
+  'auto_discount_name': tx.autoDiscountName,
   'tax_rate': tx.taxRate,
   'tax_amount': tx.taxAmount,
   'created_at_local': localCreatedMs,

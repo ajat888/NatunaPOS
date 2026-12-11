@@ -15,6 +15,7 @@ import '../models/expense_category.dart';
 import '../models/expense_item.dart';
 import '../models/expense.dart';
 import '../models/daily_closing.dart';
+import '../models/auto_discount.dart';
 import 'app_settings.dart';
 
 part 'sync_runner_push.dart';
@@ -25,6 +26,7 @@ part 'sync_runner_expenses_push.dart';
 part 'sync_runner_expenses_pull.dart';
 part 'sync_runner_closings.dart';
 part 'sync_runner_voids.dart';
+part 'sync_runner_auto_discounts.dart';
 
 class SyncRunner {
   final SupabaseClient client;
@@ -68,6 +70,10 @@ Future<int> run() async {
     final expPush = await _SyncExpensesPusher(this).pushAll();
     failures += expPush;
     _mark('push pengeluaran', expPush);
+
+    final adPush = await _SyncAutoDiscounts(this).pushAll();
+    failures += adPush;
+    _mark('push diskon otomatis', adPush);
   }
 
   if (failures > 0) return failures;
@@ -85,6 +91,10 @@ Future<int> run() async {
   final expPullRes = await _SyncExpensesPuller(this).pullAll();
   pullFailures += expPullRes.failures;
   _mark('tarik pengeluaran', expPullRes.failures);
+
+  final adPullRes = await _SyncAutoDiscountsPuller(this).pullAll();
+  pullFailures += adPullRes.failures;
+  _mark('tarik diskon otomatis', adPullRes.failures);
 
   final closingRes = await _SyncClosings(this).sync();
   pullFailures += closingRes.failures;
@@ -105,6 +115,11 @@ Future<int> run() async {
     if (expPullRes.maxUpdatedAt != null) {
       if (maxUpdatedAt == null || expPullRes.maxUpdatedAt!.compareTo(maxUpdatedAt) > 0) {
         maxUpdatedAt = expPullRes.maxUpdatedAt;
+      }
+    }
+    if (adPullRes.maxUpdatedAt != null) {
+      if (maxUpdatedAt == null || adPullRes.maxUpdatedAt!.compareTo(maxUpdatedAt) > 0) {
+        maxUpdatedAt = adPullRes.maxUpdatedAt;
       }
     }
     if (closingRes.maxUpdatedAt != null) {
