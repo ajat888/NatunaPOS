@@ -45,17 +45,15 @@ class _SyncToastBanner extends StatefulWidget {
 
 class _SyncToastBannerState extends State<_SyncToastBanner>
     with SingleTickerProviderStateMixin {
-  static const Duration _slideDuration = Duration(milliseconds: 250);
+  static const Duration _inDuration = Duration(milliseconds: 250);
   static const Duration _hold = Duration(milliseconds: 2500);
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: _slideDuration,
+    duration: _inDuration,
   );
-  late final Animation<Offset> _slide = Tween<Offset>(
-    begin: const Offset(0, -1.5),
-    end: Offset.zero,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+  late final Animation<double> _curve =
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
 
   @override
   void initState() {
@@ -81,47 +79,54 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
+    final size = MediaQuery.sizeOf(context);
+    final travel = size.height / 2;
+    return Positioned.fill(
       child: IgnorePointer(
-        child: SafeArea(
-          child: SlideTransition(
-            position: _slide,
-            child: Material(
-              color: Colors.transparent,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cloud_done_outlined, color: Colors.white, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          widget.message,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _curve,
+            builder: (context, child) {
+              final t = _curve.value;
+              return Opacity(
+                opacity: t,
+                child: Transform.translate(
+                  offset: Offset(0, -(1 - t) * travel),
+                  child: child,
+                ),
+              );
+            },
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: size.width - 48),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_done_outlined, color: Colors.white, size: 22),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        widget.message,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
