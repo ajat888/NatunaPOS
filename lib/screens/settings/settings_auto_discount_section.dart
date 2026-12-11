@@ -91,8 +91,9 @@ class _AutoDiscountSectionState extends State<_AutoDiscountSection> {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         ElevatedButton.icon(
           onPressed: _openForm,

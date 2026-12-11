@@ -109,3 +109,10 @@
 3. Kerjakan label laporan.
 
 **Catatan:** Diskon yang sudah berakhir tetap memblokir pembuatan diskon dengan kombinasi menu yang sama (cek duplikasi memakai semua aturan non-hapus).
+
+## Diskon otomatis — layar kosong, 2026-12-11 14:17
+
+**Penyebab:** `_AutoDiscountSection` mengembalikan `ListView` di dalam `_SettingsDetailPage` yang sudah berupa `ListView`. Dua scroll bersarang tanpa batas tinggi membuat layar gagal dibangun (tampil kosong di build release).
+**Perbaikan:** `settings/settings_auto_discount_section.dart` diganti `ListView` menjadi `Column` (`mainAxisSize: min`).
+**Berkas:** `lib/screens/settings/settings_auto_discount_section.dart` (diubah)
+**Langkah berikutnya:** build ulang APK, lalu cek layar Diskon Otomatis.
