@@ -10,28 +10,45 @@ extension SupabaseServiceAutoDiscount on SupabaseService {
     required int amount,
     required List<int> productIds,
   }) async {
-    final cleanTitle = title.trim();
-    if (cleanTitle.isEmpty) throw Exception('Judul diskon wajib diisi');
-    if (productIds.isEmpty) throw Exception('Pilih minimal satu menu');
-    if (amount <= 0) throw Exception('Nominal diskon harus lebih dari 0');
-
-    final existing = await _localDb.getAutoDiscounts();
-    final duplicate = existing.any(
-      (r) => AutoDiscountMath.isSameProductSet(r.productIds, productIds),
-    );
-    if (duplicate) {
-      throw Exception('Sudah ada diskon untuk kombinasi menu ini');
-    }
-
-    final validUntilStr = '${validUntil.year.toString().padLeft(4, '0')}-'
-        '${validUntil.month.toString().padLeft(2, '0')}-'
-        '${validUntil.day.toString().padLeft(2, '0')}';
-
-    await _localDb.insertAutoDiscount(
-      title: cleanTitle,
-      validUntil: validUntilStr,
+    final input = _validatedAutoDiscountInput(
+      title: title,
       amount: amount,
-      productIds: productIds.toSet().toList(),
+      productIds: productIds,
+    );
+    await _ensureNoDuplicateAutoDiscount(
+      productIds: input.productIds,
+      exceptId: null,
+    );
+    await _localDb.insertAutoDiscount(
+      title: input.title,
+      validUntil: _formatAutoDiscountDate(validUntil),
+      amount: amount,
+      productIds: input.productIds,
+    );
+  }
+
+  Future<void> updateAutoDiscount({
+    required int id,
+    required String title,
+    required DateTime validUntil,
+    required int amount,
+    required List<int> productIds,
+  }) async {
+    final input = _validatedAutoDiscountInput(
+      title: title,
+      amount: amount,
+      productIds: productIds,
+    );
+    await _ensureNoDuplicateAutoDiscount(
+      productIds: input.productIds,
+      exceptId: id,
+    );
+    await _localDb.updateAutoDiscount(
+      id: id,
+      title: input.title,
+      validUntil: _formatAutoDiscountDate(validUntil),
+      amount: amount,
+      productIds: input.productIds,
     );
   }
 
@@ -60,4 +77,36 @@ extension SupabaseServiceAutoDiscount on SupabaseService {
     }
     return map;
   }
+
+  ({String title, List<int> productIds}) _validatedAutoDiscountInput({
+    required String title,
+    required int amount,
+    required List<int> productIds,
+  }) {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty) throw Exception('Judul diskon wajib diisi');
+    if (productIds.isEmpty) throw Exception('Pilih minimal satu menu');
+    if (amount <= 0) throw Exception('Nominal diskon harus lebih dari 0');
+    return (title: cleanTitle, productIds: productIds.toSet().toList());
+  }
+
+  Future<void> _ensureNoDuplicateAutoDiscount({
+    required List<int> productIds,
+    required int? exceptId,
+  }) async {
+    final existing = await _localDb.getAutoDiscounts();
+    final duplicate = existing.any(
+      (r) =>
+          r.id != exceptId &&
+          AutoDiscountMath.isSameProductSet(r.productIds, productIds),
+    );
+    if (duplicate) {
+      throw Exception('Sudah ada diskon untuk kombinasi menu ini');
+    }
+  }
+
+  String _formatAutoDiscountDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 }

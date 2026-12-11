@@ -116,3 +116,26 @@
 **Perbaikan:** `settings/settings_auto_discount_section.dart` diganti `ListView` menjadi `Column` (`mainAxisSize: min`).
 **Berkas:** `lib/screens/settings/settings_auto_discount_section.dart` (diubah)
 **Langkah berikutnya:** build ulang APK, lalu cek layar Diskon Otomatis.
+
+## Diskon otomatis — edit dan kelompok kategori, 2026-12-11 14:35
+
+**Permintaan pemilik:** (1) diskon bisa diedit; (2) daftar menu di form dikelompokkan per kategori, urut abjad.
+
+**Putusan:**
+- Edit memakai form yang sama dengan tambah (`_AutoDiscountFormPage(existing: ...)`). Judul, tanggal, nominal, dan menu bisa diubah.
+- Saat edit, aturan ditandai belum tersinkron. Sync push mengganti daftar menu di server (hapus lalu isi ulang), bukan hanya header.
+- Cek duplikasi saat edit mengecualikan aturan itu sendiri.
+- Daftar menu: kelompok kategori urut abjad; produk dalam kelompok urut abjad; "Tanpa Kategori" selalu di bawah. Nama kategori juga mengambil kategori nonaktif, supaya produk lama tidak jatuh ke "Lainnya".
+
+**Berkas:**
+- `lib/services/supabase_service_auto_discount.dart` (diubah: `updateAutoDiscount`, validasi bersama)
+- `lib/core/local_db/local_db_auto_discounts.dart` (diubah: `updateAutoDiscount`)
+- `lib/services/sync_runner_auto_discounts.dart` (diubah: push update mengganti item)
+- `lib/screens/settings/settings_auto_discount_form.dart` (diubah: mode edit, kelompok kategori)
+- `lib/screens/settings/settings_auto_discount_section.dart` (diubah: tombol edit)
+
+**Belum:**
+- Verifikasi compile: `flutter analyze` belum dijalankan (AI_RULES §14).
+- Jika aturan berisi menu yang sudah dihapus dari daftar produk, menu itu tetap tersimpan saat diedit dan tidak tampil di form. Belum diputuskan apakah ini perlu dibersihkan.
+
+**Langkah berikutnya:** build ulang, cek GitHub Actions, lalu uji edit dan urutan kategori di perangkat.

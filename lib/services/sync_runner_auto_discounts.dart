@@ -37,6 +37,20 @@ class _SyncAutoDiscounts {
             'amount': ad.amount,
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           }).eq('id', ad.id);
+          await _client
+              .from('auto_discount_items')
+              .delete()
+              .eq('auto_discount_id', ad.id);
+          if (ad.productIds.isNotEmpty) {
+            await _client.from('auto_discount_items').insert([
+              for (final pid in ad.productIds)
+                {
+                  'user_id': userId,
+                  'auto_discount_id': ad.id,
+                  'product_id': pid,
+                },
+            ]);
+          }
           await _localDb.markAutoDiscountSynced(ad.id, skipSync: true);
           continue;
         }

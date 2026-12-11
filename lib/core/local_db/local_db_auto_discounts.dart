@@ -108,6 +108,38 @@ mixin LocalDbAutoDiscounts {
     return newId;
   }
 
+  Future<void> updateAutoDiscount({
+    required int id,
+    required String title,
+    required String validUntil,
+    required int amount,
+    required List<int> productIds,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.update(
+        'auto_discounts',
+        {
+          'title': title,
+          'valid_until': validUntil,
+          'amount': amount,
+          'is_synced': 0,
+        },
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('auto_discount_items',
+          where: 'auto_discount_id = ?', whereArgs: [id]);
+      for (final pid in productIds) {
+        await txn.insert('auto_discount_items', {
+          'auto_discount_id': id,
+          'product_id': pid,
+        });
+      }
+    });
+    await WriteNotifier.notify();
+  }
+
   Future<void> softDeleteAutoDiscount(int id, {bool skipSync = false}) async {
     final db = await database;
     await db.update(

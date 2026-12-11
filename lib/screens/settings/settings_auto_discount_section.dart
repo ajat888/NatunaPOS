@@ -31,10 +31,12 @@ class _AutoDiscountSectionState extends State<_AutoDiscountSection> {
     });
   }
 
-  Future<void> _openForm() async {
+  Future<void> _openForm({AutoDiscount? existing}) async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => const _AutoDiscountFormPage()),
+      MaterialPageRoute(
+        builder: (_) => _AutoDiscountFormPage(existing: existing),
+      ),
     );
     if (saved == true) await _reload();
   }
@@ -146,6 +148,11 @@ class _AutoDiscountSectionState extends State<_AutoDiscountSection> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined, color: AppTheme.primaryColor),
+                  tooltip: 'Edit',
+                  onPressed: () => _openForm(existing: ad),
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: AppTheme.dangerColor),
