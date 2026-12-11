@@ -139,3 +139,23 @@
 - Jika aturan berisi menu yang sudah dihapus dari daftar produk, menu itu tetap tersimpan saat diedit dan tidak tampil di form. Belum diputuskan apakah ini perlu dibersihkan.
 
 **Langkah berikutnya:** build ulang, cek GitHub Actions, lalu uji edit dan urutan kategori di perangkat.
+
+## Popup sukses sinkronisasi, 2026-12-11 20:25
+
+**Permintaan pemilik:** popup dari atas ke bawah selama 3 detik saat sinkron berhasil. Berlaku untuk sync manual dan otomatis, tapi hanya jika ada data yang benar-benar terkirim.
+
+**Putusan:**
+- Jumlah "terkirim" = jumlah antrean belum-tersinkron sebelum sync dikurangi sesudah sync (`countPendingSync`). Dipilih karena tidak perlu mengubah semua berkas push. Batasannya: data yang ditulis saat sync sedang berjalan bisa membuat angka lebih kecil dari yang sebenarnya terkirim, dan popup bisa tidak muncul walau ada data terkirim. Ini lebih aman daripada angka yang terlalu besar.
+- Popup tidak muncul jika sync gagal atau hanya menarik data (tanpa kirim).
+- Popup memakai overlay global (`UpdateService.navigatorKey`), tidak menangkap sentuhan (`IgnorePointer`), dan hanya satu popup tampil dalam satu waktu.
+- Tampil total 3 detik: masuk 250 ms, tahan 2500 ms, keluar 250 ms.
+
+**Berkas:**
+- `lib/services/sync_toast.dart` (dibuat)
+- `lib/services/supabase_service.dart` (diubah: hitung antrean sebelum dan sesudah sync, panggil `SyncToast.showSuccess`)
+
+**Belum:**
+- Verifikasi compile: `flutter analyze` belum dijalankan (AI_RULES §14).
+- Belum diuji di perangkat: posisi popup terhadap status bar dan apakah tampil saat layar splash.
+
+**Langkah berikutnya:** build ulang, cek GitHub Actions, lalu uji sync manual dengan satu transaksi baru.

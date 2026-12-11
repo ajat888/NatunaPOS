@@ -20,6 +20,7 @@ import '../core/local_db.dart';
 import 'auto_sync_scheduler.dart';
 import 'sync_runner.dart';
 import 'sync_status_service.dart';
+import 'sync_toast.dart';
 import 'app_settings.dart';
 
 part 'supabase_service_data.dart';
@@ -268,8 +269,18 @@ Future<AutoLoginOutcome> tryAutoLoginAndSync() async {
   }
 }
 
+Future<int> _safePendingSyncCount() async {
+  try {
+    return await _localDb.countPendingSync();
+  } catch (e) {
+    debugPrint('countPendingSync failed: $e');
+    return 0;
+  }
+}
+
 Future<void> _performSync() async {
   SyncStatusService.instance.markSyncing();
+  final pendingBefore = await _safePendingSyncCount();
   int? failures;
   Object? error;
   final runner = SyncRunner(
@@ -312,6 +323,8 @@ Future<void> _performSync() async {
         'Sinkronisasi gagal (${failures ?? 0} operasi$detail). Akan dicoba lagi otomatis.');
   } else {
     await SyncStatusService.instance.markSynced();
+    final sent = pendingBefore - await _safePendingSyncCount();
+    if (sent > 0) SyncToast.showSuccess(sent);
     final skipped = runner.skippedRows;
     SyncStatusService.instance.setWarning(skipped.isEmpty
         ? null
