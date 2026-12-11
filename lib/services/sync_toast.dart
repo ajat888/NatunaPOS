@@ -17,7 +17,7 @@ class SyncToast {
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _SyncToastBanner(
-        message: 'Sinkron berhasil: $count data terkirim',
+        message: '$count data terkirim ke Server',
         onDone: () {
           if (identical(_current, entry)) _dismiss();
         },
