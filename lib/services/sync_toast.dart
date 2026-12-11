@@ -83,50 +83,54 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
     final travel = size.height / 2;
     return Positioned.fill(
       child: IgnorePointer(
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _curve,
-            builder: (context, child) {
-              final t = _curve.value;
-              return Opacity(
-                opacity: t,
-                child: Transform.translate(
-                  offset: Offset(0, -(1 - t) * travel),
-                  child: child,
-                ),
-              );
-            },
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: size.width - 48),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.cloud_done_outlined, color: Colors.white, size: 22),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        widget.message,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _curve,
+              builder: (context, child) {
+                final t = _curve.value;
+                return Opacity(
+                  opacity: t,
+                  child: Transform.translate(
+                    offset: Offset(0, -(1 - t) * travel),
+                    child: child,
+                  ),
+                );
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_done_outlined, color: Colors.white, size: 18),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          widget.message,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
