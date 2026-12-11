@@ -80,12 +80,17 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final travel = size.height / 2;
-    return Positioned.fill(
+    const travel = 0.0;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
       child: IgnorePointer(
         child: Material(
           type: MaterialType.transparency,
-          child: Center(
+          child: SafeArea(
+            bottom: false,
+            child: Center(
             child: AnimatedBuilder(
               animation: _curve,
               builder: (context, child) {
@@ -93,7 +98,7 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
                 return Opacity(
                   opacity: t,
                   child: Transform.translate(
-                    offset: Offset(0, -(1 - t) * travel),
+                    offset: Offset(0, -(1 - t) * 24),
                     child: child,
                   ),
                 );
@@ -134,6 +139,7 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),
