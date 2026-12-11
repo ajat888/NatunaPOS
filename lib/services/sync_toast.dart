@@ -80,7 +80,6 @@ class _SyncToastBannerState extends State<_SyncToastBanner>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    const travel = 0.0;
     return Positioned(
       top: 0,
       left: 0,
