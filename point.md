@@ -159,3 +159,10 @@
 - Belum diuji di perangkat: posisi popup terhadap status bar dan apakah tampil saat layar splash.
 
 **Langkah berikutnya:** build ulang, cek GitHub Actions, lalu uji sync manual dengan satu transaksi baru.
+
+## No. Nota struk terlalu panjang, 2026-12-11 20:50
+
+**Penyebab:** ID transaksi yang belum tersinkron berupa angka negatif berbasis mikrodetik, sehingga nomor nota ikut panjang dan wrap ke baris berikutnya.
+**Perbaikan sementara:** nota memakai 4 digit terakhir dari nilai absolut ID (`printer_receipt.dart`).
+**Risiko yang belum diselesaikan:** setelah sync, ID berubah ke angka server. Cetak ulang struk yang sama bisa menghasilkan nomor nota berbeda, dan dua transaksi bisa kebetulan memiliki 4 digit terakhir yang sama.
+**Belum:** pemilik perlu memutuskan apakah nomor nota dibuat stabil (kolom tersimpan saat bayar, misalnya `NTN-YYYYMMDD-urutan`).

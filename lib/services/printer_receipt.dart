@@ -96,7 +96,11 @@ final resized = img.copyResize(rawImage, width: 240);
 
     final dateFmt = DateFormat('yyyyMMdd').format(tx.createdAt);
     final timeFmt = DateFormat('dd/MM/yy HH:mm').format(tx.createdAt);
-    final noNota = 'NTN-$dateFmt-${tx.id.toString().padLeft(4, '0')}';
+    final idDigits = tx.id.abs().toString();
+    final seq = idDigits.length > 4
+        ? idDigits.substring(idDigits.length - 4)
+        : idDigits.padLeft(4, '0');
+    final noNota = 'NTN-$dateFmt-$seq';
     final table = tx.tableNumber ?? '-';
 
     bytes.addAll(generator.row([
