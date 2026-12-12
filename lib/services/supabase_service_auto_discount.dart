@@ -98,6 +98,7 @@ extension SupabaseServiceAutoDiscount on SupabaseService {
     final duplicate = existing.any(
       (r) =>
           r.id != exceptId &&
+          r.isActiveOn(DateTime.now()) &&
           AutoDiscountMath.isSameProductSet(r.productIds, productIds),
     );
     if (duplicate) {
