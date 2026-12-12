@@ -199,7 +199,7 @@
 
 **Belum:**
 - Verifikasi compile (`flutter analyze`) dan build belum dijalankan. Hanya bisa lewat GitHub Actions.
-- Push belum berhasil: sesi tidak punya akses push ke `ajat888/NatunaPOS`. Commit ada di repo lokal `/home/claude/ajat888/natunapos`.
+- Push: sudah berhasil. Commit sampai 5a7f213 sudah ada di `origin/main` (dicek 2026-12-12).
 - Ringkasan harian dan closing belum diperiksa apakah mengabaikan `auto_discount` (audit H1 bagian "cek juga").
 - `LocalDb.insertTransaction` (`local_db_transactions.dart`) sekarang tidak punya pemanggil setelah L1. Belum diputuskan: dihapus (AI_RULES §15.2) atau dibiarkan.
 - Aturan lama di entri 2026-12-11 ("diskon yang sudah berakhir tetap memblokir kombinasi yang sama") bertentangan dengan M1. Sudah diganti oleh keputusan pemilik untuk M1; entri lama tidak dihapus.

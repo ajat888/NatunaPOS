@@ -65,62 +65,6 @@ mixin LocalDbTransactions {
     return '$prefix${(maxSeq + 1).toString().padLeft(4, '0')}';
   }
 
-  Future<void> insertTransaction({
-    required int transactionId,
-    required int total,
-    int subtotal = 0,
-    int billDiscount = 0,
-    String discountType = 'nominal',
-    int discountValue = 0,
-    double taxRate = 0,
-    int taxAmount = 0,
-    required DateTime createdAt,
-    required List<TransactionLine> lines,
-    int cashReceived = 0,
-    int changeAmount = 0,
-    String? tableNumber,
-    String? orderType,
-    String? paymentMethod,
-    String? notaNo,
-    bool skipSync = false,
-  }) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      await txn.insert('transactions', {
-        'id': transactionId,
-        'nota_no': notaNo,
-        'total': total,
-        'subtotal': subtotal,
-        'bill_discount': billDiscount,
-        'discount_type': discountType,
-        'discount_value': discountValue,
-        'tax_rate': taxRate,
-        'tax_amount': taxAmount,
-        'created_at': createdAt.toUtc().millisecondsSinceEpoch,
-        'is_synced': 0,
-        'is_deleted': 0,
-        'cash_received': cashReceived,
-        'change_amount': changeAmount,
-        'table_number': tableNumber,
-        'order_type': orderType,
-        'parent_order_key': null,
-        'is_voided': 0,
-        'payment_method': paymentMethod,
-      });
-      for (final line in lines) {
-        await txn.insert('transaction_items', {
-          'transaction_id': transactionId,
-          'product_id': line.productId,
-          'product_name': line.productName,
-          'price': line.price,
-          'hpp': line.hpp,
-          'qty': line.qty,
-        });
-      }
-    });
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
   Future<List<Transaction>> getTransactions({
     int limit = 200,
     bool includeVoided = true,
