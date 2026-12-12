@@ -193,91 +193,20 @@ if (_logoutAfter) {
     await _load();
     return;
   }
-      try {
-        await SupabaseService().logout();
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Closing berhasil disimpan. Anda telah logout.'),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
-        );
-        await navigator.pushAndRemoveUntil(
-  MaterialPageRoute(builder: (_) => const LoginScreen()),
-  (route) => false,
-);
-      } on PendingSyncException catch (e) {
-        if (!mounted) return;
-        setState(() => _isSaving = false);
-        final forceLogout = await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8)),
-            title: const Row(
-              children: [
-                Icon(Icons.warning_amber_rounded,
-                    color: AppTheme.dangerColor),
-                SizedBox(width: 8),
-                Expanded(child: Text('Data Belum Tersinkron')),
-              ],
-            ),
-            content: Text(
-              'Ada ${e.pendingCount} perubahan yang belum terkirim ke server.\n\n'
-              'Logout paksa akan MENGHILANGKAN data tersebut dari HP ini, '
-              'termasuk catatan closing hari ini.\n\n'
-              'Saran: sambungkan internet, tunggu sinkronisasi, lalu logout.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('BATAL'),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.dangerColor,
-                ),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('LOGOUT PAKSA'),
-              ),
-            ],
-          ),
-        );
-        if (forceLogout != true) {
-          await _load();
-          return;
-        }
-        if (!mounted) return;
-        setState(() => _isSaving = true);
-        try {
-          await SupabaseService().logout(force: true);
-          messenger.showSnackBar(
-            const SnackBar(
-              content: Text(
-                  'Logout paksa berhasil. Sebagian data mungkin belum terkirim.'),
-              backgroundColor: Colors.orange,
-              duration: Duration(seconds: 4),
-            ),
-          );
-          await navigator.pushAndRemoveUntil(
-  MaterialPageRoute(builder: (_) => const LoginScreen()),
-  (route) => false,
-);
-        } catch (err) {
-          debugPrint('Forced logout failed: $err');
-          AutoSyncScheduler.instance.start();
-          if (!mounted) return;
-          setState(() => _isSaving = false);
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                  'Gagal logout: ${err.toString().replaceAll('Exception: ', '')}'),
-              backgroundColor: AppTheme.dangerColor,
-            ),
-          );
-        }
-      }
+      final pending = await SupabaseService().logout();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(pending > 0
+              ? 'Closing berhasil disimpan. Anda telah logout. $pending data menunggu sync, akan dikirim saat login berikutnya.'
+              : 'Closing berhasil disimpan. Anda telah logout.'),
+          backgroundColor: Colors.green,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      await navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
     } else {
       messenger.showSnackBar(
         const SnackBar(

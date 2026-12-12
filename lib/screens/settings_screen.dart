@@ -218,23 +218,15 @@ class _LogoutSectionState extends State<_LogoutSection> {
     setState(() => _busy = true);
 
     try {
-      await SupabaseService().logout();
-    } on PendingSyncException catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      final force = await _confirmForceLogout(e.pendingCount);
-      if (force != true) return;
-      if (!mounted) return;
-      setState(() => _busy = true);
-      try {
-        await SupabaseService().logout(force: true);
-      } catch (err) {
-        debugPrint('Forced logout failed: $err');
-        AutoSyncScheduler.instance.start();
-        if (!mounted) return;
-        setState(() => _busy = false);
-        _showError('Gagal logout. Coba lagi.');
-        return;
+      final pending = await SupabaseService().logout();
+      if (pending > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$pending data menunggu sync, akan dikirim saat login berikutnya.'),
+            backgroundColor: AppTheme.primaryColor,
+            duration: const Duration(seconds: 4),
+          ),
+        );
       }
     } catch (e) {
       debugPrint('Logout failed: $e');
@@ -252,46 +244,6 @@ class _LogoutSectionState extends State<_LogoutSection> {
     (route) => false,
   );
 }
-
-  Future<bool?> _confirmForceLogout(int pendingCount) {
-    return showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title: const Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: AppTheme.dangerColor),
-            SizedBox(width: 8),
-            Expanded(child: Text('Data Belum Tersinkron')),
-          ],
-        ),
-        content: Text(
-          'Ada $pendingCount perubahan yang belum terkirim ke server '
-          '(kemungkinan karena tidak ada internet).\n\n'
-          'Jika Anda tetap logout, data tersebut akan hilang permanen '
-          'dari HP ini.\n\n'
-          'Saran: sambungkan internet, tunggu hingga sinkronisasi selesai, '
-          'lalu logout lagi.',
-          style: const TextStyle(fontSize: 13, color: AppTheme.textColor),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('BATAL'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.dangerColor,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('LOGOUT PAKSA'),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

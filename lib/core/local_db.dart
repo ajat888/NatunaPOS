@@ -210,6 +210,7 @@ Future<int> countPendingSync() async {
     + (SELECT COUNT(*) FROM expenses            WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM daily_closings      WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM auto_discounts      WHERE is_synced = 0 AND sync_rejected = 0)
+    + (SELECT COUNT(*) FROM deleted_open_order_keys)
     AS total
   ''');
   final v = result.first['total'];

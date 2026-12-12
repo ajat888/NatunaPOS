@@ -26,13 +26,6 @@ import 'app_settings.dart';
 part 'supabase_service_data.dart';
 part 'supabase_service_auto_discount.dart';
 
-class PendingSyncException implements Exception {
-  final int pendingCount;
-  const PendingSyncException(this.pendingCount);
-  @override
-  String toString() => 'Masih ada $pendingCount perubahan belum tersinkron.';
-}
-
 enum LoginMode { online, offline }
 
 enum AutoLoginOutcome {
@@ -76,6 +69,7 @@ class SupabaseService {
   final _secureStorage = const FlutterSecureStorage();
   static const String _kSecurePasswordKey = 'natunapos_secure_password';
   static const String _kOfflineEmailKey = 'offline_session_email';
+  static const String _kLastLoginEmailKey = 'last_login_email';
   String? _cachedOfflineEmail;
 
   Future<void> initSession() async {
@@ -135,11 +129,13 @@ class SupabaseService {
   }
 
   Future<LoginMode> login(String email, String password) async {
+    await _ensureNoForeignPending(email);
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
       await _saveAuthCache(email, password);
       await _saveSecurePassword(password);
       await _setOfflineSession(null);
+      await _setLastLoginEmail(email);
       return LoginMode.online;
     } catch (onlineErr) {
       final cache = await _localDb.getAuthCache(email);
@@ -157,19 +153,14 @@ if (onlineErr is AuthApiException && onlineErr.statusCode == '400') {
 }
       await _saveSecurePassword(password);
       await _setOfflineSession(email);
+      await _setLastLoginEmail(email);
       return LoginMode.offline;
     }
   }
 
-Future<void> logout({bool force = false}) async {
+Future<int> logout() async {
   AutoSyncScheduler.instance.stop();
-
   final pending = await _localDb.countPendingSync();
-  if (pending > 0) {
-    AutoSyncScheduler.instance.start();
-    throw PendingSyncException(pending);
-  }
-
   await _setOfflineSession(null);
   await _deleteSecurePassword();
   SyncStatusService.instance.reset();
@@ -183,7 +174,23 @@ Future<void> logout({bool force = false}) async {
       debugPrint('Local signout also failed: $e2');
     }
   }
+  return pending;
 }
+
+  Future<void> _ensureNoForeignPending(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    final owner = prefs.getString(_kLastLoginEmailKey);
+    if (owner == null || owner.toLowerCase() == email.toLowerCase()) return;
+    final pending = await _localDb.countPendingSync();
+    if (pending == 0) return;
+    throw AuthException(
+        'Ada $pending data milik akun $owner yang belum terkirim. Login dengan akun $owner untuk mengirim data.');
+  }
+
+  Future<void> _setLastLoginEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLastLoginEmailKey, email);
+  }
 
   bool get isLoggedIn =>
       _client.auth.currentSession != null || _cachedOfflineEmail != null;
