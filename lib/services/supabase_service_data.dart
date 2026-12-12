@@ -79,23 +79,6 @@ extension SupabaseServiceData on SupabaseService {
     await _localDb.restoreCategory(id);
   }
 
-  Future<void> saveTransaction({
-    required List<TransactionLine> lines,
-    required int total,
-  }) async {
-    final now = DateTime.now();
-    final transactionId = -now.toUtc().microsecondsSinceEpoch;
-    final notaNo = await _localDb.nextNotaNo(now);
-    await _localDb.insertTransaction(
-      transactionId: transactionId,
-      total: total,
-      subtotal: total,
-      createdAt: now,
-      lines: lines,
-      notaNo: notaNo,
-    );
-  }
-
   Future<void> payOpenOrder({
     required String orderKey,
     required int cashReceived,
