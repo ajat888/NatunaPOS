@@ -186,3 +186,36 @@
 **Risiko yang diketahui:** nomor dibuat dari data lokal. Jika dua perangkat membayar saat offline di hari yang sama, keduanya bisa menghasilkan nomor yang sama, karena belum saling melihat data. Perbaikannya butuh penghitung dari server atau awalan per perangkat. Belum diputuskan.
 
 **Belum:** verifikasi compile (`flutter analyze`, AI_RULES §14) lewat GitHub Actions.
+
+## Audit bug NatunaPOS — perbaikan H1, M1, L1, 2026-12-12 13:40
+
+**Tujuan:** mengerjakan temuan dari `AUDIT_NATUNAPOS.md` (commit 67e4e1a) yang disetujui pemilik: H1, M1, L1, masing-masing sebagai perubahan terpisah.
+
+**Putusan:**
+- H1 (dikerjakan): rincian transaksi di laporan menampilkan satu baris per diskon otomatis dan baris Total jika ada diskon otomatis. Tidak ada label yang diubah.
+- M1 (dikerjakan): cek duplikasi diskon hanya menghitung diskon yang aktif hari ini (`isActiveOn(DateTime.now())`).
+- L1 (dikerjakan): fungsi `saveTransaction` di `supabase_service_data.dart` dihapus.
+- M2 (ditutup): pemilik memilih opsi (c), nomor nota tetap, karena toko hanya memakai satu perangkat kasir. Risiko nomor kembar tetap ada jika perangkat kedua ditambahkan kelak.
+
+**Belum:**
+- Verifikasi compile (`flutter analyze`) dan build belum dijalankan. Hanya bisa lewat GitHub Actions.
+- Push belum berhasil: sesi tidak punya akses push ke `ajat888/NatunaPOS`. Commit ada di repo lokal `/home/claude/ajat888/natunapos`.
+- Ringkasan harian dan closing belum diperiksa apakah mengabaikan `auto_discount` (audit H1 bagian "cek juga").
+- `LocalDb.insertTransaction` (`local_db_transactions.dart`) sekarang tidak punya pemanggil setelah L1. Belum diputuskan: dihapus (AI_RULES §15.2) atau dibiarkan.
+- Aturan lama di entri 2026-12-11 ("diskon yang sudah berakhir tetap memblokir kombinasi yang sama") bertentangan dengan M1. Sudah diganti oleh keputusan pemilik untuk M1; entri lama tidak dihapus.
+- Aturan "hanya pemilik membuat diskon" (M3), split bill (L3), dan menu yang sudah dihapus (L5) belum dikerjakan.
+
+**Berkas:**
+- `lib/screens/reports/reports_lists.dart` (diubah, commit 853a3cc)
+- `lib/screens/reports_screen.dart` (diubah: import `auto_discount_math.dart`, commit 853a3cc)
+- `lib/services/supabase_service_auto_discount.dart` (diubah, commit e46d7cf)
+- `lib/services/supabase_service_data.dart` (diubah, commit f02e9bc)
+- `point.md` (diubah, tidak di-commit)
+
+**Langkah berikutnya:**
+1. Pemilik mengaktifkan akses push ke `ajat888/NatunaPOS`, atau menjalankan `git push origin main` dari mesin yang punya akses.
+2. Setelah push, baca hasil GitHub Actions `flutter_ci.yml` (`flutter analyze` dan `flutter test`).
+3. Putuskan nasib `LocalDb.insertTransaction`.
+4. Cek ringkasan harian dan closing untuk `auto_discount`.
+
+**Catatan:** commit memakai identitas `Claude <noreply@anthropic.com>`. Jangan menganggap perubahan sudah jalan sebelum CI hijau.
