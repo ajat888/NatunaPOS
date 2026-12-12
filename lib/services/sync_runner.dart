@@ -17,6 +17,7 @@ import '../models/expense.dart';
 import '../models/daily_closing.dart';
 import '../models/auto_discount.dart';
 import 'app_settings.dart';
+import '../core/sync_error_classifier.dart';
 
 part 'sync_runner_push.dart';
 part 'sync_runner_pull.dart';
@@ -39,6 +40,11 @@ class SyncRunner {
   /// Baris data yang dilewati karena rusak (ID + pesan error). Tidak membuat
   /// sync gagal, tetapi harus terlihat agar data yang hilang tidak diam-diam.
   final List<String> skippedRows = [];
+
+  /// Jumlah baris yang benar-benar terkirim dan dikonfirmasi server pada siklus
+  /// ini. Dipakai untuk toast, bukan selisih hitungan pending (yang meleset
+  /// bila ada penjualan saat sync berjalan).
+  int pushedRows = 0;
 
   void _mark(String name, int n) {
     if (n > 0) failedSteps.add('$name ($n)');

@@ -187,6 +187,16 @@ mixin LocalDbAutoDiscounts {
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      // Perubahan lokal yang belum terkirim tidak boleh ditimpa versi server.
+      final local = await txn.query(
+        'auto_discounts',
+        columns: ['is_synced'],
+        where: 'id = ?',
+        whereArgs: [ad.id],
+        limit: 1,
+      );
+      if (local.isNotEmpty && (local.first['is_synced'] as num?) == 0) return;
+
       await txn.insert(
         'auto_discounts',
         {

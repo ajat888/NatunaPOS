@@ -4,11 +4,13 @@ class _SyncPusher {
   final SupabaseClient _client;
   final LocalDb _localDb;
   final Random _rng;
+  final SyncRunner _runner;
   int _rejected = 0;
   _SyncPusher(SyncRunner r)
       : _client = r.client,
         _localDb = r.localDb,
-        _rng = r.rng;
+        _rng = r.rng,
+        _runner = r;
 
   Future<({int blocking, int products})> pushAll() async {
     final userId = _client.auth.currentUser?.id;
@@ -37,13 +39,7 @@ class _SyncPusher {
       e.code == '23503' ||
       e.message.toLowerCase().contains('foreign key');
 
-  bool _isPermanentRejection(Object e) {
-    if (e is! PostgrestException) return false;
-    final code = e.code ?? '';
-    return code.startsWith('22') ||
-        code.startsWith('23') ||
-        code.startsWith('42');
-  }
+  bool _isPermanentRejection(Object e) => isPermanentSyncRejection(e);
 
   Future<int> _pushDeletedCategories() async {
     int failures = 0;
@@ -57,6 +53,7 @@ class _SyncPusher {
               .eq('id', c.id);
         }
         await _localDb.markCategorySyncedAndDeleted(c.id, skipSync: true);
+        _runner.pushedRows++;
       } catch (e) {
         debugPrint('Sync deactivate category ${c.id} failed: $e');
         failures++;
@@ -77,6 +74,7 @@ class _SyncPusher {
               .eq('id', p.id);
         }
         await _localDb.markProductSyncedAndDeleted(p.id, skipSync: true);
+        _runner.pushedRows++;
       } catch (e) {
         debugPrint('Sync deactivate product ${p.id} failed: $e');
         failures++;
@@ -142,6 +140,7 @@ class _SyncPusher {
           }
           await _localDb.upsertCategory(c.copyWith(isSynced: true), skipSync: true);
         }
+        _runner.pushedRows++;
       } catch (e) {
         debugPrint('Sync category ${c.id} failed: $e');
         if (_isPermanentRejection(e)) {
@@ -168,37 +167,24 @@ class _SyncPusher {
     return failures;
   }
 
+  // Tidak ada lagi fallback "kosongkan category_id" saat error FK. Dulu itu
+  // membuang pilihan kategori pengguna tanpa jejak. Sekarang error FK dicoba
+  // ulang sampai kategori tersinkron, dan tampil sebagai kegagalan sync.
   Future<Map<String, dynamic>> _sendProductInsert(
       String userId, Map<String, dynamic> payload) async {
-    try {
-      payload['user_id'] = userId;
-      return await _client.from('products').insert(payload).select().single();
-    } on PostgrestException catch (e) {
-      if (_isFkError(e) && payload['category_id'] != null) {
-        payload['category_id'] = null;
-        return await _client.from('products').insert(payload).select().single();
-      }
-      rethrow;
-    }
+    payload['user_id'] = userId;
+    return await _client.from('products').insert(payload).select().single();
   }
 
   Future<void> _sendProductUpdate(String userId, int id, Map<String, dynamic> payload) async {
-    try {
-      final res = await _client.from('products').update(payload).eq('id', id).select();
-      if ((res as List).isEmpty) {
-        await _client.from('products').insert({
-          ...payload,
-          'id': id,
-          'user_id': userId,
-          'is_active': true,
-        });
-      }
-    } on PostgrestException catch (e) {
-      if (_isFkError(e) && payload['category_id'] != null) {
-        await _sendProductUpdate(userId, id, {...payload, 'category_id': null});
-        return;
-      }
-      rethrow;
+    final res = await _client.from('products').update(payload).eq('id', id).select();
+    if ((res as List).isEmpty) {
+      await _client.from('products').insert({
+        ...payload,
+        'id': id,
+        'user_id': userId,
+        'is_active': true,
+      });
     }
   }
 
@@ -298,6 +284,7 @@ class _SyncPusher {
             newServerId: newId,
             skipSync: true,
           );
+          _runner.pushedRows++;
         } else {
           final payload = <String, dynamic>{
             'name': p.name,
@@ -306,7 +293,7 @@ class _SyncPusher {
             'category_id': finalCategoryId,
             'image_url': finalImageUrl,
           };
-              await _sendProductUpdate(userId, p.id, payload);
+          await _sendProductUpdate(userId, p.id, payload);
           serverConfirmed = true;
 
           await _localDb.upsertProduct(Product(
@@ -319,6 +306,7 @@ class _SyncPusher {
             localImagePath: remainingLocal,
             isSynced: true,
           ), skipSync: true);
+          _runner.pushedRows++;
         }
       } catch (e) {
         debugPrint('Sync product ${p.id} failed: $e');
@@ -377,34 +365,34 @@ class _SyncPusher {
         final localCreatedMs = tx.createdAt.millisecondsSinceEpoch;
 
         final Map<String, dynamic> payload = {
-  'user_id': userId,
-  'total': tx.total,
-  'subtotal': tx.subtotal,
-  'bill_discount': tx.billDiscount,
-  'discount_type': tx.discountType,
-  'discount_value': tx.discountValue,
-  'auto_discount': tx.autoDiscount,
-  'auto_discount_name': tx.autoDiscountName,
-  'nota_no': tx.notaNo,
-  'tax_rate': tx.taxRate,
-  'tax_amount': tx.taxAmount,
-  'created_at_local': localCreatedMs,
-  'cash_received': tx.cashReceived,
-  'change_amount': tx.changeAmount,
-  'table_number': tx.tableNumber,
-  'order_type': tx.orderType,
-  'payment_method': tx.paymentMethod,
-};
-if (tx.parentOrderKey != null) {
-  payload['parent_order_key'] = tx.parentOrderKey;
-}
-if (tx.isVoided) {
-  payload['is_voided'] = true;
-  payload['void_reason'] = tx.voidReason;
-  payload['voided_by'] = tx.voidedBy;
-  payload['voided_at'] =
-      (tx.voidedAt ?? DateTime.now()).toUtc().toIso8601String();
-}
+          'user_id': userId,
+          'total': tx.total,
+          'subtotal': tx.subtotal,
+          'bill_discount': tx.billDiscount,
+          'discount_type': tx.discountType,
+          'discount_value': tx.discountValue,
+          'auto_discount': tx.autoDiscount,
+          'auto_discount_name': tx.autoDiscountName,
+          'nota_no': tx.notaNo,
+          'tax_rate': tx.taxRate,
+          'tax_amount': tx.taxAmount,
+          'created_at_local': localCreatedMs,
+          'cash_received': tx.cashReceived,
+          'change_amount': tx.changeAmount,
+          'table_number': tx.tableNumber,
+          'order_type': tx.orderType,
+          'payment_method': tx.paymentMethod,
+        };
+        if (tx.parentOrderKey != null) {
+          payload['parent_order_key'] = tx.parentOrderKey;
+        }
+        if (tx.isVoided) {
+          payload['is_voided'] = true;
+          payload['void_reason'] = tx.voidReason;
+          payload['voided_by'] = tx.voidedBy;
+          payload['voided_at'] =
+              (tx.voidedAt ?? DateTime.now()).toUtc().toIso8601String();
+        }
 
         int? existingId;
         final probe = await _client
@@ -475,6 +463,7 @@ if (tx.isVoided) {
         }
 
         await _localDb.replaceTransactionId(oldId: tx.id, newId: serverTxId, skipSync: true);
+        _runner.pushedRows++;
       } catch (e) {
         debugPrint('Sync transaction ${tx.id} failed: $e');
         if (_isPermanentRejection(e)) {

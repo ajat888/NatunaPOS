@@ -3,10 +3,12 @@ part of 'sync_runner.dart';
 class _SyncAutoDiscounts {
   final SupabaseClient _client;
   final LocalDb _localDb;
+  final SyncRunner _runner;
 
   _SyncAutoDiscounts(SyncRunner r)
       : _client = r.client,
-        _localDb = r.localDb;
+        _localDb = r.localDb,
+        _runner = r;
 
   Future<int> pushAll() async {
     final userId = _client.auth.currentUser?.id;
@@ -16,17 +18,25 @@ class _SyncAutoDiscounts {
     final unsynced = await _localDb.getUnsyncedAutoDiscounts();
     for (final ad in unsynced) {
       try {
+        // Catatan: updated_at TIDAK dikirim dari perangkat. Waktu diisi trigger
+        // di server agar tidak bergantung pada jam HP (lihat SQL trigger).
         if (ad.isDeleted) {
           if (ad.id > 0) {
             await _client
                 .from('auto_discounts')
-                .update({
-                  'is_deleted': true,
-                  'updated_at': DateTime.now().toUtc().toIso8601String(),
-                })
+                .update({'is_deleted': true})
                 .eq('id', ad.id);
           }
           await _localDb.markAutoDiscountSynced(ad.id, skipSync: true);
+          _runner.pushedRows++;
+          continue;
+        }
+
+        // Diskon yang masih memakai ID produk lokal (negatif) ditunda, bukan
+        // dianggap gagal. Produk akan dikirim dulu lalu ID-nya dipetakan ulang.
+        // Menganggapnya gagal dulu membuat pull ikut terblokir selamanya.
+        if (ad.productIds.any((pid) => pid < 0)) {
+          debugPrint('Defer auto discount ${ad.id}: menunggu sync produk');
           continue;
         }
 
@@ -35,7 +45,6 @@ class _SyncAutoDiscounts {
             'title': ad.title,
             'valid_until': ad.validUntil,
             'amount': ad.amount,
-            'updated_at': DateTime.now().toUtc().toIso8601String(),
           }).eq('id', ad.id);
           await _client
               .from('auto_discount_items')
@@ -52,21 +61,30 @@ class _SyncAutoDiscounts {
             ]);
           }
           await _localDb.markAutoDiscountSynced(ad.id, skipSync: true);
+          _runner.pushedRows++;
           continue;
         }
 
-        final response = await _client
-            .from('auto_discounts')
-            .insert({
-              'user_id': userId,
-              'title': ad.title,
-              'valid_until': ad.validUntil,
-              'amount': ad.amount,
-              'is_deleted': false,
-            })
-            .select('id')
-            .single();
-        final newId = (response['id'] as num).toInt();
+        // Header yatim (tersimpan di server tanpa item, akibat rollback yang
+        // gagal sebelumnya) dipakai ulang, supaya tidak terjadi duplikat.
+        final orphanId = await _findOrphanHeader(userId, ad);
+        final int newId;
+        if (orphanId != null) {
+          newId = orphanId;
+        } else {
+          final response = await _client
+              .from('auto_discounts')
+              .insert({
+                'user_id': userId,
+                'title': ad.title,
+                'valid_until': ad.validUntil,
+                'amount': ad.amount,
+                'is_deleted': false,
+              })
+              .select('id')
+              .single();
+          newId = (response['id'] as num).toInt();
+        }
 
         try {
           await _client.from('auto_discount_items').insert([
@@ -78,7 +96,15 @@ class _SyncAutoDiscounts {
               },
           ]);
         } catch (_) {
-          await _client.from('auto_discounts').delete().eq('id', newId);
+          if (orphanId == null) {
+            // Rollback terbaik-usaha. Kalau ini juga gagal, header tertinggal
+            // dan akan dipakai ulang di percobaan berikutnya.
+            try {
+              await _client.from('auto_discounts').delete().eq('id', newId);
+            } catch (rollbackErr) {
+              debugPrint('Rollback auto discount $newId failed: $rollbackErr');
+            }
+          }
           rethrow;
         }
 
@@ -87,6 +113,7 @@ class _SyncAutoDiscounts {
           newId: newId,
           skipSync: true,
         );
+        _runner.pushedRows++;
       } catch (err) {
         debugPrint('Push auto discount ${ad.id} failed: $err');
         failures++;
@@ -94,15 +121,41 @@ class _SyncAutoDiscounts {
     }
     return failures;
   }
+
+  /// Header di server yang belum punya item (diskon aktif tidak pernah begitu,
+  /// karena validasi mewajibkan minimal satu menu).
+  Future<int?> _findOrphanHeader(String userId, AutoDiscount ad) async {
+    final candidates = await _client
+        .from('auto_discounts')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('title', ad.title)
+        .eq('valid_until', ad.validUntil)
+        .eq('amount', ad.amount)
+        .eq('is_deleted', false)
+        .limit(5);
+    for (final row in candidates as List) {
+      final id = (row['id'] as num).toInt();
+      final items = await _client
+          .from('auto_discount_items')
+          .select('id')
+          .eq('auto_discount_id', id)
+          .limit(1);
+      if ((items as List).isEmpty) return id;
+    }
+    return null;
+  }
 }
 
 class _SyncAutoDiscountsPuller {
   final SupabaseClient _client;
   final LocalDb _localDb;
+  final SyncRunner _runner;
 
   _SyncAutoDiscountsPuller(SyncRunner r)
       : _client = r.client,
-        _localDb = r.localDb;
+        _localDb = r.localDb,
+        _runner = r;
 
   Future<({int failures, String? maxUpdatedAt})> pullAll() async {
     final userId = _client.auth.currentUser?.id;
@@ -161,19 +214,26 @@ class _SyncAutoDiscountsPuller {
         final id = (m['id'] as num).toInt();
         if (unsyncedIds.contains(id)) continue;
 
-        final rawDate = m['valid_until'] as String;
-        await _localDb.upsertPulledAutoDiscount(
-          AutoDiscount(
-            id: id,
-            title: m['title'] as String,
-            validUntil: rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate,
-            amount: (m['amount'] as num).toInt(),
-            productIds: itemsByAd[id] ?? const [],
-            isSynced: true,
-            isDeleted: m['is_deleted'] == true,
-          ),
-          skipSync: true,
-        );
+        // Satu baris rusak tidak boleh menggagalkan seluruh puller (yang
+        // sebelumnya menahan penanda waktu semua entitas).
+        try {
+          final rawDate = m['valid_until'] as String;
+          await _localDb.upsertPulledAutoDiscount(
+            AutoDiscount(
+              id: id,
+              title: m['title'] as String,
+              validUntil: rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate,
+              amount: (m['amount'] as num).toInt(),
+              productIds: itemsByAd[id] ?? const [],
+              isSynced: true,
+              isDeleted: m['is_deleted'] == true,
+            ),
+            skipSync: true,
+          );
+        } catch (e) {
+          _runner.skippedRows.add('diskon otomatis $id: $e');
+          debugPrint('Pull auto discount $id skipped: $e');
+        }
       }
       return (failures: 0, maxUpdatedAt: maxUpdatedAt);
     } catch (e) {

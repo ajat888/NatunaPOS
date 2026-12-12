@@ -16,6 +16,7 @@ import 'local_db/local_db_reports.dart';
 import 'local_db/local_db_history.dart';
 import 'local_db/local_db_closings.dart';
 import 'local_db/local_db_auto_discounts.dart';
+import 'local_db/local_db_sync_skips.dart';
 
 class LocalDb with
     LocalDbProducts,
@@ -32,7 +33,8 @@ class LocalDb with
     LocalDbReports,
     LocalDbHistory,
     LocalDbClosings,
-    LocalDbAutoDiscounts {
+    LocalDbAutoDiscounts,
+    LocalDbSyncSkips {
   static final LocalDb instance = LocalDb._init();
   static Future<Database>? _dbFuture;
 
@@ -49,7 +51,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 24,
+      version: 25,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -75,6 +77,7 @@ class LocalDb with
     await db.execute('ALTER TABLE transactions ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE products ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
+    await LocalDbSyncSkips.createTableSyncSkips(db);
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -189,6 +192,9 @@ class LocalDb with
       } catch (e) {
         debugPrint('transactions.nota_no already exists: $e');
       }
+    }
+    if (oldVersion < 25) {
+      await LocalDbSyncSkips.createTableSyncSkips(db);
     }
   }
 
