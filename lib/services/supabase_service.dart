@@ -71,8 +71,6 @@ class SupabaseService {
   }
   final LocalDb _localDb = LocalDb.instance;
   static Future<void>? _activeSync;
-  static const Duration _syncSoftLimit = Duration(minutes: 3);
-  static const Duration _syncAbandonAfter = Duration(minutes: 2);
   static final Random _rng = Random();
 
   final _secureStorage = const FlutterSecureStorage();
@@ -269,18 +267,8 @@ Future<AutoLoginOutcome> tryAutoLoginAndSync() async {
   }
 }
 
-Future<int> _safePendingSyncCount() async {
-  try {
-    return await _localDb.countPendingSync();
-  } catch (e) {
-    debugPrint('countPendingSync failed: $e');
-    return 0;
-  }
-}
-
 Future<void> _performSync() async {
   SyncStatusService.instance.markSyncing();
-  final pendingBefore = await _safePendingSyncCount();
   int? failures;
   Object? error;
   final runner = SyncRunner(
@@ -294,23 +282,14 @@ Future<void> _performSync() async {
     error = e;
   });
 
-  final finishedSoft = await Future.any<bool>([
-    done.then<bool>((_) => true),
-    Future<bool>.delayed(_syncSoftLimit, () => false),
-  ]);
-  if (!finishedSoft) {
-    SyncStatusService.instance.markFailed(
-        'Sinkronisasi lebih dari 3 menit dan masih berjalan. Tunggu sebentar.');
-    final finishedAbandon = await Future.any<bool>([
-      done.then<bool>((_) => true),
-      Future<bool>.delayed(_syncAbandonAfter, () => false),
-    ]);
-    if (!finishedAbandon) {
-      SyncStatusService.instance.markFailed(
-          'Sinkronisasi terhenti karena koneksi. Akan dicoba lagi otomatis.');
-      await done;
-    }
-  }
+  // Sinkronisasi dibiarkan selesai. Dulu status diubah ke "gagal/terhenti"
+  // padahal proses tetap berjalan. Sekarang hanya ada peringatan jika lambat.
+  final slowTimer = Timer(const Duration(minutes: 3), () {
+    SyncStatusService.instance
+        .setWarning('Sinkronisasi masih berjalan lebih dari 3 menit.');
+  });
+  await done;
+  slowTimer.cancel();
 
   if (error != null) {
     debugPrint('syncData unexpected error: $error');
@@ -323,7 +302,7 @@ Future<void> _performSync() async {
         'Sinkronisasi gagal (${failures ?? 0} operasi$detail). Akan dicoba lagi otomatis.');
   } else {
     await SyncStatusService.instance.markSynced();
-    final sent = pendingBefore - await _safePendingSyncCount();
+    final sent = runner.pushedRows;
     if (sent > 0) SyncToast.showSuccess(sent);
     final skipped = runner.skippedRows;
     SyncStatusService.instance.setWarning(skipped.isEmpty

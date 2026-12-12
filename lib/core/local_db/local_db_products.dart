@@ -180,7 +180,7 @@ mixin LocalDbProducts {
     final db = await database;
     final existing = await db.query(
       'products',
-      columns: ['image_url', 'local_image_path', 'client_uuid', 'sync_rejected'],
+      columns: ['image_url', 'local_image_path', 'client_uuid', 'sync_rejected', 'is_synced'],
       where: 'id = ?',
       whereArgs: [product.id],
       limit: 1,
@@ -188,6 +188,8 @@ mixin LocalDbProducts {
     final row = product.toDb();
     if (existing.isNotEmpty) {
       final old = existing.first;
+      // Edit lokal yang belum terkirim tidak boleh ditimpa versi server.
+      if ((old['is_synced'] as num?) == 0) return;
       final sameImage = old['image_url'] == product.imageUrl;
       row['local_image_path'] = sameImage ? old['local_image_path'] : null;
       row['client_uuid'] = old['client_uuid'];
@@ -267,6 +269,14 @@ mixin LocalDbProducts {
       );
       await txn.update(
         'open_order_items',
+        {'product_id': newServerId},
+        where: 'product_id = ?',
+        whereArgs: [oldId],
+      );
+      // Diskon otomatis juga menyimpan ID produk lokal; tanpa ini, diskon
+      // mengacu ke ID yang sudah tidak ada dan gagal dikirim selamanya.
+      await txn.update(
+        'auto_discount_items',
         {'product_id': newServerId},
         where: 'product_id = ?',
         whereArgs: [oldId],
