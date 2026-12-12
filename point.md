@@ -219,3 +219,12 @@
 4. Cek ringkasan harian dan closing untuk `auto_discount`.
 
 **Catatan:** commit memakai identitas `Claude <noreply@anthropic.com>`. Jangan menganggap perubahan sudah jalan sebelum CI hijau.
+
+## Perbaikan bug sinkronisasi (audit) — 2026-12-12 14:30
+
+**Tujuan:** memperbaiki bug H1–H3, M1–M5, L1–L2 dari audit sinkronisasi dalam satu branch.
+**Putusan:** satu commit untuk semua perbaikan (dipilih pemilik). Branch `fix/sync-audit`, PR #17 (draft), tidak ke `main` sebelum CI hijau dan disetujui. M2 butuh SQL trigger di Supabase dijalankan dulu. Kategori produk yang ditolak FK dicoba ulang, bukan dikosongkan (dipilih pemilik). ID transaksi gagal tarik disimpan di tabel lokal `sync_skipped_transactions` (schema v25), bukan menahan watermark (dipilih pemilik).
+**Belum:** belum dikompilasi (AI_RULES §14), harus lolos CI. Diskon lama yang sudah punya ID produk lokal tidak dipulihkan otomatis; perlu dibuat ulang. Hitungan toast belum mencakup pengeluaran dan closing.
+**Berkas:** `lib/core/sync_error_classifier.dart` (dibuat), `lib/core/local_db/local_db_sync_skips.dart` (dibuat), `test/sync_error_classifier_test.dart` (dibuat), `lib/core/local_db.dart` (diubah, v25), `lib/core/local_db/local_db_products.dart` (diubah), `lib/core/local_db/local_db_auto_discounts.dart` (diubah), `lib/services/sync_runner.dart` (diubah), `lib/services/sync_runner_push.dart` (diubah), `lib/services/sync_runner_pull.dart` (diubah), `lib/services/sync_runner_auto_discounts.dart` (diubah), `lib/services/supabase_service.dart` (diubah).
+**Langkah berikutnya:** 1) Jalankan SQL trigger di Supabase (lihat isi PR #17). 2) Tunggu CI PR #17 hijau. 3) Uji di perangkat: buat produk offline, buat diskon memakai produk itu, sync, cek diskon berlaku di kasir. 4) Jika lolos, minta persetujuan merge.
+**Catatan:** urutan penting. Jika build ini dipakai sebelum SQL trigger dijalankan, edit diskon tidak akan terkirim ke perangkat lain karena `updated_at` tidak berubah di server.
