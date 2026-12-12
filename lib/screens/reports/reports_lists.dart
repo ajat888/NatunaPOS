@@ -197,6 +197,23 @@ class _ReportsLists extends StatelessWidget {
             ],
           ),
 
+          ...AutoDiscountMath.decodeDetail(tx.autoDiscountName).expand(
+            (d) => [
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(d.title,
+                      style: const TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor)),
+                  Text('- Rp ${fmt.format(d.amount)}',
+                      style: const TextStyle(
+                          fontSize: 12, color: AppTheme.dangerColor)),
+                ],
+              ),
+            ],
+          ),
+
           // Diskon (jika ada)
           if (tx.billDiscount > 0) ...[
             const SizedBox(height: 4),
@@ -229,7 +246,7 @@ class _ReportsLists extends StatelessWidget {
           ],
 
           // Total
-          if (tx.billDiscount > 0 || tx.taxAmount > 0) ...[
+          if (tx.billDiscount > 0 || tx.autoDiscount > 0 || tx.taxAmount > 0) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../core/auto_discount_math.dart';
 import '../core/fixed_cost_settings.dart';
 import '../core/theme.dart';
 import '../models/transaction.dart';
