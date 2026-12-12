@@ -481,3 +481,19 @@ Aturan ini lahir dari kesalahan nyata yang pernah terjadi di repo ini. Berlaku u
 
 - Sebelum menulis kalimat atau label baru tentang angka yang juga tampil di beranda, cek dulu wording di `lib/screens/dashboard/dashboard_target_card.dart`. Angka yang sama wajib memakai kalimat yang sama.
 - Dilarang menambah istilah baru (misalnya "laba", "gaji owner") jika beranda sudah memakai istilah lain untuk angka itu.
+
+---
+
+## 17. 🖥️ MODEL OPERASI: SATU PERANGKAT KASIR
+
+### 17.1 Aturan
+
+- Aplikasi ini dioperasikan di **satu perangkat** (perangkat kasir). Semua transaksi, closing, pengeluaran, dan diskon otomatis dibuat di perangkat itu.
+- Jika perangkat lain login dengan akun yang sama, perangkat itu adalah **admin/owner** yang hanya melihat **Laporan**. Perangkat itu tidak membuat transaksi, closing, atau pengeluaran.
+
+### 17.2 Konsekuensi untuk AI
+
+- Jangan merancang fitur atau perbaikan dengan asumsi banyak perangkat menulis data bersamaan (misalnya penghitung nomor nota dari server, penggabungan konflik antar perangkat). Ini sudah ditutup sebagai keputusan pemilik (M2).
+- Pemeriksaan peran (apakah perangkat ini kasir atau admin) **belum ada di kode**. Aturan ini bersifat operasional, bukan penegakan teknis. Jangan menyatakan kode sudah membatasi penulisan dari perangkat admin.
+- Jika ada permintaan yang membutuhkan dua perangkat menulis data, AI WAJIB menyatakan bahwa itu bertentangan dengan §17.1 dan meminta keputusan pemilik sebelum mengubah kode.
+- Aturan blokir login akun berbeda saat ada data pending tetap berlaku. Akun yang sama di perangkat kedua tidak diblokir.
