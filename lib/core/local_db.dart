@@ -51,7 +51,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 25,
+      version: 26,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -195,6 +195,13 @@ class LocalDb with
     }
     if (oldVersion < 25) {
       await LocalDbSyncSkips.createTableSyncSkips(db);
+    }
+    if (oldVersion < 26) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN void_reason TEXT');
+      } catch (e) {
+        debugPrint('transactions.void_reason already exists: $e');
+      }
     }
   }
 

@@ -27,7 +27,8 @@ mixin LocalDbTransactions {
         is_voided INTEGER DEFAULT 0,
         voided_by TEXT,
         voided_at INTEGER,
-        payment_method TEXT
+        payment_method TEXT,
+        void_reason TEXT
         )
     ''');
     await db.execute('''
