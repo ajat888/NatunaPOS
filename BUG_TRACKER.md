@@ -46,7 +46,7 @@
 - Langkah perbaikan minimal: tandai synced hanya jika baris belum berubah sejak snapshot. Pastikan `client_uuid` terisi dan valid UUID.
 
 **P1-02 — Pesanan terbuka kehilangan flag pending jika berubah saat upload**
-- Status: TERKONFIRMASI (kode)
+- Status: PERLU VERIFIKASI. Kode diubah di commit `06eee20`: tanda tangan order (tipe, meja, item) dibandingkan sebelum flag pending dihapus. Belum ada bukti tes/CI.
 - File/fungsi: `lib/services/sync_runner_open_orders.dart` → `pushUpserts`; `lib/core/local_db/local_db_open_orders.dart` → `clearPendingOpenOrderKey`
 - Penyebab: `clearPendingOpenOrderKey` dipanggil setelah push tanpa memeriksa apakah order berubah selama push.
 - Dampak: Item baru tidak terkirim ke server. Server tidak lengkap, lokal tetap benar.
