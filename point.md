@@ -34,3 +34,22 @@
 - Verifikasi di sesi ini hanya statis (baca kode, grep, diff). Flutter tidak dipasang, sesuai AI_RULES §14.
 - Status P1-03 dan P1-04 di tracker: PERLU VERIFIKASI, bukan SELESAI. Jangan ubah ke SELESAI tanpa hasil CI atau tes.
 - Jangan terjemahkan "cetak error → BAYAR aktif" dari tracker lama. Itu sudah dikoreksi.
+
+## Keputusan cetak struk & data perangkat P1-04 — 2026-12-13 15:26
+
+**Tujuan:** Menutup dua keputusan terbuka dari entri sebelumnya.
+**Putusan:**
+- Kegagalan cetak setelah pembayaran tersimpan: dialog BAYAR tetap terbuka dengan pesan ke kasir. Tombol CETAK ULANG mencoba cetak lagi; cetak berhasil langsung menutup dialog. SELESAI menutup tanpa cetak. Pembayaran tetap tidak bisa diulang (flag `_paid`).
+- Repair perangkat macet P1-04: ditunda. Menunggu data perangkat dari user sebelum memilih opsi (a) kosongkan `category_id` produk yatim atau (b) lainnya.
+**Belum:**
+- Data perangkat untuk P1-04 belum diterima. Yang dibutuhkan: hasil query `SELECT id, name, category_id, is_synced FROM products WHERE category_id < 0;` dan `SELECT id, name FROM categories WHERE id < 0;` dari database `natunapos.db` di perangkat (lokasi lewat `_initDB('natunapos.db')`). Ditanyakan ke user, belum dijawab.
+- Hasil CI untuk `658e9c9` dan `294ddbc` belum dicek.
+- `LocalDb.deleteCategory` masih ada tapi tidak dipakai. Dihapus atau dibiarkan? Belum diputuskan.
+**Berkas:**
+- `lib/screens/pos/pos_payment_dialog.dart` (diubah, 430 baris, commit `294ddbc`)
+**Langkah berikutnya:**
+1. Cek hasil GitHub Actions untuk `294ddbc`.
+2. Tes manual: matikan Bluetooth printer setelah BAYAR, pastikan dialog tetap terbuka dengan pesan, CETAK ULANG berfungsi setelah printer dinyalakan, dan BAYAR tidak bisa diulang.
+3. Terima data perangkat dari user, lalu putuskan repair P1-04.
+**Catatan:**
+- `_printLastReceipt` memakai transaksi terbaru berdasarkan `created_at` (masalah P3-02). Kalau transaksi lain masuk bersamaan, struk yang tercetak bisa salah. Untuk perangkat kasir tunggal ini risikonya kecil, tapi belum nol.
