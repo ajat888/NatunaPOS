@@ -343,3 +343,24 @@
 **Langkah berikutnya:**
 1. Owner pilih: P1-07 atau P1-10 berikutnya.
 2. Ajukan scope dan SQL untuk persetujuan sebelum mengedit.
+
+## P1-10 dipersempit; pengeluaran tahap 1 dihentikan — 2026-12-13 20:50
+
+**Tujuan:** Memutuskan apakah tahap pengeluaran P1-10 dilanjutkan, dan seberapa lebar P1-10 seharusnya.
+**Putusan:**
+- Owner setuju: berhenti di tahap ini. Kode pengeluaran tidak diubah, versi database lokal tetap 26.
+- Alasan: `pushExpenses` sudah punya probe kombinasi field (created_at_local, amount, created_by, item_name, category_name, is_active). Nama item dan kategori pengeluaran tidak bisa diedit, jadi probe itu stabil. `client_uuid` untuk pengeluaran hanya menambah sedikit perlindungan.
+- Ditolak: menambah `client_uuid` ke pengeluaran sekarang. Butuh migrasi SQLite 26 ke 27 di semua perangkat kasir, dan migrasi itu belum pernah diuji di perangkat.
+- P1-10 dipersempit ke kasus edit nama saat retry untuk kategori dan item. Pengeluaran dikeluarkan dari bug ini.
+**Belum:**
+- Owner belum memutuskan kapan (atau apakah) kategori dan item mendapat `client_uuid`. Itu perubahan skema dan butuh persetujuan scope.
+- Probe transaksi (P2-08) belum disentuh.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-10 dipersempit, status tetap BELUM, catatan tentang kolom `expenses.client_uuid`.
+- `point.md` (diubah, entri ini).
+- Supabase: `expenses.client_uuid uuid` dan index unik `expenses_user_client_uuid_key` sudah dibuat owner (di luar repo). Tidak dipakai kode.
+- Kode pengeluaran (`lib/models/expense.dart`, `lib/core/local_db.dart`, `lib/core/local_db/local_db_expenses.dart`, `lib/services/expense_service.dart`, `lib/services/sync_runner_expenses_push.dart`): belum disentuh.
+**Langkah berikutnya:**
+1. Owner memutuskan apakah P1-10 untuk kategori dan item dikerjakan sekarang atau ditunda. Jika dikerjakan, ajukan scope dulu, termasuk SQL untuk kolom `client_uuid` pada `product_categories` dan item (nama tabel perlu dicek ulang di Supabase sebelum SQL dibuat).
+2. Pilihan lain yang belum dibahas: P1-07 (riwayat void) atau P2-08.
+**Catatan:** Kolom `expenses.client_uuid` di Supabase bukan bukti bahwa pengeluaran sudah punya perlindungan `client_uuid`. Kode belum memakainya. Jangan menganggap P1-10 untuk pengeluaran sudah ditutup. Statusnya ditutup dari bug ini karena probe kombinasi field, bukan karena `client_uuid`.

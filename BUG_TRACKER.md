@@ -102,12 +102,13 @@
 - Dampak: Server tetap menganggap pengeluaran aktif (masuk laporan), sementara lokal sudah void. Selisih diam-diam.
 - Langkah perbaikan minimal: tandai synced hanya jika baris tidak berubah sejak snapshot (pola compare-and-set seperti produk dan kategori).
 
-**P1-10 — Duplikasi saat retry untuk kategori, item, dan pengeluaran (tanpa `client_uuid`)**
-- Status: BELUM. Terbuka sejak P1-01 ditutup untuk lost-update.
-- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (probe berdasarkan nama); `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems` (probe nama), `pushExpenses` (probe kombinasi field)
-- Penyebab: Kategori, item, dan pengeluaran tidak punya `client_uuid`. Jika insert sudah masuk ke server tapi aplikasi tertutup sebelum penandaan lokal, retry bisa membuat baris ganda. Probe nama juga gagal jika nama pernah diubah, dan tidak ada unique `(user_id, name)` di server.
-- Dampak: Duplikat di server, misalnya kategori atau item ganda, atau pengeluaran ganda yang masuk laporan. Belum terbukti terjadi.
-- Langkah perbaikan minimal: tambah `client_uuid` di tabel server dan lokal untuk ketiganya, lalu probe memakai `client_uuid`. Ini perubahan skema dan butuh persetujuan owner.
+**P1-10 — Duplikasi saat retry untuk kategori dan item (kasus edit nama saat retry)**
+- Status: BELUM. Dipersempit pada 2026-12-13 20:50 atas keputusan owner. Pengeluaran dikeluarkan dari bug ini (lihat Catatan).
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (probe berdasarkan nama); `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems` (probe nama)
+- Penyebab: Kategori dan item tidak punya `client_uuid`. Jika insert sudah masuk ke server, aplikasi tertutup sebelum penandaan lokal, dan nama diedit sebelum retry, probe nama tidak menemukan baris lama. Insert ulang lalu membuat baris ganda.
+- Dampak: Kategori atau item ganda di server. Belum terbukti terjadi. Risiko hanya muncul jika dua kejadian berurutan terjadi bersamaan (crash saat sync dan edit nama).
+- Langkah perbaikan minimal: tambah `client_uuid` untuk kategori dan item di tabel server dan lokal, lalu probe memakai `client_uuid`. Ini perubahan skema dan butuh persetujuan owner. Belum ada scope yang disetujui.
+- Catatan: Kolom `expenses.client_uuid` sudah dibuat owner di Supabase (2026-12-13), tapi kode belum memakainya dan database lokal tetap versi 26. Kolom itu dibiarkan.
 
 ### P2 — MEDIUM
 
