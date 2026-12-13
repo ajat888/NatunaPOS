@@ -1,0 +1,190 @@
+# BUG TRACKER — NatunaPOS
+
+**Terakhir diperbarui:** 2026-12-13
+**Sumber temuan:** Audit forensik data integrity (lihat riwayat diskusi).
+**Cara pakai di sesi berikutnya:** Baca file ini sebelum mengerjakan bug apa pun. Hanya kerjakan bug yang diminta user. Jangan menganggap bug sudah diperbaiki kecuali status diubah dengan bukti (commit, hasil tes, atau hasil query).
+
+## Legenda status
+
+- **BELUM** — belum diperbaiki, belum ada perubahan kode.
+- **PERLU VERIFIKASI** — dugaan dari kode, belum dibuktikan (perlu tes manual atau kode tambahan).
+- **TERKONFIRMASI** — bukti dari kode dan/atau data server sudah ada, perbaikan belum dikerjakan.
+- **SEDANG DIKERJAKAN** — ada sesi aktif untuk bug ini.
+- **SELESAI** — sudah diperbaiki dan diverifikasi (isi kolom Bukti).
+
+## Bukti data server (Supabase, 2026-12-13)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| RLS aktif di 10 tabel utama | Ya |
+| Unique `open_orders (user_id, order_key)` | Ada |
+| Unique `daily_closings (user_id, closing_date)` | Ada |
+| Unique `products (user_id, client_uuid)` | Ada, tetapi NULL tidak dihitung duplikat |
+| Unique untuk transaksi (user, created_at_local, total) | Tidak ada |
+| Unique untuk `transactions.nota_no` | Tidak ada |
+| Unique untuk kategori (user, name) | Tidak ada |
+| FK `products.category_id` → `categories` ON DELETE SET NULL | Ada |
+| FK `transaction_items.product_id` → `products` | Tidak ada |
+| FK `open_order_items.product_id` → `products` | Tidak ada |
+| Jumlah transaksi / item / produk / pengeluaran / closing | 90 / 199 / 82 / 28 / 2 |
+| Transaksi duplikat, nota ganda, transaksi tanpa item | 0 |
+| Subtotal tidak sama dengan jumlah item | 0 |
+| Item yang menunjuk produk tidak ada | 0 |
+| Produk dengan `client_uuid` NULL | 82 dari 82 |
+| Produk nonaktif | 2 (ID 26 "Ayam Bakar", ID 74 "Ayam Penyet", update terakhir 2026-11-21) |
+| Kategori dan item pengeluaran nonaktif | 0 |
+
+## Daftar bug
+
+### P1 — CRITICAL / HIGH
+
+**P1-01 — Edit saat sync tertimpa (lost update); produk tanpa client_uuid bisa terduplikasi**
+- Status: TERKONFIRMASI (kode), TERKONFIRMASI (data: 82/82 produk tanpa `client_uuid`)
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories`; `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems`; `lib/core/local_db/local_db_products.dart` → `updateProduct` (lewat `upsertProduct` dengan `replace`)
+- Penyebab: Setelah `await` jaringan, baris lokal ditulis ulang dari snapshot lama dengan `is_synced: true`. Edit yang masuk selama push hilang. Produk tanpa `client_uuid` tidak punya probe idempotensi.
+- Dampak: Edit hilang diam-diam. Retry bisa membuat produk ganda.
+- Langkah perbaikan minimal: tandai synced hanya jika baris belum berubah sejak snapshot. Pastikan `client_uuid` terisi dan valid UUID.
+
+**P1-02 — Pesanan terbuka kehilangan flag pending jika berubah saat upload**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/services/sync_runner_open_orders.dart` → `pushUpserts`; `lib/core/local_db/local_db_open_orders.dart` → `clearPendingOpenOrderKey`
+- Penyebab: `clearPendingOpenOrderKey` dipanggil setelah push tanpa memeriksa apakah order berubah selama push.
+- Dampak: Item baru tidak terkirim ke server. Server tidak lengkap, lokal tetap benar.
+- Langkah perbaikan minimal: hapus pending hanya jika snapshot sama dengan kondisi lokal saat ini.
+
+**P1-03 — Pembayaran tercatat dua kali jika BAYAR diulang setelah error pasca-simpan (split bill)**
+- Status: TERKONFIRMASI (kode). Perlu tes manual (matikan Bluetooth printer saat cetak).
+- File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` → `_pay`; `lib/services/supabase_service_data.dart` → `payPartialOpenOrder`; `lib/core/local_db/local_db_transactions_pay.dart` → `payPartialOpenOrderAtomic`
+- Penyebab: Transaksi sudah tersimpan sebelum `printReceipt`. Jika cetak melempar error, `catch` mengatur `_saving = false`, sehingga BAYAR aktif lagi. Pembayaran split kedua memakai order segar dan bisa membuat transaksi baru.
+- Dampak: Penjualan tercatat dua kali.
+- Catatan: `PrinterService.printReceipt` belum diaudit, perlu dicek apakah benar-benar melempar error.
+- Langkah perbaikan minimal: tandai pembayaran selesai sebelum cetak dan validasi qty dalam transaksi database.
+
+**P1-04 — Sinkronisasi macet karena mapping kategori negatif hilang**
+- Status: TERKONFIRMASI (kode). FK produk → kategori sudah dikonfirmasi di server.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (cabang negatif, `deleteCategory` lalu `upsertCategory` tidak atomik), `_remapProductCategories` (mapping hanya di memori), `_pushProducts`; `lib/core/local_db/local_db_categories.dart` → `deleteCategory`
+- Penyebab: Jika app dihentikan OS atau remap gagal, produk tetap memegang `category_id` negatif. Insert produk gagal dengan 23503, tidak dianggap permanen, sehingga `run()` terus berhenti sebelum pull.
+- Dampak: Sinkronisasi macet permanen. Tidak bisa dipulihkan dari UI.
+- Langkah perbaikan minimal: simpan mapping di SQLite dalam satu transaksi dengan penghapusan baris lama. Tambahkan perbaikan otomatis untuk produk yang kategorinya negatif.
+
+**P1-05 — Transaksi bisa tersimpan di server tanpa item (partial write)**
+- Status: PERLU VERIFIKASI (saat ini 0 transaksi tanpa item di server). Risiko kode masih ada.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`; `lib/core/sync_error_classifier.dart` → `isPermanentSyncRejection`
+- Penyebab: Header dan item ditulis dalam dua panggilan terpisah. Error item non-FK dianggap permanen (22*, 23505) dan transaksi ditandai rejected, sementara header sudah ada di server.
+- Catatan: Fallback FK pada `transaction_items` tidak pernah terpicu karena tidak ada FK ke `products`.
+- Langkah perbaikan minimal: insert header dan item secara atomik (RPC di Supabase).
+
+**P1-06 — Edit pengeluaran dengan ID positif tidak dikirim**
+- Status: PERLU VERIFIKASI (jalur edit belum dikonfirmasi)
+- File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushExpenses` (cabang `e.id >= 0` menandai synced tanpa push); `lib/core/local_db/local_db_expenses.dart` → `insertExpense` (`replace`); `lib/models/expense.dart` → `toDb`
+- Penyebab: Jika edit menyimpan `is_synced = 0` pada ID positif, perubahan tidak pernah dikirim.
+- Langkah perbaikan minimal: kirim `update` untuk ID positif yang `is_synced = 0`, dan tandai synced hanya setelah server konfirmasi.
+
+**P1-07 — `voided_open_orders` hanya lokal, tidak tersinkron, dan ikut terhapus oleh `clearAllData`**
+- Status: TERKONFIRMASI (kode). Tidak ada tabel atau push untuk data ini di server.
+- File/fungsi: `lib/core/local_db/local_db_voided_open_orders.dart`; `lib/core/local_db/local_db_open_orders.dart` → `voidOpenOrderWithArchive`; `lib/core/local_db.dart` → `countPendingSync`, `clearAllData`
+- Dampak: Riwayat void hilang permanen saat reinstall atau reset.
+- Langkah perbaikan minimal: tambahkan kolom sinkron, push ke tabel server, hitung di `countPendingSync`, dan jangan hapus sebelum tersinkron.
+
+**P1-08 — `clearAllData` menghapus data pending tanpa pengecekan dan tidak mereset watermark**
+- Status: PERLU VERIFIKASI (caller `clearAllData` belum diketahui)
+- File/fungsi: `lib/core/local_db.dart` → `clearAllData`
+- Dampak: Transaksi yang belum terkirim hilang. Data server lama tidak akan ditarik ulang karena watermark sudah melewati.
+- Langkah perbaikan minimal: tolak jika `countPendingSync() > 0`, dan reset watermark saat operasi dilakukan.
+
+### P2 — MEDIUM
+
+**P2-01 — Produk yang gagal parsing dilewati permanen karena watermark tetap maju**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/services/sync_runner_pull.dart` → `_pullProducts` (catch per baris hanya menambah `skippedRows`)
+- Langkah perbaikan minimal: simpan ID yang gagal ke tabel retry seperti transaksi, atau jangan majukan watermark jika ada baris dilewati.
+
+**P2-02 — Void yang tidak mengenai baris server dianggap berhasil**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/services/sync_runner_voids.dart` → `_pushVoidedTransactions`
+- Langkah perbaikan minimal: tambahkan `.select()` dan perlakukan hasil kosong sebagai kegagalan.
+
+**P2-03 — Restore produk dan kategori tidak mengirim `is_active = true`**
+- Status: PERLU VERIFIKASI. Data server: 2 produk nonaktif (ID 26 dan 74), belum ada bukti restore.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories` (payload update tanpa `is_active`); `lib/core/local_db/local_db_products.dart` → `restoreProduct`; `lib/core/local_db/local_db_categories.dart` → `restoreCategory`
+- Cara verifikasi: restore produk ID 26 di aplikasi, sinkronkan, lalu cek apakah ID 26 masih muncul sebagai nonaktif di server.
+- Langkah perbaikan minimal: sertakan `is_active: true` pada payload restore.
+
+**P2-04 — Total yang dibayar bisa berbeda dari yang ditampilkan**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` (total dari snapshot); `lib/services/supabase_service_data.dart` → `payOpenOrder` (hitung ulang diskon dari DB)
+- Langkah perbaikan minimal: kirim total dari UI dan validasi ulang di service; tolak jika berbeda.
+
+**P2-05 — `countPendingSync` tidak menghitung pesanan pending**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/core/local_db.dart` → `countPendingSync`; `lib/services/supabase_service.dart` → `_ensureNoForeignPending`
+- Langkah perbaikan minimal: tambahkan `pending_open_order_keys` ke hitungan.
+
+**P2-06 — Satu transaksi gagal memblokir pull dan closing**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/services/sync_runner.dart` → `run()`; `lib/services/sync_runner_closings.dart` → `sync()`
+- Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
+
+**P2-07 — Pengeluaran dengan kategori negatif di-defer diam-diam**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushItems`, `pushExpenses` (`continue` tanpa menaikkan `failures`)
+- Langkah perbaikan minimal: hitung sebagai kegagalan dan tampilkan di status sync.
+
+**P2-08 — Probe idempotensi transaksi lemah, server tanpa unique constraint**
+- Status: TERKONFIRMASI (kode dan skema). Data server: 0 duplikat saat ini.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions` (probe `user_id + created_at_local + total`, `limit 5`, lalu `update` menimpa baris server)
+- Langkah perbaikan minimal: kirim `local_id` (UUID) dan buat unique constraint di server.
+
+**P2-09 — `payOpenOrderAtomic` menghapus seluruh item order, bukan hanya item yang dicatat**
+- Status: TERKONFIRMASI (kode). Risiko kecil pada alur modal saat ini.
+- File/fungsi: `lib/core/local_db/local_db_transactions_pay.dart` → `payOpenOrderAtomic`
+- Langkah perbaikan minimal: validasi item order di dalam transaksi sebelum menghapus.
+
+**P2-10 — Nomor nota dibuat di luar transaksi dan tidak dijamin unik di server**
+- Status: TERKONFIRMASI (kode dan skema). Data server: 0 nota ganda saat ini.
+- File/fungsi: `lib/core/local_db/local_db_transactions.dart` → `nextNotaNo`; `lib/services/supabase_service_data.dart` → `payOpenOrder`, `payPartialOpenOrder`
+- Langkah perbaikan minimal: buat dan insert nota dalam satu transaksi SQLite; tambahkan unique `(user_id, nota_no)` di server.
+
+**P2-11 — Penolakan permanen menandai data synced tanpa daftar yang bisa dilihat pengguna**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `markTransactionRejected`, `markProductRejected`, `markCategoryRejected`; `lib/core/sync_error_classifier.dart`
+- Langkah perbaikan minimal: tampilkan daftar baris yang ditolak beserta alasannya, dengan opsi kirim ulang.
+
+### P3 — LOW
+
+**P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/core/local_db.dart` → `database` getter
+
+**P3-02 — Struk dicetak dari transaksi terbaru berdasarkan `created_at`**
+- Status: TERKONFIRMASI (kode)
+- File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` → `_pay` (`getLocalTransactions(limit: 1)`)
+
+**P3-03 — Password tersimpan di secure storage untuk login offline**
+- Status: TERKONFIRMASI (kode). Risiko keamanan, bukan integritas data.
+- File/fungsi: `lib/services/supabase_service.dart` → `_saveSecurePassword`
+
+**P3-04 — Watermark pull global tanpa overlap untuk tabel selain transaksi**
+- Status: PERLU VERIFIKASI
+- File/fungsi: `lib/services/sync_runner.dart` → `run()` (`setLastPullTime` maksimum lintas tabel)
+
+**P3-05 — `replaceAllProducts` dan `replaceAllCategories` bersifat destruktif**
+- Status: PERLU VERIFIKASI (kemungkinan tidak dipakai)
+- File/fungsi: `lib/core/local_db/local_db_products.dart`, `lib/core/local_db/local_db_categories.dart`
+
+## Ringkasan status
+
+| Prioritas | Jumlah | Belum diperbaiki | Selesai |
+|---|---|---|---|
+| P1 | 8 | 8 | 0 |
+| P2 | 11 | 11 | 0 |
+| P3 | 5 | 5 | 0 |
+
+## Catatan untuk sesi berikutnya
+
+- Ikuti `AGENTS.md` dan `AI_RULES.md` sebelum mengubah kode apa pun.
+- Jangan ubah status menjadi SELESAI tanpa bukti (commit hash, hasil tes, atau hasil query).
+- Kerjakan satu bug per permintaan kecuali user meminta lebih banyak.
+- Perbaikan P1-03 dan P1-04 disarankan lebih dulu karena dampaknya paling besar.
+- Setiap perubahan pada `lib/models` wajib memperbarui file tes di `test/`.
+- Untuk bug yang belum diketahui caller atau jalurnya (P1-06, P1-08, P3-05), minta user mengirim kode terkait sebelum memperbaiki.
