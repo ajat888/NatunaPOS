@@ -40,7 +40,7 @@ extension SupabaseServiceData on SupabaseService {
     String? localImagePath,
     String? existingImageUrl,
   }) async {
-    await _localDb.upsertProduct(Product(
+    await _localDb.updateProductFields(
       id: id,
       name: name,
       price: price,
@@ -48,8 +48,7 @@ extension SupabaseServiceData on SupabaseService {
       categoryId: categoryId,
       imageUrl: existingImageUrl,
       localImagePath: localImagePath,
-      isSynced: false,
-    ));
+    );
   }
 
   Future<void> deleteProduct(int id) async {

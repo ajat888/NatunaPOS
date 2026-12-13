@@ -186,6 +186,36 @@ mixin LocalDbProducts {
     if (!skipSync) await WriteNotifier.notify();
   }
 
+  Future<void> updateProductFields({
+    required int id,
+    required String name,
+    required int price,
+    required int hpp,
+    int? categoryId,
+    String? imageUrl,
+    String? localImagePath,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.update(
+      'products',
+      {
+        'name': name,
+        'price': price,
+        'hpp': hpp,
+        'category_id': categoryId,
+        'image_url': imageUrl,
+        'local_image_path': localImagePath,
+        'is_deleted': 0,
+        'is_synced': 0,
+        'sync_rejected': 0,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
   Future<void> upsertProductFromPull(Product product) async {
     final db = await database;
     final existing = await db.query(
