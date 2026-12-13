@@ -325,3 +325,21 @@
 **Langkah berikutnya:**
 1. Cek CI untuk `9060fa3`.
 2. Tes manual: buat transaksi, sync, cek server. Jalankan cek item-kosong di SQL (0 baris).
+
+## P1-05 ditutup — 2026-12-13 20:45
+
+**Tujuan:** Mencatat hasil CI dan tes untuk `9060fa3`.
+**Putusan:**
+- Owner: CI hijau dan tes lolos untuk `9060fa3` (20:43).
+- P1-05 SELESAI dengan bukti commit `9060fa3`, CI hijau, dan konfirmasi owner.
+- Ringkasan P1: 10 total, 3 belum (P1-06 tidak terjangkau, P1-07, P1-10), 7 selesai.
+**Belum:**
+- P1-07 (riwayat void): butuh tabel baru di Supabase dan persetujuan scope.
+- P1-10 (duplikat saat retry): butuh kolom `client_uuid` di tiga tabel dan persetujuan scope.
+- Probe transaksi lama (P2-08) belum diperbaiki.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-05 SELESAI, ringkasan P1 diperbarui.
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Owner pilih: P1-07 atau P1-10 berikutnya.
+2. Ajukan scope dan SQL untuk persetujuan sebelum mengedit.
