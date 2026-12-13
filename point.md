@@ -221,3 +221,28 @@
 3. Owner tes: ubah nama kategori dan item saat sync, buat pengeluaran lalu void saat sync.
 **Catatan:**
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## Tahap A pengeluaran selesai (kode) — 2026-12-13 19:25
+
+**Tujuan:** Menutup lost-update kategori dan item pengeluaran, dan P1-09 (void hilang), sesuai persetujuan owner.
+**Putusan:**
+- Owner menyetujui tahap A: `local_db_expense_categories.dart`, `local_db_expense_items.dart`, `local_db_expenses.dart`, `sync_runner_expenses_push.dart`. Tanpa skema Supabase.
+- Dipilih: compare-and-set untuk kategori dan item; untuk `replaceExpenseId`, cukup cek `is_deleted` saat itu juga (dalam satu transaksi), karena pengeluaran tidak bisa diedit.
+- Ditolak: menambah `client_uuid` untuk pengeluaran, kategori, atau item dalam sesi ini. Butuh perubahan skema dan persetujuan terpisah.
+- Dihapus: `deleteExpenseCategoryLocal` dan `deleteExpenseItemLocal`, karena tidak dipakai lagi setelah perubahan.
+- P1-06 tetap TIDAK TERJANGKAU. Tidak ada jalur edit pengeluaran, jadi tidak diubah.
+**Belum:**
+- Tes manual dan CI untuk `a840444`. Hasil CI akan diminta owner.
+- Duplikat saat retry untuk kategori, item, dan pengeluaran: probe masih berbasis nama atau kombinasi field. Belum ditangani.
+- Tes yang diusulkan owner: ubah nama kategori dan item saat sync, buat pengeluaran lalu void saat sync.
+**Berkas:**
+- `lib/core/local_db/local_db_expense_categories.dart` (diubah, 179 baris, `a840444`)
+- `lib/core/local_db/local_db_expense_items.dart` (diubah, 196 baris, `a840444`)
+- `lib/core/local_db/local_db_expenses.dart` (diubah, 138 baris, `a840444`)
+- `lib/services/sync_runner_expenses_push.dart` (diubah, 445 baris, `a840444`)
+- `BUG_TRACKER.md` (diubah): P1-09 PERLU VERIFIKASI, P1-01 sisa diperbarui.
+**Langkah berikutnya:**
+1. Cek CI untuk `a840444`.
+2. Owner tes manual (lihat daftar di atas).
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
