@@ -53,3 +53,11 @@
 3. Terima data perangkat dari user, lalu putuskan repair P1-04.
 **Catatan:**
 - `_printLastReceipt` memakai transaksi terbaru berdasarkan `created_at` (masalah P3-02). Kalau transaksi lain masuk bersamaan, struk yang tercetak bisa salah. Untuk perangkat kasir tunggal ini risikonya kecil, tapi belum nol.
+
+## Data perangkat tidak bisa diakses — 2026-12-13 15:28
+
+**Tujuan:** Menentukan repair P1-04 tanpa data perangkat.
+**Putusan:** User tidak bisa mengakses database perangkat. Kandidat repair: opsi (a) set `category_id = NULL` untuk produk yang `category_id < 0` dan tidak punya baris kategori lokal (produk yatim). Belum dijalankan: dampaknya kehilangan pilihan kategori di setiap perangkat, dan jumlahnya tidak diketahui.
+**Belum:** Owner harus mengonfirmasi opsi (a) sebelum dijalankan otomatis. Perlu juga tahu apakah sync di perangkat macet (tidak ada pull), karena itu gejala yang bisa dicek dari app.
+**Berkas:** tidak ada perubahan kode.
+**Langkah berikutnya:** Jika owner setuju, tulis migrasi satu kali di `LocalDbCategories` yang hanya menyentuh produk yatim, lalu catat jumlah baris yang terkena.
