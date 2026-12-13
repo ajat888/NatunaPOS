@@ -50,6 +50,13 @@ class _SyncOpenOrder {
   return failures;
 }
 
+  String _signature(OpenOrder o) {
+    final items = o.items
+        .map((i) => '${i.productId}|${i.productName}|${i.price}|${i.hpp}|${i.qty}')
+        .join(';');
+    return '${o.orderType}|${o.tableNumber}|$items';
+  }
+
   Future<int> pushUpserts() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return 0;
@@ -79,6 +86,7 @@ class _SyncOpenOrder {
 
     for (final order in orders) {
       try {
+        final signature = _signature(order);
         final existingId = serverIdByKey[order.orderKey];
         int serverOrderId;
 
@@ -154,7 +162,12 @@ if (existingId != null) {
           }
         }
 
-        await _localDb.clearPendingOpenOrderKey(order.orderKey);
+        final latest = (await _localDb.getOpenOrders())
+            .where((o) => o.orderKey == order.orderKey)
+            .toList();
+        if (latest.isEmpty || _signature(latest.first) == signature) {
+          await _localDb.clearPendingOpenOrderKey(order.orderKey);
+        }
       } catch (e) {
         debugPrint('Push open order ${order.orderKey} failed: $e');
         failures++;
