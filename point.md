@@ -364,3 +364,25 @@
 1. Owner memutuskan apakah P1-10 untuk kategori dan item dikerjakan sekarang atau ditunda. Jika dikerjakan, ajukan scope dulu, termasuk SQL untuk kolom `client_uuid` pada `product_categories` dan item (nama tabel perlu dicek ulang di Supabase sebelum SQL dibuat).
 2. Pilihan lain yang belum dibahas: P1-07 (riwayat void) atau P2-08.
 **Catatan:** Kolom `expenses.client_uuid` di Supabase bukan bukti bahwa pengeluaran sudah punya perlindungan `client_uuid`. Kode belum memakainya. Jangan menganggap P1-10 untuk pengeluaran sudah ditutup. Statusnya ditutup dari bug ini karena probe kombinasi field, bukan karena `client_uuid`.
+
+## Serah terima: P1-07 di sesi baru — 2026-12-13 20:53
+
+**Tujuan:** Mengerjakan P1-07 (riwayat void hilang) di sesi chat baru.
+**Putusan:**
+- Owner meminta P1-07 dikerjakan di sesi baru. Sesi ini tidak bisa membuka sesi baru, jadi catatan ini adalah serah terimanya.
+- Belum ada scope yang disetujui. Sesi baru harus mengajukan scope dan menunggu persetujuan owner sebelum mengedit (AI_RULES §9). P1-07 menyentuh lebih dari satu file dan butuh tabel baru di Supabase.
+- Ditolak: langsung mengedit kode di sesi baru tanpa scope yang disetujui, karena butuh tabel Supabase yang harus dijalankan owner lebih dulu.
+**Belum:**
+- Scope P1-07 belum diajukan.
+- SQL tabel Supabase untuk `voided_open_orders` belum dibuat. Nama kolom dan tipe harus dicek ulang dari `lib/core/local_db*` sebelum SQL dibuat.
+- Owner belum menjalankan SQL apa pun untuk P1-07.
+**Berkas:**
+- `BUG_TRACKER.md` (P1-07 BELUM, baca bagian P1-07).
+- `lib/core/local_db*` untuk tabel `voided_open_orders` (belum dibaca di sesi ini).
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Baca `point.md` (entri terakhir), `BUG_TRACKER.md` (P1-07), `AI_RULES.md`, `AGENTS.md`, `CLAUDE.md`.
+2. Baca `voided_open_orders` di `lib/core/` dan semua pemakainya (riwayat, laporan, `countPendingSync`).
+3. Ajukan scope P1-07 ke owner: tabel Supabase, berkas yang diubah, dan cara tes manual. Tunggu persetujuan.
+4. Setelah disetujui, minta owner menjalankan SQL tabel dulu, baru edit kode.
+**Catatan:** P1-07 memakai pola pengiriman yang berbeda dari produk dan kategori. Jangan menyalin pola itu tanpa membaca kodenya dulu. Flutter tidak bisa dijalankan di sandbox, jadi bukti hanya dari CI dan tes owner.
