@@ -246,3 +246,24 @@
 2. Owner tes manual (lihat daftar di atas).
 **Catatan:**
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## Tahap A pengeluaran ditutup; P1-10 dibuka — 2026-12-13 19:40
+
+**Tujuan:** Mencatat hasil CI dan tes manual untuk `a840444`, dan memisahkan sisa duplikat dari P1-01.
+**Putusan:**
+- Owner: CI hijau dan tes manual lolos untuk `a840444` (19:38).
+- P1-09 (void pengeluaran hilang) ditutup: SELESAI dengan bukti `a840444`.
+- P1-01 ditutup untuk lost-update di produk, kategori, item, dan pengeluaran. Bukti: `9daced0`, `545f7ed`, `7137075`, `a840444`; CI hijau dan tes lolos.
+- Sisa duplikat saat retry untuk kategori, item, dan pengeluaran (tanpa `client_uuid`) dipindah ke P1-10 dan berstatus BELUM. Perbaikannya butuh perubahan skema Supabase, jadi butuh persetujuan owner.
+- Ditolak: memasukkan perbaikan skema ke sesi ini tanpa persetujuan.
+**Belum:**
+- P1-10: keputusan owner apakah kolom `client_uuid` ditambahkan untuk kategori, item, dan pengeluaran.
+- P1-05, P1-06 (tidak terjangkau), P1-07, P1-08 tetap BELUM.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-09 SELESAI, P1-01 SELESAI (lost-update), P1-10 ditambahkan, ringkasan P1 jadi 10 total, 5 belum, 5 selesai.
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Owner putuskan apakah P1-10 (skema `client_uuid` untuk kategori, item, pengeluaran) dikerjakan.
+2. Jika ya, ajukan scope skema dan file sebelum mengedit.
+**Catatan:**
+- Hasil CI dan tes manual berasal dari konfirmasi owner. Daftar tes tidak dicatat per nama.

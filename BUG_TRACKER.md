@@ -39,7 +39,7 @@
 ### P1 — CRITICAL / HIGH
 
 **P1-01 — Edit saat sync tertimpa (lost update); produk tanpa client_uuid bisa terduplikasi**
-- Status: SELESAI untuk jalur produk. Bukti: commit `9daced0` (update dan insert produk, compare-and-set); commit `545f7ed` (jalur edit tidak lagi menghapus `client_uuid`); CI hijau dan konfirmasi owner 2026-12-13 19:02 bahwa semua tes lolos (daftar tes tidak dicatat terpisah). Kategori (commit `7137075`) dan pengeluaran (commit `a840444`) sudah diperbaiki untuk lost-update, status PERLU VERIFIKASI menunggu CI dan tes manual. Sisa: duplikat kategori saat retry belum ditangani (tanpa `client_uuid`, perlu perubahan skema). Duplikat id 171 di server sudah dihapus owner.
+- Status: SELESAI untuk lost-update di produk, kategori, item, dan pengeluaran. Bukti: commit `9daced0` (update dan insert produk, compare-and-set); commit `545f7ed` (jalur edit tidak lagi menghapus `client_uuid`); CI hijau dan konfirmasi owner 2026-12-13 19:02 bahwa semua tes lolos (daftar tes tidak dicatat terpisah). Kategori (commit `7137075`), item dan pengeluaran (commit `a840444`) juga sudah diperbaiki untuk lost-update, dengan CI hijau dan tes manual lolos (konfirmasi owner 2026-12-13 19:38). Sisa duplikat saat retry dipindah ke P1-10. Duplikat id 171 di server sudah dihapus owner.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories`; `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems`; `lib/core/local_db/local_db_products.dart` → `updateProduct` (lewat `upsertProduct` dengan `replace`)
 - Penyebab: Setelah `await` jaringan, baris lokal ditulis ulang dari snapshot lama dengan `is_synced: true`. Edit yang masuk selama push hilang. Produk tanpa `client_uuid` tidak punya probe idempotensi.
 - Dampak: Edit hilang diam-diam. Retry bisa membuat produk ganda.
@@ -96,11 +96,18 @@
 - Langkah perbaikan minimal: tolak jika `countPendingSync() > 0`, dan reset watermark saat operasi dilakukan.
 
 **P1-09 — Void pengeluaran yang masuk saat insert sync bisa hilang di server**
-- Status: PERLU VERIFIKASI. Perbaikan kode di commit `a840444`; belum ada hasil CI atau tes manual.
+- Status: SELESAI. Bukti: commit `a840444`; CI hijau dan tes manual lolos (konfirmasi owner 2026-12-13 19:38).
 - File/fungsi: `lib/core/local_db/local_db_expenses.dart` → `replaceExpenseId` (menandai `is_synced = 1` tanpa memeriksa `is_deleted`); `lib/services/sync_runner_expenses_push.dart` → `pushExpenses`
 - Penyebab: Void (`markExpenseDeleted`: `is_deleted = 1`, `is_synced = 0`) yang terjadi saat insert pengeluaran sedang dikirim membuat `replaceExpenseId` menandai baris synced. `pushDeletedExpenses` hanya memproses baris dengan `is_deleted = 1 AND is_synced = 0`, sehingga void itu tidak pernah terkirim.
 - Dampak: Server tetap menganggap pengeluaran aktif (masuk laporan), sementara lokal sudah void. Selisih diam-diam.
 - Langkah perbaikan minimal: tandai synced hanya jika baris tidak berubah sejak snapshot (pola compare-and-set seperti produk dan kategori).
+
+**P1-10 — Duplikasi saat retry untuk kategori, item, dan pengeluaran (tanpa `client_uuid`)**
+- Status: BELUM. Terbuka sejak P1-01 ditutup untuk lost-update.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (probe berdasarkan nama); `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems` (probe nama), `pushExpenses` (probe kombinasi field)
+- Penyebab: Kategori, item, dan pengeluaran tidak punya `client_uuid`. Jika insert sudah masuk ke server tapi aplikasi tertutup sebelum penandaan lokal, retry bisa membuat baris ganda. Probe nama juga gagal jika nama pernah diubah, dan tidak ada unique `(user_id, name)` di server.
+- Dampak: Duplikat di server, misalnya kategori atau item ganda, atau pengeluaran ganda yang masuk laporan. Belum terbukti terjadi.
+- Langkah perbaikan minimal: tambah `client_uuid` di tabel server dan lokal untuk ketiganya, lalu probe memakai `client_uuid`. Ini perubahan skema dan butuh persetujuan owner.
 
 ### P2 — MEDIUM
 
@@ -186,7 +193,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai |
 |---|---|---|---|
-| P1 | 9 | 5 | 4 |
+| P1 | 10 | 5 | 5 |
 | P2 | 11 | 11 | 0 |
 | P3 | 5 | 5 | 0 |
 
