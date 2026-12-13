@@ -78,7 +78,7 @@
 - Langkah perbaikan minimal: insert header dan item secara atomik (RPC di Supabase).
 
 **P1-06 — Edit pengeluaran dengan ID positif tidak dikirim**
-- Status: PERLU VERIFIKASI (jalur edit belum dikonfirmasi)
+- Status: TIDAK TERJANGKAU saat ini. Cabang `e.id >= 0` di `pushExpenses` memang menandai synced tanpa push, tetapi tidak ada jalur edit pengeluaran di `expense_service.dart` (hanya buat dan void). Jadi bug ini belum bisa terjadi lewat UI. Perlu diingat jika fitur edit pengeluaran ditambahkan.
 - File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushExpenses` (cabang `e.id >= 0` menandai synced tanpa push); `lib/core/local_db/local_db_expenses.dart` → `insertExpense` (`replace`); `lib/models/expense.dart` → `toDb`
 - Penyebab: Jika edit menyimpan `is_synced = 0` pada ID positif, perubahan tidak pernah dikirim.
 - Langkah perbaikan minimal: kirim `update` untuk ID positif yang `is_synced = 0`, dan tandai synced hanya setelah server konfirmasi.
@@ -94,6 +94,13 @@
 - File/fungsi: `lib/core/local_db.dart` → `clearAllData`
 - Dampak: Transaksi yang belum terkirim hilang. Data server lama tidak akan ditarik ulang karena watermark sudah melewati.
 - Langkah perbaikan minimal: tolak jika `countPendingSync() > 0`, dan reset watermark saat operasi dilakukan.
+
+**P1-09 — Void pengeluaran yang masuk saat insert sync bisa hilang di server**
+- Status: TERKONFIRMASI (kode). Belum diuji di perangkat.
+- File/fungsi: `lib/core/local_db/local_db_expenses.dart` → `replaceExpenseId` (menandai `is_synced = 1` tanpa memeriksa `is_deleted`); `lib/services/sync_runner_expenses_push.dart` → `pushExpenses`
+- Penyebab: Void (`markExpenseDeleted`: `is_deleted = 1`, `is_synced = 0`) yang terjadi saat insert pengeluaran sedang dikirim membuat `replaceExpenseId` menandai baris synced. `pushDeletedExpenses` hanya memproses baris dengan `is_deleted = 1 AND is_synced = 0`, sehingga void itu tidak pernah terkirim.
+- Dampak: Server tetap menganggap pengeluaran aktif (masuk laporan), sementara lokal sudah void. Selisih diam-diam.
+- Langkah perbaikan minimal: tandai synced hanya jika baris tidak berubah sejak snapshot (pola compare-and-set seperti produk dan kategori).
 
 ### P2 — MEDIUM
 
@@ -179,7 +186,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai |
 |---|---|---|---|
-| P1 | 8 | 4 | 4 |
+| P1 | 9 | 5 | 4 |
 | P2 | 11 | 11 | 0 |
 | P3 | 5 | 5 | 0 |
 

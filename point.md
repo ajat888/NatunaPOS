@@ -196,3 +196,28 @@
 3. Owner putuskan apakah pengeluaran dikerjakan sebagai sesi berikutnya, dengan scope yang disetujui.
 **Catatan:**
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## CI kategori hijau, temuan pengeluaran, usulan scope — 2026-12-13 19:15
+
+**Tujuan:** Mencatat hasil CI kategori, dan menyiapkan scope pengeluaran untuk persetujuan.
+**Putusan:**
+- Owner: CI hijau untuk `7137075`. Tes manual kategori dan pengeluaran dijadwalkan setelah pengeluaran selesai.
+- Owner menjawab "Ya" untuk mengerjakan pengeluaran. Scope pengeluaran belum disetujui. Lihat usulan di bawah.
+- P1-06 diturunkan menjadi TIDAK TERJANGKAU: tidak ada jalur edit pengeluaran di `expense_service.dart` (hanya buat dan void).
+- Temuan baru P1-09: void pengeluaran yang masuk saat insert sync bisa hilang di server (`replaceExpenseId` menandai synced tanpa memeriksa `is_deleted`).
+**Usulan scope (belum disetujui):**
+- Tahap A: lost-update untuk `expense_categories` dan `expense_items` (pola sama seperti kategori), plus P1-09 lewat compare-and-set di `replaceExpenseId`. Berkas: `lib/services/sync_runner_expenses_push.dart` (447 baris, perubahan sekitar 30 baris, masih di bawah 500), `lib/core/local_db/local_db_expense_categories.dart` (144), `lib/core/local_db/local_db_expense_items.dart` (161), `lib/core/local_db/local_db_expenses.dart` (133).
+- Tahap B: tidak diusulkan sekarang. Tidak ada jalur edit pengeluaran, jadi tidak ada yang perlu diperbaiki di sisi edit.
+- Tidak mengubah skema Supabase. Probe pengeluaran berbasis kombinasi field, tidak ada `client_uuid`; kelemahan itu dicatat, tidak diubah di tahap ini.
+**Belum:**
+- Persetujuan owner untuk scope tahap A.
+- Hasil CI untuk tahap A nanti.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-06 jadi TIDAK TERJANGKAU, P1-09 ditambahkan, ringkasan P1 jadi 9 total, 5 belum, 4 selesai.
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Owner setuju atau ubah scope tahap A.
+2. Setelah disetujui, kerjakan tahap A, commit, push, lalu tunggu CI.
+3. Owner tes: ubah nama kategori dan item saat sync, buat pengeluaran lalu void saat sync.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
