@@ -11,6 +11,7 @@ import '../models/product.dart';
 import '../models/category.dart';
 import '../models/transaction.dart';
 import '../models/open_order.dart';
+import '../models/voided_open_order.dart';
 import '../models/expense_category.dart';
 import '../models/expense_item.dart';
 import '../models/expense.dart';
@@ -73,6 +74,10 @@ Future<int> run() async {
     failures += upsOrders;
     _mark('simpan order terbuka', upsOrders);
 
+    final voidOrders = await openOrderSync.pushVoids();
+    failures += voidOrders;
+    _mark('riwayat void order', voidOrders);
+
     final expPush = await _SyncExpensesPusher(this).pushAll();
     failures += expPush;
     _mark('push pengeluaran', expPush);
@@ -93,6 +98,10 @@ Future<int> run() async {
   final openPullRes = await openOrderSync.pull();
   pullFailures += openPullRes.failures;
   _mark('tarik order terbuka', openPullRes.failures);
+
+  final voidPullFailures = await openOrderSync.pullVoids();
+  pullFailures += voidPullFailures;
+  _mark('tarik riwayat void order', voidPullFailures);
 
   final expPullRes = await _SyncExpensesPuller(this).pullAll();
   pullFailures += expPullRes.failures;

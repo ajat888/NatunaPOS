@@ -83,8 +83,8 @@
 - Penyebab: Jika edit menyimpan `is_synced = 0` pada ID positif, perubahan tidak pernah dikirim.
 - Langkah perbaikan minimal: kirim `update` untuk ID positif yang `is_synced = 0`, dan tandai synced hanya setelah server konfirmasi.
 
-**P1-07 — `voided_open_orders` hanya lokal, tidak tersinkron, dan ikut terhapus oleh `clearAllData`**
-- Status: TERKONFIRMASI (kode). Tidak ada tabel atau push untuk data ini di server.
+**P1-07 — `voided_open_orders` hanya lokal dan tidak tersinkron**
+- Status: PERLU VERIFIKASI. Kode sudah diubah dan belum diuji. Menunggu hasil CI dan tes manual owner. Tabel `voided_open_orders` dan policy `users_own_data` sudah dibuat owner di Supabase (2026-12-13). Catatan: `clearAllData` sudah dihapus di P1-08, jadi bagian itu tidak berlaku lagi.
 - File/fungsi: `lib/core/local_db/local_db_voided_open_orders.dart`; `lib/core/local_db/local_db_open_orders.dart` → `voidOpenOrderWithArchive`; `lib/core/local_db.dart` → `countPendingSync`, `clearAllData`
 - Dampak: Riwayat void hilang permanen saat reinstall atau reset.
 - Langkah perbaikan minimal: tambahkan kolom sinkron, push ke tabel server, hitung di `countPendingSync`, dan jangan hapus sebelum tersinkron.

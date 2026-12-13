@@ -51,7 +51,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 26,
+      version: 27,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -69,6 +69,7 @@ class LocalDb with
     await LocalDbExpenseItems.createTableExpenseItems(db);
     await LocalDbExpenses.createTableExpenses(db);
     await LocalDbVoidedOpenOrders.createTableVoidedOpenOrders(db);
+    await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV27(db);
     await LocalDbClosings.createTableDailyClosings(db);
     await LocalDbAutoDiscounts.createTableAutoDiscounts(db);
     await db.execute('ALTER TABLE transactions ADD COLUMN auto_discount INTEGER DEFAULT 0');
@@ -196,6 +197,9 @@ class LocalDb with
     if (oldVersion < 25) {
       await LocalDbSyncSkips.createTableSyncSkips(db);
     }
+    if (oldVersion < 27) {
+      await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV27(db);
+    }
     if (oldVersion < 26) {
       try {
         await db.execute('ALTER TABLE transactions ADD COLUMN void_reason TEXT');
@@ -218,6 +222,7 @@ Future<int> countPendingSync() async {
     + (SELECT COUNT(*) FROM daily_closings      WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM auto_discounts      WHERE is_synced = 0 AND sync_rejected = 0)
     + (SELECT COUNT(*) FROM deleted_open_order_keys)
+    + (SELECT COUNT(*) FROM voided_open_orders WHERE is_synced = 0 AND sync_rejected = 0)
     AS total
   ''');
   final v = result.first['total'];

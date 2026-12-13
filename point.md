@@ -386,3 +386,24 @@
 3. Ajukan scope P1-07 ke owner: tabel Supabase, berkas yang diubah, dan cara tes manual. Tunggu persetujuan.
 4. Setelah disetujui, minta owner menjalankan SQL tabel dulu, baru edit kode.
 **Catatan:** P1-07 memakai pola pengiriman yang berbeda dari produk dan kategori. Jangan menyalin pola itu tanpa membaca kodenya dulu. Flutter tidak bisa dijalankan di sandbox, jadi bukti hanya dari CI dan tes owner.
+
+## Implementasi P1-07 — 2026-12-13 21:45
+
+**Tujuan:** Riwayat void order terbuka tersinkron ke server dan kembali setelah reinstall (P1-07).
+**Putusan:** Owner menyetujui rekomendasi: (1) `client_uuid` untuk riwayat void, (2) pull ikut P1-07, (3) baris yang ditolak server ditandai `sync_rejected` dan tidak dihitung di pending.
+**Deviasi dari scope:** Pull memakai batas 500 baris terbaru per siklus (`order voided_at desc`), bukan watermark. Alasan: tabel server tidak punya `updated_at`, dan insert-ignore berbasis `client_uuid` membuat pull ulang aman. Biaya: 500 insert per siklus sync.
+**Berkas:**
+- `lib/core/local_db/local_db_voided_open_orders.dart` (diubah): migrasi v27, sync methods, `skipSync`.
+- `lib/core/local_db.dart` (diubah): versi 27, `_createDB` dan `_upgradeDB`, `countPendingSync`.
+- `lib/core/local_db/local_db_open_orders.dart` (diubah): `client_uuid` di void.
+- `lib/models/voided_open_order.dart` (diubah): `clientUuid`, `fromServer`.
+- `lib/services/sync_runner.dart` (diubah): push dan pull void order.
+- `lib/services/sync_runner_open_orders.dart` (diubah): `pushVoids`, `pullVoids`.
+- `BUG_TRACKER.md` (diubah): P1-07 jadi PERLU VERIFIKASI.
+**Belum:** CI belum dicek. Tes manual belum dijalankan. `flutter analyze` tidak bisa dijalankan di sandbox.
+**Langkah berikutnya:**
+1. Cek hasil GitHub Actions untuk commit ini.
+2. Tes manual: void pesanan, sync, cek satu baris di Supabase dengan `select client_uuid, count(*) from voided_open_orders group by client_uuid having count(*) > 1;` (harus kosong).
+3. Tes reinstall: riwayat void harus kembali setelah login.
+4. Jika lolos, owner mengubah P1-07 jadi SELESAI dengan bukti commit dan hasil tes.
+**Catatan:** Policy Supabase dibuat dengan pola `users_own_data` dari `open_orders` (`for all to authenticated`, `auth.uid() = user_id`). RLS aktif. Tanpa policy, semua push ditolak.

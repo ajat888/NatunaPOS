@@ -252,4 +252,63 @@ Future<({int failures, String? maxUpdatedAt})> pull() async {
     return (failures: 1, maxUpdatedAt: null);
     }
   }
+
+  Future<int> pushVoids() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return 0;
+
+    int failures = 0;
+    final unsynced = await _localDb.getUnsyncedVoidedOpenOrders();
+    for (final v in unsynced) {
+      try {
+        await _client.from('voided_open_orders').upsert({
+          'user_id': userId,
+          'client_uuid': v.clientUuid,
+          'order_key': v.orderKey,
+          'order_type': v.orderType,
+          'table_number': v.tableNumber,
+          'subtotal': v.subtotal,
+          'item_count': v.itemCount,
+          'items_json': v.items.map((e) => e.toJson()).toList(),
+          'void_reason': v.voidReason,
+          'voided_by': v.voidedBy,
+          'voided_at': v.voidedAt.toUtc().toIso8601String(),
+          'created_at_local': v.createdAt.millisecondsSinceEpoch,
+        }, onConflict: 'user_id,client_uuid');
+        await _localDb.markVoidedOpenOrderSynced(v.id, skipSync: true);
+      } catch (e) {
+        debugPrint('Push void open order ${v.clientUuid} failed: $e');
+        if (isPermanentSyncRejection(e)) {
+          await _localDb.markVoidedOpenOrderRejected(v.id, skipSync: true);
+        } else {
+          failures++;
+        }
+      }
+    }
+    return failures;
+  }
+
+  Future<int> pullVoids() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return 0;
+
+    try {
+      final rows = await _client
+          .from('voided_open_orders')
+          .select()
+          .eq('user_id', userId)
+          .order('voided_at', ascending: false)
+          .limit(500);
+      for (final raw in (rows as List)) {
+        await _localDb.insertPulledVoidedOpenOrder(
+          VoidedOpenOrder.fromServer(raw as Map<String, dynamic>),
+          skipSync: true,
+        );
+      }
+      return 0;
+    } catch (e) {
+      debugPrint('Pull void open orders failed: $e');
+      return 1;
+    }
+  }
 }

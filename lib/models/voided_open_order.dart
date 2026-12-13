@@ -38,6 +38,7 @@ class VoidedOpenOrderItem {
 
 class VoidedOpenOrder {
   final int id;
+  final String clientUuid;
   final String orderKey;
   final String orderType;
   final int? tableNumber;
@@ -51,6 +52,7 @@ class VoidedOpenOrder {
 
   VoidedOpenOrder({
     required this.id,
+    required this.clientUuid,
     required this.orderKey,
     required this.orderType,
     this.tableNumber,
@@ -85,6 +87,7 @@ class VoidedOpenOrder {
     }
     return VoidedOpenOrder(
       id: m['id'] as int,
+      clientUuid: m['client_uuid'] as String? ?? '',
       orderKey: m['order_key'] as String,
       orderType: m['order_type'] as String,
       tableNumber: (m['table_number'] as num?)?.toInt(),
@@ -104,7 +107,34 @@ class VoidedOpenOrder {
     );
   }
 
+  factory VoidedOpenOrder.fromServer(Map<String, dynamic> m) {
+    final raw = m['items_json'];
+    final items = raw is List
+        ? raw
+            .map((e) =>
+                VoidedOpenOrderItem.fromJson(e as Map<String, dynamic>))
+            .toList()
+        : <VoidedOpenOrderItem>[];
+    return VoidedOpenOrder(
+      id: 0,
+      clientUuid: m['client_uuid'] as String,
+      orderKey: m['order_key'] as String,
+      orderType: m['order_type'] as String,
+      tableNumber: (m['table_number'] as num?)?.toInt(),
+      subtotal: (m['subtotal'] as num).toInt(),
+      itemCount: (m['item_count'] as num).toInt(),
+      items: items,
+      voidReason: m['void_reason'] as String? ?? '',
+      voidedBy: m['voided_by'] as String? ?? '',
+      voidedAt: DateTime.parse(m['voided_at'] as String).toLocal(),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        (m['created_at_local'] as num).toInt(),
+      ),
+    );
+  }
+
   Map<String, dynamic> toDb() => {
+        'client_uuid': clientUuid,
         'order_key': orderKey,
         'order_type': orderType,
         'table_number': tableNumber,

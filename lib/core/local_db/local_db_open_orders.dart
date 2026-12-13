@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../models/open_order.dart';
+import '../../models/product.dart';
 import '../../models/voided_open_order.dart';
 import '../../services/write_notifier.dart';
 
@@ -214,6 +215,7 @@ mixin LocalDbOpenOrders {
     final voidedAt = DateTime.now();
     final voided = VoidedOpenOrder(
       id: 0,
+      clientUuid: Product.generateClientUuid(),
       orderKey: order.orderKey,
       orderType: order.orderType,
       tableNumber: order.tableNumber,
