@@ -153,3 +153,22 @@
 **Catatan:**
 - Verifikasi di sesi ini statis. Flutter tidak dijalankan (AI_RULES §14).
 - Tes kedua di perangkat (edit produk yang sudah synced) belum dilakukan; jalurnya berbeda dan tidak dicakup perubahan ini.
+
+## P1-01 jalur produk ditutup — 2026-12-13 19:03
+
+**Tujuan:** Mencatat hasil uji owner dan status P1-01.
+**Putusan:**
+- Owner konfirmasi 2026-12-13 19:02: semua tes lolos dan CI hijau. Daftar tes tidak dicatat terpisah.
+- P1-01 ditutup untuk jalur produk (update, insert, dan edit). Status SELESAI dengan bukti commit `9daced0` dan `545f7ed`.
+- Sisa P1-01 belum ditutup: kategori (`_pushCategories`) dan pengeluaran (`sync_runner_expenses_push.dart`) masih pola lama.
+**Belum:**
+- Duplikat lama di server (id 171, "Natuna Tes 321", `client_uuid` NULL). Hapus atau pertahankan: keputusan owner.
+- Kategori dan pengeluaran: butuh persetujuan owner untuk scope berikutnya.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-01 jadi SELESAI untuk jalur produk; ringkasan P1 jadi 4 belum, 4 selesai.
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Owner putuskan id 171 di Supabase.
+2. Owner putuskan apakah kategori dan pengeluaran dikerjakan sebagai bug berikutnya.
+**Catatan:**
+- Tes yang dijalankan owner tidak tercatat per nama. Jika butuh bukti terpisah untuk audit, owner perlu menulis daftar tesnya.

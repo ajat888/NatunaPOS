@@ -39,7 +39,7 @@
 ### P1 — CRITICAL / HIGH
 
 **P1-01 — Edit saat sync tertimpa (lost update); produk tanpa client_uuid bisa terduplikasi**
-- Status: PERLU VERIFIKASI. Perbaikan kode ada di commit `9daced0` (cabang update dan insert produk, compare-and-set); belum ada hasil CI atau tes manual. Masih terbuka: duplikasi saat retry karena `client_uuid` NULL di server (TERKONFIRMASI data: 82/82 produk). Pola yang sama di kategori dan pengeluaran belum diperbaiki.
+- Status: SELESAI untuk jalur produk. Bukti: commit `9daced0` (update dan insert produk, compare-and-set); commit `545f7ed` (jalur edit tidak lagi menghapus `client_uuid`); CI hijau dan konfirmasi owner 2026-12-13 19:02 bahwa semua tes lolos (daftar tes tidak dicatat terpisah). Sisa yang belum dikerjakan: kategori dan pengeluaran masih pola lama; duplikat lama di server (id 171, Natuna Tes 321) belum dihapus, keputusan ada di owner.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories`; `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems`; `lib/core/local_db/local_db_products.dart` → `updateProduct` (lewat `upsertProduct` dengan `replace`)
 - Penyebab: Setelah `await` jaringan, baris lokal ditulis ulang dari snapshot lama dengan `is_synced: true`. Edit yang masuk selama push hilang. Produk tanpa `client_uuid` tidak punya probe idempotensi.
 - Dampak: Edit hilang diam-diam. Retry bisa membuat produk ganda.
@@ -179,7 +179,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai |
 |---|---|---|---|
-| P1 | 8 | 5 | 3 |
+| P1 | 8 | 4 | 4 |
 | P2 | 11 | 11 | 0 |
 | P3 | 5 | 5 | 0 |
 
