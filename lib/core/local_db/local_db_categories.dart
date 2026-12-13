@@ -87,6 +87,26 @@ mixin LocalDbCategories {
     if (!skipSync) await WriteNotifier.notify();
   }
 
+  Future<void> replaceCategoryAndRemapProducts({
+    required int oldId,
+    required Category newCategory,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.insert('categories', newCategory.toDb(),
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.update(
+        'products',
+        {'category_id': newCategory.id, 'is_synced': 0},
+        where: 'category_id = ?',
+        whereArgs: [oldId],
+      );
+      await txn.delete('categories', where: 'id = ?', whereArgs: [oldId]);
+    });
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
   Future<void> markCategoryDeleted(int id, {bool skipSync = false}) async {
     final db = await database;
     await db.transaction((txn) async {

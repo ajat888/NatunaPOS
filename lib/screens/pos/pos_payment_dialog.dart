@@ -21,6 +21,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   final _controller = TextEditingController();
   final _formatter = NumberFormat.decimalPattern('id');
   bool _saving = false;
+  bool _paid = false;
   String? _error;
   bool _printReceipt = true;
   String _paymentMethod = 'CASH';
@@ -121,7 +122,7 @@ bool get _canPay {
   }
 
 Future<void> _pay() async {
-  if (!_canPay || _saving) return;
+  if (!_canPay || _saving || _paid) return;
   setState(() {
     _saving = true;
     _error = null;
@@ -167,10 +168,15 @@ Future<void> _pay() async {
       );
     }
 
+    _paid = true;
     if (_printReceipt) {
-      final txs = await widget.service.getLocalTransactions(limit: 1);
-      if (txs.isNotEmpty) {
-        await PrinterService.instance.printReceipt(txs.first);
+      try {
+        final txs = await widget.service.getLocalTransactions(limit: 1);
+        if (txs.isNotEmpty) {
+          await PrinterService.instance.printReceipt(txs.first);
+        }
+      } catch (e) {
+        debugPrint('Cetak struk setelah pembayaran gagal: $e');
       }
     }
 

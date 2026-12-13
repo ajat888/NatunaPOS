@@ -121,8 +121,11 @@ class _SyncPusher {
             newId = response['id'] as int;
           }
           map[c.id] = newId;
-          await _localDb.deleteCategory(c.id, skipSync: true);
-          await _localDb.upsertCategory(Category.fromJson(response), skipSync: true);
+          await _localDb.replaceCategoryAndRemapProducts(
+            oldId: c.id,
+            newCategory: Category.fromJson(response),
+            skipSync: true,
+          );
         } else {
           final payload = <String, dynamic>{
             'name': c.name,
