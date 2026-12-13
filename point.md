@@ -288,3 +288,18 @@
 2. Ajukan scope untuk P1-05 (RPC di Supabase dan perubahan `_pushTransactions`) sebelum mengedit.
 **Catatan:**
 - `local_db.dart` masih punya satu baris kosong berlebih sebelum penutup kelas. Tidak mengubah perilaku, belum dirapikan.
+
+## P1-08 ditutup — 2026-12-13 20:23
+
+**Tujuan:** Mencatat hasil CI untuk `2536ca0`.
+**Putusan:**
+- Owner: CI hijau untuk `2536ca0` (20:22).
+- P1-08 SELESAI dengan bukti commit `2536ca0`, CI hijau, dan pencarian pemanggil yang kosong di `lib` dan `test`.
+- Ringkasan P1: 10 total, 4 belum (P1-05, P1-06 tidak terjangkau, P1-07, P1-10), 6 selesai.
+**Belum:**
+- P1-05: scope belum disetujui. Akan dibahas dulu setelah pembacaan kode.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P1-08 SELESAI, ringkasan P1 diperbarui.
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Baca kode P1-05 (read-only) dan ajukan scope untuk persetujuan.

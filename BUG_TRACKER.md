@@ -90,7 +90,7 @@
 - Langkah perbaikan minimal: tambahkan kolom sinkron, push ke tabel server, hitung di `countPendingSync`, dan jangan hapus sebelum tersinkron.
 
 **P1-08 — `clearAllData` menghapus data pending tanpa pengecekan dan tidak mereset watermark**
-- Status: PERLU VERIFIKASI. Metode `clearAllData` dihapus di commit `2536ca0` (persetujuan owner 2026-12-13 20:20). Pencarian di `lib` dan `test` tidak menemukan pemanggil. Belum ada hasil CI.
+- Status: SELESAI. Bukti: commit `2536ca0`; CI hijau (konfirmasi owner 2026-12-13 20:22). Metode `clearAllData` dihapus karena tidak punya pemanggil di `lib` dan `test`.
 - File/fungsi: `lib/core/local_db.dart` → `clearAllData`
 - Dampak: Transaksi yang belum terkirim hilang. Data server lama tidak akan ditarik ulang karena watermark sudah melewati.
 - Langkah perbaikan minimal: tolak jika `countPendingSync() > 0`, dan reset watermark saat operasi dilakukan.
@@ -193,7 +193,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai |
 |---|---|---|---|
-| P1 | 10 | 5 | 5 |
+| P1 | 10 | 4 | 6 |
 | P2 | 11 | 11 | 0 |
 | P3 | 5 | 5 | 0 |
 
