@@ -285,6 +285,7 @@ class _SyncPusher {
 
           await _localDb.transactionalReplaceProduct(
             oldId: p.id,
+            snapshot: p,
             newProduct: serverProduct,
             newServerId: newId,
             skipSync: true,
@@ -301,16 +302,13 @@ class _SyncPusher {
           await _sendProductUpdate(userId, p.id, payload);
           serverConfirmed = true;
 
-          await _localDb.upsertProduct(Product(
-            id: p.id,
-            name: p.name,
-            price: p.price,
-            hpp: p.hpp,
+          await _localDb.markProductPushed(
+            snapshot: p,
             categoryId: finalCategoryId,
             imageUrl: finalImageUrl,
             localImagePath: remainingLocal,
-            isSynced: true,
-          ), skipSync: true);
+            skipSync: true,
+          );
           _runner.pushedRows++;
         }
       } catch (e) {

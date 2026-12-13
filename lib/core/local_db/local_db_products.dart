@@ -3,6 +3,16 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/product.dart';
 import '../../services/write_notifier.dart';
 
+bool _sameProductRow(Map<String, Object?> row, Product snapshot) {
+  return row['name'] == snapshot.name &&
+      row['price'] == snapshot.price &&
+      ((row['hpp'] as int?) ?? 0) == snapshot.hpp &&
+      row['category_id'] == snapshot.categoryId &&
+      row['image_url'] == snapshot.imageUrl &&
+      row['local_image_path'] == snapshot.localImagePath &&
+      ((row['is_deleted'] as int?) ?? 0) == (snapshot.isDeleted ? 1 : 0);
+}
+
 mixin LocalDbProducts {
   Future<Database> get database;
 
@@ -251,15 +261,48 @@ mixin LocalDbProducts {
     if (!skipSync) await WriteNotifier.notify();
   }
 
+  Future<void> markProductPushed({
+    required Product snapshot,
+    required int? categoryId,
+    required String? imageUrl,
+    required String? localImagePath,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.transaction<void>((txn) async {
+      final rows = await txn.query('products',
+          where: 'id = ?', whereArgs: [snapshot.id], limit: 1);
+      if (rows.isEmpty || !_sameProductRow(rows.first, snapshot)) return;
+      await txn.update(
+        'products',
+        {
+          'category_id': categoryId,
+          'image_url': imageUrl,
+          'local_image_path': localImagePath,
+          'is_synced': 1,
+        },
+        where: 'id = ?',
+        whereArgs: [snapshot.id],
+      );
+    });
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
   Future<void> transactionalReplaceProduct({
     required int oldId,
+    required Product snapshot,
     required Product newProduct,
     required int newServerId,
     bool skipSync = false,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
-      await txn.insert('products', newProduct.toDb(),
+      final rows = await txn.query('products',
+          where: 'id = ?', whereArgs: [oldId], limit: 1);
+      final carried = (rows.isNotEmpty && !_sameProductRow(rows.first, snapshot))
+          ? {...rows.first, 'id': newServerId, 'is_synced': 0}
+          : {...newProduct.toDb(), 'client_uuid': snapshot.clientUuid};
+      await txn.insert('products', carried,
           conflictAlgorithm: ConflictAlgorithm.replace);
       await txn.update(
         'transaction_items',
