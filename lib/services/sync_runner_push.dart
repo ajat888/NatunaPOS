@@ -125,6 +125,7 @@ class _SyncPusher {
           map[c.id] = newId;
           await _localDb.replaceCategoryAndRemapProducts(
             oldId: c.id,
+            snapshot: c,
             newCategory: Category.fromJson(response),
             skipSync: true,
           );
@@ -143,7 +144,7 @@ class _SyncPusher {
             payload['is_active'] = true;
             await _client.from('categories').insert(payload);
           }
-          await _localDb.upsertCategory(c.copyWith(isSynced: true), skipSync: true);
+          await _localDb.markCategoryPushed(snapshot: c, skipSync: true);
         }
         _runner.pushedRows++;
       } catch (e) {

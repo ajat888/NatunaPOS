@@ -2,6 +2,11 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/category.dart';
 import '../../services/write_notifier.dart';
 
+bool _sameCategoryRow(Map<String, Object?> row, Category snapshot) {
+  return row['name'] == snapshot.name &&
+      ((row['is_deleted'] as int?) ?? 0) == (snapshot.isDeleted ? 1 : 0);
+}
+
 mixin LocalDbCategories {
   Future<Database> get database;
 
@@ -97,14 +102,35 @@ mixin LocalDbCategories {
     return count;
   }
 
+  Future<void> markCategoryPushed({
+    required Category snapshot,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.transaction<void>((txn) async {
+      final rows = await txn.query('categories',
+          where: 'id = ?', whereArgs: [snapshot.id], limit: 1);
+      if (rows.isEmpty || !_sameCategoryRow(rows.first, snapshot)) return;
+      await txn.update('categories', {'is_synced': 1},
+          where: 'id = ?', whereArgs: [snapshot.id]);
+    });
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
   Future<void> replaceCategoryAndRemapProducts({
     required int oldId,
+    required Category snapshot,
     required Category newCategory,
     bool skipSync = false,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
-      await txn.insert('categories', newCategory.toDb(),
+      final rows = await txn.query('categories',
+          where: 'id = ?', whereArgs: [oldId], limit: 1);
+      final carried = (rows.isNotEmpty && !_sameCategoryRow(rows.first, snapshot))
+          ? {...rows.first, 'id': newCategory.id, 'is_synced': 0}
+          : newCategory.toDb();
+      await txn.insert('categories', carried,
           conflictAlgorithm: ConflictAlgorithm.replace);
       await txn.update(
         'products',
