@@ -242,21 +242,4 @@ Future<Map<String, int>> countRejectedSync() async {
   };
 }
 
-  Future<void> clearAllData() async {
-    final db = await database;
-    await db.transaction((txn) async {
-      await txn.delete('transaction_items');
-      await txn.delete('transactions');
-      await txn.delete('open_order_items');
-      await txn.delete('open_orders');
-      await txn.delete('deleted_open_order_keys');
-      await txn.delete('voided_open_orders');
-      await txn.delete('expenses');
-      await txn.delete('expense_items');
-      await txn.delete('expense_categories');
-      await txn.delete('products');
-      await txn.delete('categories');
-      await txn.delete('daily_closings');
-    });
-  }
 }
