@@ -71,7 +71,7 @@
 - Langkah perbaikan minimal: simpan mapping di SQLite dalam satu transaksi dengan penghapusan baris lama. Tambahkan perbaikan otomatis untuk produk yang kategorinya negatif.
 
 **P1-05 — Transaksi bisa tersimpan di server tanpa item (partial write)**
-- Status: PERLU VERIFIKASI (saat ini 0 transaksi tanpa item di server). Risiko kode masih ada.
+- Status: PERLU VERIFIKASI. Perbaikan di commit `9060fa3`: header dan item disimpan atomik lewat RPC `upsert_transaction_with_items` (SQL dijalankan owner 2026-12-13 20:26). Belum ada hasil CI atau tes manual. Cek di server: 0 transaksi tanpa item (2026-12-13 20:26).
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`; `lib/core/sync_error_classifier.dart` → `isPermanentSyncRejection`
 - Penyebab: Header dan item ditulis dalam dua panggilan terpisah. Error item non-FK dianggap permanen (22*, 23505) dan transaksi ditandai rejected, sementara header sudah ada di server.
 - Catatan: Fallback FK pada `transaction_items` tidak pernah terpicu karena tidak ada FK ke `products`.

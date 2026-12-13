@@ -303,3 +303,25 @@
 - `point.md` (diubah, entri ini)
 **Langkah berikutnya:**
 1. Baca kode P1-05 (read-only) dan ajukan scope untuk persetujuan.
+
+## P1-05: transaksi atomik lewat RPC — 2026-12-13 20:30
+
+**Tujuan:** Mencegah header transaksi tersimpan di server tanpa item (partial write).
+**Putusan:**
+- Owner setuju scope: `_pushTransactions` memakai RPC atomik; fallback FK dihapus.
+- Owner menjalankan SQL fungsi `upsert_transaction_with_items` di Supabase (20:26). Dibuat dengan `SECURITY INVOKER` supaya RLS berlaku. Fungsi menolak transaksi tanpa item dengan kode `22000`.
+- Ditolak: membuat tabel terpisah atau mengubah struktur transaksi. Tidak perlu, cukup satu fungsi.
+- Dihapus: `_isFkError`, karena tidak ada FK dari `transaction_items` ke `products` (tercatat di tracker).
+**Belum:**
+- CI untuk `9060fa3`.
+- Tes manual: transaksi normal dan void, lalu cek server bahwa header dan item muncul bersamaan.
+- Asumsi kolom: fungsi menganggap semua kolom payload ada di `transactions` dan `transaction_items`. SQL sudah berjalan tanpa error, tapi jalur insert belum dibuktikan dari app.
+- Probe transaksi lama (waktu dan total, P2-08) belum diperbaiki.
+**Berkas:**
+- `lib/services/sync_runner_push.dart` (diubah, 445 baris, commit `9060fa3`)
+- `BUG_TRACKER.md` (diubah): P1-05 PERLU VERIFIKASI
+- `point.md` (diubah, entri ini)
+- Supabase: fungsi `upsert_transaction_with_items` (dibuat oleh owner, di luar repo)
+**Langkah berikutnya:**
+1. Cek CI untuk `9060fa3`.
+2. Tes manual: buat transaksi, sync, cek server. Jalankan cek item-kosong di SQL (0 baris).
