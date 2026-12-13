@@ -172,3 +172,27 @@
 2. Owner putuskan apakah kategori dan pengeluaran dikerjakan sebagai bug berikutnya.
 **Catatan:**
 - Tes yang dijalankan owner tidak tercatat per nama. Jika butuh bukti terpisah untuk audit, owner perlu menulis daftar tesnya.
+
+## Lost-update kategori + catatan penghapusan id 171 — 2026-12-13 19:20
+
+**Tujuan:** Menutup lost-update di sync kategori, sesuai persetujuan owner (tanpa skema Supabase, tanpa pengeluaran).
+**Putusan:**
+- Owner: id 171 di Supabase sudah dihapus (dikerjakan owner, bukan dari sesi ini).
+- Disetujui: ubah `_pushCategories` (`lib/services/sync_runner_push.dart`) dan tambah `markCategoryPushed` serta parameter `snapshot` di `replaceCategoryAndRemapProducts` (`lib/core/local_db/local_db_categories.dart`).
+- Ditolak: menambah kolom `client_uuid` untuk kategori dalam sesi ini. Alasan: butuh perubahan skema Supabase dan persetujuan terpisah.
+- Pengeluaran (`sync_runner_expenses_push.dart`) belum disentuh. Perlu persetujuan scope sendiri, dan file itu sudah 447 baris.
+**Belum:**
+- Kategori: duplikat saat retry belum ditangani. Tanpa `client_uuid` dan tanpa unique `(user_id, name)`, probe hanya berdasarkan nama.
+- Kategori: edit (`updateCategory` di `supabase_service_data.dart` baris 70) masih memakai `upsertCategory`, yang mereset `is_deleted`. Tidak menyebabkan duplikat, tapi belum diperbaiki.
+- Pengeluaran: tiga jalur push masih pola lama.
+- Tes manual untuk kategori belum dilakukan. Commit `7137075` belum punya hasil CI.
+**Berkas:**
+- `lib/core/local_db/local_db_categories.dart` (diubah, 211 baris, commit `7137075`)
+- `lib/services/sync_runner_push.dart` (diubah, 483 baris, commit `7137075`)
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Cek hasil CI untuk `7137075`.
+2. Owner tes manual kategori: ubah nama kategori saat sync berjalan, pastikan nama baru tidak hilang.
+3. Owner putuskan apakah pengeluaran dikerjakan sebagai sesi berikutnya, dengan scope yang disetujui.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
