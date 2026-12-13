@@ -73,3 +73,29 @@
 - Belum diverifikasi lewat CI.
 - Jumlah produk yang terkena hanya tercatat di debugPrint, tidak tampil di layar.
 **Langkah berikutnya:** Cek hasil GitHub Actions untuk `908a8ad`.
+
+## Serah terima sesi — 2026-12-13 17:47
+
+**Tujuan:** Melanjutkan perbaikan bug P1 di sesi baru tanpa kehabisan context window.
+**Putusan:**
+- Selesai dan SELESAI di tracker (bukti: commit, CI hijau, konfirmasi owner tes lolos): P1-02 (`06eee20`), P1-03 (`658e9c9`, `294ddbc`), P1-04 (`658e9c9`, `908a8ad`).
+- Tambahan di luar tracker: timeout 8 detik di panggilan Bluetooth printer (`b908473`). Pemindaian printer di pengaturan (`getBondedDevices`) belum diberi timeout dan belum pernah dilaporkan macet.
+- Urutan berikutnya yang direkomendasikan: P1-01 (edit tertimpa saat sync; paling besar dampaknya). Menyentuh beberapa file, jadi scope harus dikonfirmasi ke owner dulu (AI_RULES §9).
+- P1-05 dan P1-07 butuh persetujuan owner karena perlu perubahan skema Supabase (RPC atau tabel baru).
+- P1-06, P1-08, dan P3-05 butuh kode terkait dari owner sebelum diperbaiki (caller belum diketahui).
+**Belum:**
+- P1-01 belum dikerjakan.
+- Verifikasi tes manual tidak tercatat terpisah. Owner hanya menyebut "semua tes lolos".
+- Cara menjalankan repair produk yatim di HP yang sudah macet: sudah dijalankan otomatis di `pushAll` (`908a8ad`), tapi belum ada cara mengecek jumlah produk yang terkena selain debugPrint.
+**Berkas:**
+- `point.md` (diubah, entri ini).
+- `BUG_TRACKER.md` (diubah sebelumnya, status terakhir `5d79b61`).
+**Langkah berikutnya:**
+1. Baca `point.md` (entri terakhir), `BUG_TRACKER.md`, `AI_RULES.md`, `AGENTS.md`, dan `CLAUDE.md`.
+2. Tanyakan ke owner: lanjut P1-01 dengan scope yang diusulkan, atau pilih bug lain.
+3. Setelah scope disetujui, kerjakan satu bug per sesi. Jangan ubah status ke SELESAI tanpa bukti.
+**Catatan:**
+- Verifikasi di sesi ini statis (baca kode, grep, diff). Flutter tidak dipasang, sesuai AI_RULES §14. Hasil CI dan tes manual dari owner adalah satu-satunya bukti.
+- CI hijau tidak mencakup perilaku printer. Jangan anggap jalur printer teruji hanya karena CI lulus.
+- `printReceipt` tidak melempar error (mengembalikan false). Jangan pakai asumsi itu sebagai dasar perbaikan lain.
+- Commit ini hanya menambah `point.md`, tidak mencampur kode.
