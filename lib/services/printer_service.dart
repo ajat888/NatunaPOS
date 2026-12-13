@@ -16,7 +16,8 @@ class PrinterService {
   PrinterService._();
   static final PrinterService instance = PrinterService._();
 
-  Future<bool> get isConnected => PrintBluetoothThermal.connectionStatus;
+  Future<bool> get isConnected => PrintBluetoothThermal.connectionStatus
+      .timeout(const Duration(seconds: 8), onTimeout: () => false);
 
   Future<List<BluetoothInfo>> getBondedDevices() async {
     return await PrintBluetoothThermal.pairedBluetooths;
@@ -24,7 +25,11 @@ class PrinterService {
 
   Future<bool> connect(String macAddress) async {
     try {
-      return await PrintBluetoothThermal.connect(macPrinterAddress: macAddress);
+      return await PrintBluetoothThermal.connect(macPrinterAddress: macAddress)
+          .timeout(const Duration(seconds: 8), onTimeout: () {
+        debugPrint('Connect Bluetooth timeout');
+        return false;
+      });
     } catch (e) {
       debugPrint('Connect Bluetooth failed: $e');
       return false;
@@ -46,7 +51,8 @@ Future<bool> printReceipt(Transaction tx) {
   Future<bool> _printBytesOf(
       Future<List<int>> Function(Generator generator) build) async {
   try {
-    final bool isBluetoothOn = await PrintBluetoothThermal.bluetoothEnabled;
+    final bool isBluetoothOn = await PrintBluetoothThermal.bluetoothEnabled
+        .timeout(const Duration(seconds: 8), onTimeout: () => false);
     if (!isBluetoothOn) {
       debugPrint('Print failed: Bluetooth is disabled');
       return false;
@@ -67,7 +73,8 @@ Future<bool> printReceipt(Transaction tx) {
       }
     }
 
-    final profile = await CapabilityProfile.load();
+    final profile = await CapabilityProfile.load()
+        .timeout(const Duration(seconds: 8));
     final generator = Generator(PaperSize.mm58, profile);
     final bytes = await build(generator);
 
