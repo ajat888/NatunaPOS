@@ -39,7 +39,7 @@
 ### P1 — CRITICAL / HIGH
 
 **P1-01 — Edit saat sync tertimpa (lost update); produk tanpa client_uuid bisa terduplikasi**
-- Status: TERKONFIRMASI (kode), TERKONFIRMASI (data: 82/82 produk tanpa `client_uuid`)
+- Status: PERLU VERIFIKASI. Perbaikan kode ada di commit `9daced0` (cabang update dan insert produk, compare-and-set); belum ada hasil CI atau tes manual. Masih terbuka: duplikasi saat retry karena `client_uuid` NULL di server (TERKONFIRMASI data: 82/82 produk). Pola yang sama di kategori dan pengeluaran belum diperbaiki.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories`; `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems`; `lib/core/local_db/local_db_products.dart` → `updateProduct` (lewat `upsertProduct` dengan `replace`)
 - Penyebab: Setelah `await` jaringan, baris lokal ditulis ulang dari snapshot lama dengan `is_synced: true`. Edit yang masuk selama push hilang. Produk tanpa `client_uuid` tidak punya probe idempotensi.
 - Dampak: Edit hilang diam-diam. Retry bisa membuat produk ganda.

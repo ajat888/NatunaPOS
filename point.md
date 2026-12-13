@@ -99,3 +99,30 @@
 - CI hijau tidak mencakup perilaku printer. Jangan anggap jalur printer teruji hanya karena CI lulus.
 - `printReceipt` tidak melempar error (mengembalikan false). Jangan pakai asumsi itu sebagai dasar perbaikan lain.
 - Commit ini hanya menambah `point.md`, tidak mencampur kode.
+
+## Perbaikan P1-01 bagian produk — 2026-12-13 17:55
+
+**Tujuan:** Mencegah edit produk hilang saat sync (lost update) pada cabang update dan insert produk.
+**Putusan:**
+- Owner menyetujui scope: `lib/core/local_db/local_db_products.dart` dan `lib/services/sync_runner_push.dart`, produk saja.
+- Dipilih compare-and-set: tandai synced hanya jika baris lokal belum berubah sejak snapshot (satu transaksi SQLite). Jika berubah, `is_synced` tetap 0 dan dikirim ulang siklus berikutnya.
+- Ditemukan dan ikut diperbaiki: cabang update menulis ulang baris dengan `replace`, sehingga `client_uuid` jadi NULL dan penghapusan saat push (`is_deleted = 1`) ditimpa menjadi aktif kembali.
+- Ditolak: menulis ulang seluruh baris dari snapshot (menyebabkan dua masalah di atas). Ditolak juga: menambah kolom versi/updated_at, karena butuh migrasi skema dan tidak diperlukan untuk kasus ini.
+**Belum:**
+- Duplikasi saat retry: `client_uuid` di server NULL untuk 82/82 produk. Perlu cek skema Supabase: apakah kolom ada dan apakah nilai dari payload insert tersimpan. Tanpa itu, probe idempotensi tidak berguna.
+- Jika edit terjadi saat insert produk negatif, baris lokal dipindah ke ID server dengan `is_synced = 0`. Foto yang sudah terunggah bisa dobel jika `image_url` belum tercatat lokal (kemungkinan kecil, belum diukur).
+- `_pushCategories`, `sync_runner_expenses_push.dart` (kategori, item, pengeluaran) masih pola lama.
+- Belum ada CI atau tes manual untuk commit `9daced0`.
+**Berkas:**
+- `lib/core/local_db/local_db_products.dart` (diubah, 350 baris, commit `9daced0`)
+- `lib/services/sync_runner_push.dart` (diubah, 482 baris, commit `9daced0`)
+- `BUG_TRACKER.md` (diubah, status P1-01 jadi PERLU VERIFIKASI)
+**Langkah berikutnya:**
+1. Cek hasil CI untuk `9daced0`.
+2. Owner tes manual: edit produk saat sync berjalan (jaringan lambat), pastikan edit tidak hilang di lokal dan server.
+3. Owner tes manual: hapus produk saat sync berjalan, pastikan penghapusan tetap ada.
+4. Owner cek skema Supabase `products.client_uuid` (kolom ada? terisi setelah insert?).
+**Catatan:**
+- Verifikasi sesi ini hanya statis. Flutter tidak dijalankan (AI_RULES §14).
+- Repo sempat ditolak proxy saat push. Diselesaikan dengan menambahkan repo ke sesi dengan akses push.
+- Peringatan "repository moved" ke `NatunaPOS` tidak mengubah push.
