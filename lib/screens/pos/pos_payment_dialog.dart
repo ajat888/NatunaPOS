@@ -22,6 +22,9 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   final _formatter = NumberFormat.decimalPattern('id');
   bool _saving = false;
   bool _paid = false;
+  bool _printFailed = false;
+  static const String _printFailedMessage =
+      'Pembayaran sudah tersimpan, tetapi struk gagal dicetak. Periksa printer, lalu tekan CETAK ULANG.';
   String? _error;
   bool _printReceipt = true;
   String _paymentMethod = 'CASH';
@@ -121,6 +124,40 @@ bool get _canPay {
     }
   }
 
+Future<bool> _printLastReceipt() async {
+  try {
+    final txs = await widget.service.getLocalTransactions(limit: 1);
+    if (txs.isEmpty) return false;
+    return await PrinterService.instance.printReceipt(txs.first);
+  } catch (e) {
+    debugPrint('Cetak struk gagal: $e');
+    return false;
+  }
+}
+
+Future<void> _reprint() async {
+  setState(() {
+    _saving = true;
+    _error = null;
+  });
+  final printed = await _printLastReceipt();
+  if (!mounted) return;
+  if (printed) {
+    await _finish();
+    return;
+  }
+  setState(() {
+    _saving = false;
+    _error = _printFailedMessage;
+  });
+}
+
+Future<void> _finish() async {
+  if (!mounted) return;
+  Navigator.of(context).pop();
+  await widget.onSuccess();
+}
+
 Future<void> _pay() async {
   if (!_canPay || _saving || _paid) return;
   setState(() {
@@ -169,20 +206,17 @@ Future<void> _pay() async {
     }
 
     _paid = true;
-    if (_printReceipt) {
-      try {
-        final txs = await widget.service.getLocalTransactions(limit: 1);
-        if (txs.isNotEmpty) {
-          await PrinterService.instance.printReceipt(txs.first);
-        }
-      } catch (e) {
-        debugPrint('Cetak struk setelah pembayaran gagal: $e');
-      }
-    }
-
+    final printed = !_printReceipt || await _printLastReceipt();
     if (!mounted) return;
-    Navigator.of(context).pop();
-    await widget.onSuccess();
+    if (!printed) {
+      setState(() {
+        _saving = false;
+        _printFailed = true;
+        _error = _printFailedMessage;
+      });
+      return;
+    }
+    await _finish();
   } catch (e) {
     if (!mounted) return;
     setState(() {
@@ -371,12 +405,15 @@ Container(
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('BATAL')),
+        if (!_paid)
+          TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('BATAL')),
+        if (_printFailed)
+          TextButton(onPressed: _saving ? null : _reprint, child: const Text('CETAK ULANG')),
         ElevatedButton(
-          onPressed: _canPay && !_saving ? _pay : null,
+          onPressed: _paid ? (_saving ? null : _finish) : (_canPay && !_saving ? _pay : null),
           child: _saving
               ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('BAYAR'),
+              : Text(_paid ? 'SELESAI' : 'BAYAR'),
         ),
       ],
     );
