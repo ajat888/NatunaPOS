@@ -98,10 +98,15 @@ mixin LocalDbExpenses {
     bool skipSync = false,
   }) async {
     final db = await database;
-    final values = <String, dynamic>{'id': newId, 'is_synced': 1};
-    if (newItemId != null) values['item_id'] = newItemId;
-    if (newCategoryId != null) values['category_id'] = newCategoryId;
-    await db.update('expenses', values, where: 'id = ?', whereArgs: [oldId]);
+    await db.transaction<void>((txn) async {
+      final rows = await txn.query('expenses',
+          columns: ['is_deleted'], where: 'id = ?', whereArgs: [oldId], limit: 1);
+      final deleted = rows.isNotEmpty && ((rows.first['is_deleted'] as int?) ?? 0) == 1;
+      final values = <String, dynamic>{'id': newId, 'is_synced': deleted ? 0 : 1};
+      if (newItemId != null) values['item_id'] = newItemId;
+      if (newCategoryId != null) values['category_id'] = newCategoryId;
+      await txn.update('expenses', values, where: 'id = ?', whereArgs: [oldId]);
+    });
     if (!skipSync) await WriteNotifier.notify();
   }
 

@@ -2,6 +2,12 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/expense_category.dart';
 import '../../services/write_notifier.dart';
 
+bool _sameExpenseCategoryRow(Map<String, Object?> row, ExpenseCategory snapshot) {
+  return row['name'] == snapshot.name &&
+      ((row['is_stock'] as int?) ?? 0) == (snapshot.isStock ? 1 : 0) &&
+      ((row['is_deleted'] as int?) ?? 0) == (snapshot.isDeleted ? 1 : 0);
+}
+
 mixin LocalDbExpenseCategories {
   Future<Database> get database;
 
@@ -76,9 +82,38 @@ mixin LocalDbExpenseCategories {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> deleteExpenseCategoryLocal(int id, {bool skipSync = false}) async {
+  Future<void> markExpenseCategoryPushed({
+    required ExpenseCategory snapshot,
+    bool skipSync = false,
+  }) async {
     final db = await database;
-    await db.delete('expense_categories', where: 'id = ?', whereArgs: [id]);
+    await db.transaction<void>((txn) async {
+      final rows = await txn.query('expense_categories',
+          where: 'id = ?', whereArgs: [snapshot.id], limit: 1);
+      if (rows.isEmpty || !_sameExpenseCategoryRow(rows.first, snapshot)) return;
+      await txn.update('expense_categories', {'is_synced': 1},
+          where: 'id = ?', whereArgs: [snapshot.id]);
+    });
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
+  Future<void> replaceExpenseCategoryAndCarry({
+    required int oldId,
+    required ExpenseCategory snapshot,
+    required ExpenseCategory newCategory,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('expense_categories',
+          where: 'id = ?', whereArgs: [oldId], limit: 1);
+      final carried = (rows.isNotEmpty && !_sameExpenseCategoryRow(rows.first, snapshot))
+          ? {...rows.first, 'id': newCategory.id, 'is_synced': 0}
+          : newCategory.toDb();
+      await txn.insert('expense_categories', carried,
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.delete('expense_categories', where: 'id = ?', whereArgs: [oldId]);
+    });
     if (!skipSync) await WriteNotifier.notify();
   }
 

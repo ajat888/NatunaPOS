@@ -157,8 +157,7 @@ if (c.id < 0) {
     }
   }
   map[c.id] = newId;
-  await _localDb.deleteExpenseCategoryLocal(c.id, skipSync: true);
-  await _localDb.upsertExpenseCategory(ExpenseCategory.fromJson(response), skipSync: true);
+  await _localDb.replaceExpenseCategoryAndCarry(oldId: c.id, snapshot: c, newCategory: ExpenseCategory.fromJson(response), skipSync: true);
 } else {
           final payload = <String, dynamic>{'name': c.name, 'is_stock': c.isStock};
           final res = await _client
@@ -172,7 +171,7 @@ if (c.id < 0) {
             payload['is_active'] = true;
             await _client.from('expense_categories').insert(payload);
           }
-          await _localDb.upsertExpenseCategory(c.copyWith(isSynced: true), skipSync: true);
+          await _localDb.markExpenseCategoryPushed(snapshot: c, skipSync: true);
         }
       } catch (err) {
         debugPrint('Push expense category ${c.id} failed: $err');
@@ -288,8 +287,7 @@ if (it.id < 0) {
     }
   }
   map[it.id] = newId;
-  await _localDb.deleteExpenseItemLocal(it.id, skipSync: true);
-  await _localDb.upsertExpenseItem(ExpenseItem.fromJson(response), skipSync: true);
+  await _localDb.replaceExpenseItemAndCarry(oldId: it.id, snapshot: it, newItem: ExpenseItem.fromJson(response), skipSync: true);
 } else {
           final payload = <String, dynamic>{
             'category_id': finalCategoryId,
@@ -306,7 +304,7 @@ if (it.id < 0) {
             payload['is_active'] = true;
             await _client.from('expense_items').insert(payload);
           }
-          await _localDb.upsertExpenseItem(it.copyWith(isSynced: true), skipSync: true);
+          await _localDb.markExpenseItemPushed(snapshot: it, skipSync: true);
         }
       } catch (err) {
         debugPrint('Push expense item ${it.id} failed: $err');

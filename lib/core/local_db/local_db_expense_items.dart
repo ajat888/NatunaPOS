@@ -2,6 +2,12 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/expense_item.dart';
 import '../../services/write_notifier.dart';
 
+bool _sameExpenseItemRow(Map<String, Object?> row, ExpenseItem snapshot) {
+  return row['name'] == snapshot.name &&
+      row['category_id'] == snapshot.categoryId &&
+      ((row['is_deleted'] as int?) ?? 0) == (snapshot.isDeleted ? 1 : 0);
+}
+
 mixin LocalDbExpenseItems {
   Future<Database> get database;
 
@@ -89,9 +95,38 @@ mixin LocalDbExpenseItems {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> deleteExpenseItemLocal(int id, {bool skipSync = false}) async {
+  Future<void> markExpenseItemPushed({
+    required ExpenseItem snapshot,
+    bool skipSync = false,
+  }) async {
     final db = await database;
-    await db.delete('expense_items', where: 'id = ?', whereArgs: [id]);
+    await db.transaction<void>((txn) async {
+      final rows = await txn.query('expense_items',
+          where: 'id = ?', whereArgs: [snapshot.id], limit: 1);
+      if (rows.isEmpty || !_sameExpenseItemRow(rows.first, snapshot)) return;
+      await txn.update('expense_items', {'is_synced': 1},
+          where: 'id = ?', whereArgs: [snapshot.id]);
+    });
+    if (!skipSync) await WriteNotifier.notify();
+  }
+
+  Future<void> replaceExpenseItemAndCarry({
+    required int oldId,
+    required ExpenseItem snapshot,
+    required ExpenseItem newItem,
+    bool skipSync = false,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('expense_items',
+          where: 'id = ?', whereArgs: [oldId], limit: 1);
+      final carried = (rows.isNotEmpty && !_sameExpenseItemRow(rows.first, snapshot))
+          ? {...rows.first, 'id': newItem.id, 'is_synced': 0}
+          : newItem.toDb();
+      await txn.insert('expense_items', carried,
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.delete('expense_items', where: 'id = ?', whereArgs: [oldId]);
+    });
     if (!skipSync) await WriteNotifier.notify();
   }
 
