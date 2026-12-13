@@ -126,3 +126,30 @@
 - Verifikasi sesi ini hanya statis. Flutter tidak dijalankan (AI_RULES §14).
 - Repo sempat ditolak proxy saat push. Diselesaikan dengan menambahkan repo ke sesi dengan akses push.
 - Peringatan "repository moved" ke `NatunaPOS` tidak mengubah push.
+
+## Perbaikan jalur edit produk (duplikat dari edit) — 2026-12-13 18:55
+
+**Tujuan:** Mencegah produk yang diedit sebelum sync selesai kehilangan `client_uuid`, yang membuat retry menghasilkan duplikat.
+**Putusan:**
+- Owner menyetujui: ubah `lib/services/supabase_service_data.dart` (fungsi `updateProduct`) dan tambah satu metode di `lib/core/local_db/local_db_products.dart`.
+- Ditolak: memperbaiki lewat `upsertProduct` dengan menambah `clientUuid` dari baris lama. Alasan: harus membaca baris dulu dan rawan race; metode baru yang hanya menyentuh kolom yang diedit lebih sederhana.
+- Perubahan perilaku: `is_deleted` dan `sync_rejected` tetap direset ke 0 (sama seperti replace lama). Hanya `client_uuid` yang kini dipertahankan.
+**Bukti:**
+- Server: id 171 "Natuna Tes 321" dengan `client_uuid` NULL, dibuat dari produk yang sudah ada.
+- Server: id 170 bernama "Natuna Tes 2" saat dibuat, kemudian diubah namanya menjadi "Natuna Tes 23" dan `client_uuid`-nya tetap terisi.
+- Kode lama: `updateProduct` memanggil `upsertProduct` (replace) tanpa `clientUuid`.
+**Belum:**
+- Duplikat di server (id 171) belum dihapus. Keputusan menghapus atau mempertahankan baris ada di owner.
+- Tes manual belum dilakukan: edit produk yang baru dibuat sebelum sync, lalu tutup aplikasi, lalu cek server.
+- Jalur retry setelah gagal di tengah jalan belum diuji.
+**Berkas:**
+- `lib/core/local_db/local_db_products.dart` (diubah, 380 baris, commit `545f7ed`)
+- `lib/services/supabase_service_data.dart` (diubah, 256 baris, commit `545f7ed`)
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Cek hasil CI untuk `545f7ed`.
+2. Owner tes manual: buat produk, edit sebelum sync selesai, tutup aplikasi, cek server; pastikan tidak ada baris baru dengan NULL.
+3. Owner putuskan nasib id 171 di Supabase: hapus atau pertahankan.
+**Catatan:**
+- Verifikasi di sesi ini statis. Flutter tidak dijalankan (AI_RULES §14).
+- Tes kedua di perangkat (edit produk yang sudah synced) belum dilakukan; jalurnya berbeda dan tidak dicakup perubahan ini.
