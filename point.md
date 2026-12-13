@@ -267,3 +267,24 @@
 2. Jika ya, ajukan scope skema dan file sebelum mengedit.
 **Catatan:**
 - Hasil CI dan tes manual berasal dari konfirmasi owner. Daftar tes tidak dicatat per nama.
+
+## P1-06 ditutup, P1-08 dikerjakan — 2026-12-13 20:22
+
+**Tujuan:** Menjalankan persetujuan owner (20:20): P1-06 ditutup tanpa kode, P1-08 dihapus dari kode.
+**Putusan:**
+- P1-06 DITUTUP sebagai tidak terjangkau. Tidak ada jalur edit pengeluaran di `expense_service.dart`. Tanpa perubahan kode.
+- P1-08: metode `clearAllData` dihapus di `lib/core/local_db.dart`, commit `2536ca0`. Pencarian di `lib` dan `test` tidak menemukan pemanggil. Tracker mencatat "caller belum diketahui", dan sekarang sudah dijawab: tidak ada pemanggil.
+- Alasan menghapus: metode ini kode mati. Menghapusnya tidak mengubah perilaku aplikasi.
+- Ditolak: memperbaiki P1-08 dengan memeriksa `countPendingSync` dan mereset watermark. Tidak dilakukan karena tidak ada yang memanggil metodenya.
+**Belum:**
+- Hasil CI untuk `2536ca0`. P1-08 tetap PERLU VERIFIKASI sampai ada.
+- P1-05, P1-07, P1-10: butuh perubahan skema Supabase, menunggu persetujuan owner. Urutan yang disetujui: P1-05 setelah P1-06 dan P1-08.
+**Berkas:**
+- `lib/core/local_db.dart` (diubah, 244 baris, commit `2536ca0`)
+- `BUG_TRACKER.md` (diubah): P1-06 DITUTUP, P1-08 PERLU VERIFIKASI
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:**
+1. Cek CI untuk `2536ca0`.
+2. Ajukan scope untuk P1-05 (RPC di Supabase dan perubahan `_pushTransactions`) sebelum mengedit.
+**Catatan:**
+- `local_db.dart` masih punya satu baris kosong berlebih sebelum penutup kelas. Tidak mengubah perilaku, belum dirapikan.

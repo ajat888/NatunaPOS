@@ -78,7 +78,7 @@
 - Langkah perbaikan minimal: insert header dan item secara atomik (RPC di Supabase).
 
 **P1-06 — Edit pengeluaran dengan ID positif tidak dikirim**
-- Status: TIDAK TERJANGKAU saat ini. Cabang `e.id >= 0` di `pushExpenses` memang menandai synced tanpa push, tetapi tidak ada jalur edit pengeluaran di `expense_service.dart` (hanya buat dan void). Jadi bug ini belum bisa terjadi lewat UI. Perlu diingat jika fitur edit pengeluaran ditambahkan.
+- Status: DITUTUP sebagai tidak terjangkau (persetujuan owner 2026-12-13 20:20). Tidak ada jalur edit pengeluaran di `expense_service.dart` (hanya buat dan void). Cabang `e.id >= 0` di `pushExpenses` memang menandai synced tanpa push. Perlu diperbaiki jika fitur edit pengeluaran ditambahkan.
 - File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushExpenses` (cabang `e.id >= 0` menandai synced tanpa push); `lib/core/local_db/local_db_expenses.dart` → `insertExpense` (`replace`); `lib/models/expense.dart` → `toDb`
 - Penyebab: Jika edit menyimpan `is_synced = 0` pada ID positif, perubahan tidak pernah dikirim.
 - Langkah perbaikan minimal: kirim `update` untuk ID positif yang `is_synced = 0`, dan tandai synced hanya setelah server konfirmasi.
@@ -90,7 +90,7 @@
 - Langkah perbaikan minimal: tambahkan kolom sinkron, push ke tabel server, hitung di `countPendingSync`, dan jangan hapus sebelum tersinkron.
 
 **P1-08 — `clearAllData` menghapus data pending tanpa pengecekan dan tidak mereset watermark**
-- Status: PERLU VERIFIKASI (caller `clearAllData` belum diketahui)
+- Status: PERLU VERIFIKASI. Metode `clearAllData` dihapus di commit `2536ca0` (persetujuan owner 2026-12-13 20:20). Pencarian di `lib` dan `test` tidak menemukan pemanggil. Belum ada hasil CI.
 - File/fungsi: `lib/core/local_db.dart` → `clearAllData`
 - Dampak: Transaksi yang belum terkirim hilang. Data server lama tidak akan ditarik ulang karena watermark sudah melewati.
 - Langkah perbaikan minimal: tolak jika `countPendingSync() > 0`, dan reset watermark saat operasi dilakukan.
