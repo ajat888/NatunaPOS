@@ -87,6 +87,16 @@ mixin LocalDbCategories {
     if (!skipSync) await WriteNotifier.notify();
   }
 
+  Future<int> clearOrphanNegativeCategoryIds({bool skipSync = false}) async {
+    final db = await database;
+    final count = await db.rawUpdate(
+      'UPDATE products SET category_id = NULL, is_synced = 0 '
+      'WHERE category_id < 0 AND category_id NOT IN (SELECT id FROM categories)',
+    );
+    if (!skipSync && count > 0) await WriteNotifier.notify();
+    return count;
+  }
+
   Future<void> replaceCategoryAndRemapProducts({
     required int oldId,
     required Category newCategory,

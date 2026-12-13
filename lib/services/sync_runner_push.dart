@@ -18,6 +18,8 @@ class _SyncPusher {
 
     int failures = 0;
     int productFailures = 0;
+    final orphans = await _localDb.clearOrphanNegativeCategoryIds(skipSync: true);
+    if (orphans > 0) debugPrint('Kategori yatim dikosongkan: $orphans produk');
     productFailures += await _pushDeletedProducts();
     failures += await _pushDeletedCategories();
     final catRes = await _pushCategories(userId);
