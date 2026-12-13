@@ -53,7 +53,8 @@
 - Langkah perbaikan minimal: hapus pending hanya jika snapshot sama dengan kondisi lokal saat ini.
 
 **P1-03 — Pembayaran tercatat dua kali jika BAYAR diulang setelah error pasca-simpan (split bill)**
-- Status: PERLU VERIFIKASI (mekanisme di bawah dikoreksi setelah audit `printReceipt`). Kode perbaikan di commit `658e9c9` (flag `_paid`) dan `294ddbc` (dialog tetap terbuka saat cetak gagal, tombol CETAK ULANG dan SELESAI). Belum ada bukti tes/CI.
+- Status: SELESAI (mekanisme di bawah dikoreksi setelah audit `printReceipt`). Bukti: commit `658e9c9` (flag `_paid`) dan `294ddbc` (dialog tetap terbuka saat cetak gagal, tombol CETAK ULANG dan SELESAI); CI/build hijau; konfirmasi owner 2026-12-13 15:56 bahwa semua tes lolos. Catatan: daftar tes yang dijalankan tidak tercatat terpisah di sini.
+- Sisa risiko (tidak termasuk bug yang ditutup): validasi qty split di database belum ada (lihat di bawah).
 - File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` → `_pay`; `lib/services/supabase_service_data.dart` → `payPartialOpenOrder`; `lib/core/local_db/local_db_transactions_pay.dart` → `payPartialOpenOrderAtomic`
 - Penyebab (koreksi): `PrinterService.printReceipt` tidak pernah melempar error; semua exception di dalamnya ditangkap dan mengembalikan `false`, dan `_pay` mengabaikan nilai itu. Jadi jalur "cetak error → BAYAR aktif lagi" yang ditulis sebelumnya TIDAK terjadi. Jalur yang tersisa: exception setelah transaksi tersimpan dan sebelum dialog tutup (contoh: `getLocalTransactions` gagal), lalu BAYAR aktif lagi. Pembayaran split kedua memakai pilihan lama dan order yang masih punya item, sehingga bisa membuat transaksi baru.
 - Dampak: Penjualan split tercatat dua kali. Pembayaran penuh aman: order dihapus dalam transaksi yang sama, jadi BAYAR kedua gagal dengan "Pesanan tidak ditemukan".
@@ -62,7 +63,7 @@
 - Belum ada: validasi qty split di dalam transaksi database (`payPartialOpenOrderAtomic` mengurangi qty tanpa memeriksa `paidQty <= currentQty`).
 
 **P1-04 — Sinkronisasi macet karena mapping kategori negatif hilang**
-- Status: PERLU VERIFIKASI. Dua perubahan kode: (1) commit `658e9c9`, swap kategori + remap produk dalam satu transaksi SQLite via `replaceCategoryAndRemapProducts`; (2) commit `908a8ad`, repair produk yatim: `clearOrphanNegativeCategoryIds` dipanggil di awal `pushAll`, mengosongkan `category_id` produk yang kategorinya sudah tidak ada di HP. Belum ada bukti tes/CI. FK produk → kategori sudah dikonfirmasi di server.
+- Status: SELESAI. Bukti: (1) commit `658e9c9`, swap kategori + remap produk dalam satu transaksi SQLite via `replaceCategoryAndRemapProducts`; (2) commit `908a8ad`, repair produk yatim `clearOrphanNegativeCategoryIds` di awal `pushAll`; CI/build hijau; konfirmasi owner 2026-12-13 15:56 bahwa semua tes lolos. Catatan: daftar tes tidak tercatat terpisah, dan perangkat yang sudah macet belum dicek satu per satu (tidak ada akses database perangkat). FK produk → kategori sudah dikonfirmasi di server.
 - Keputusan owner (2026-12-13): repair produk yatim disetujui dan dijalankan otomatis. Dampak: produk yang terkena kehilangan pilihan kategori dan harus diisi ulang manual. Jumlahnya tidak diketahui; hanya dicatat di debugPrint.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (cabang negatif, `deleteCategory` lalu `upsertCategory` tidak atomik), `_remapProductCategories` (mapping hanya di memori), `_pushProducts`; `lib/core/local_db/local_db_categories.dart` → `deleteCategory`
 - Penyebab: Jika app dihentikan OS atau remap gagal, produk tetap memegang `category_id` negatif. Insert produk gagal dengan 23503, tidak dianggap permanen, sehingga `run()` terus berhenti sebelum pull.
@@ -178,7 +179,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai |
 |---|---|---|---|
-| P1 | 8 | 8 | 0 |
+| P1 | 8 | 6 | 2 |
 | P2 | 11 | 11 | 0 |
 | P3 | 5 | 5 | 0 |
 
