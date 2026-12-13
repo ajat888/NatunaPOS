@@ -61,3 +61,15 @@
 **Belum:** Owner harus mengonfirmasi opsi (a) sebelum dijalankan otomatis. Perlu juga tahu apakah sync di perangkat macet (tidak ada pull), karena itu gejala yang bisa dicek dari app.
 **Berkas:** tidak ada perubahan kode.
 **Langkah berikutnya:** Jika owner setuju, tulis migrasi satu kali di `LocalDbCategories` yang hanya menyentuh produk yatim, lalu catat jumlah baris yang terkena.
+
+## Repair produk yatim P1-04 dijalankan — 2026-12-13 15:35
+
+**Tujuan:** Membuka sinkronisasi di perangkat yang sudah macet tanpa akses ke database perangkat.
+**Putusan:** User setuju kategori produk yatim dikosongkan otomatis. Sinkronisasi tidak macet kecuali tanpa internet.
+**Berkas:**
+- `lib/core/local_db/local_db_categories.dart` (diubah, method `clearOrphanNegativeCategoryIds`, commit `908a8ad`)
+- `lib/services/sync_runner_push.dart` (diubah, dipanggil di awal `pushAll`, commit `908a8ad`)
+**Belum:**
+- Belum diverifikasi lewat CI.
+- Jumlah produk yang terkena hanya tercatat di debugPrint, tidak tampil di layar.
+**Langkah berikutnya:** Cek hasil GitHub Actions untuk `908a8ad`.
