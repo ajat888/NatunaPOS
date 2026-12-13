@@ -37,10 +37,6 @@ class _SyncPusher {
     return (blocking: failures, products: productFailures + _rejected);
   }
 
-  bool _isFkError(PostgrestException e) =>
-      e.code == '23503' ||
-      e.message.toLowerCase().contains('foreign key');
-
   bool _isPermanentRejection(Object e) => isPermanentSyncRejection(e);
 
   Future<int> _pushDeletedCategories() async {
@@ -413,58 +409,24 @@ class _SyncPusher {
           existingId = ((matches.first as Map)['id'] as num).toInt();
         }
 
-        int serverTxId;
-        if (existingId != null) {
-          serverTxId = existingId;
-          await _client
-              .from('transactions')
-              .update(payload)
-              .eq('id', serverTxId);
-          await _client
-              .from('transaction_items')
-              .delete()
-              .eq('transaction_id', serverTxId);
-        } else {
-          final response = await _client
-              .from('transactions')
-              .insert(payload)
-              .select()
-              .single();
-          serverTxId = (response['id'] as num).toInt();
-        }
-
-        for (final item in tx.items) {
-          final pushProductId =
-              (item.productId != null && item.productId! > 0)
-                  ? item.productId
-                  : null;
-
-          try {
-            await _client.from('transaction_items').insert({
-              'user_id': userId,
-              'transaction_id': serverTxId,
-              'product_id': pushProductId,
-              'product_name': item.productName,
-              'price': item.price,
-              'hpp': item.hpp,
-              'qty': item.qty,
-            });
-          } on PostgrestException catch (e) {
-            if (_isFkError(e) && pushProductId != null) {
-              await _client.from('transaction_items').insert({
-                'user_id': userId,
-                'transaction_id': serverTxId,
-                'product_id': null,
-                'product_name': item.productName,
-                'price': item.price,
-                'hpp': item.hpp,
-                'qty': item.qty,
-              });
-            } else {
-              rethrow;
-            }
-          }
-        }
+        final items = tx.items
+            .map((item) => <String, dynamic>{
+                  'user_id': userId,
+                  'product_id': (item.productId != null && item.productId! > 0)
+                      ? item.productId
+                      : null,
+                  'product_name': item.productName,
+                  'price': item.price,
+                  'hpp': item.hpp,
+                  'qty': item.qty,
+                })
+            .toList();
+        final serverTxId = (await _client.rpc('upsert_transaction_with_items', params: {
+          'p_header': payload,
+          'p_items': items,
+          'p_existing_id': existingId,
+        }) as num)
+            .toInt();
 
         await _localDb.replaceTransactionId(oldId: tx.id, newId: serverTxId, skipSync: true);
         _runner.pushedRows++;
