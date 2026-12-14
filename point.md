@@ -486,3 +486,10 @@
 **Belum:** Owner belum memilih mitigasi untuk celah reinstall-offline. Unique server belum dijalankan.
 **Pilihan yang sedang diajukan:** (a) blokir pembayaran sampai pull transaksi awal selesai, plus unique server sebagai deteksi; (b) ganti ke prefix perangkat.
 **Langkah berikutnya:** Setelah owner memilih, susun scope P2-10 dan SQL unique `(user_id, nota_no)` di `transactions`. Cek dulu duplikat yang sudah ada.
+
+## P2-10: format nota baru dipilih — 2026-12-14 21:30
+
+**Putusan:** Owner memilih format `NTN-YYYYMMDD-ID-NNNN` dengan ID acak sekali saat instalasi (21:25). Alternatif kode tetap yang diketik ditolak karena tidak aman saat reinstall atau dua perangkat.
+**Belum:** (1) Owner belum memutuskan soal Android backup. `AndroidManifest.xml` tidak mengatur `allowBackup`, sehingga default-nya true. SharedPreferences (tempat AppSettings) bisa dipulihkan setelah reinstall, sehingga ID lama kembali dan bentrok lagi. Pilihan: (a) `allowBackup="false"` di manifest, akibatnya pengaturan toko dan MAC printer tidak ikut pulih; (b) backup rules yang mengecualikan file ID, lebih banyak kode. (2) Scope belum disetujui. (3) SQL unique belum dijalankan.
+**Temuan kode:** `nextNotaNo` di `local_db_transactions.dart` (baris ~50-70) membaca prefix `NTN-tanggal-` dan memakai `substring`; format baru akan merusak parsing. `printer_receipt.dart` baris ~103 punya fallback `NTN-$dateFmt-$seq` yang harus ikut diubah. Pencarian lain: `supabase_service_data.dart` (dua pemanggilan `nextNotaNo`), `sync_runner_push.dart` (kirim `nota_no`), `sync_runner_pull.dart` (baca `nota_no`).
+**Langkah berikutnya:** Owner memilih opsi backup. Lalu saya ajukan scope lengkap: ID acak di AppSettings, nextNotaNo baru, fallback struk, SQL unique, dan tes reinstall dengan cloud backup aktif.
