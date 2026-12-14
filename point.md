@@ -415,3 +415,17 @@
 **Berkas:** `BUG_TRACKER.md` (diubah, P1-07 jadi SELESAI), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner memutuskan apakah batas 500 perlu dinaikkan atau diganti pull berbasis watermark (perlu kolom `updated_at` di server). Sampai diputuskan, tidak ada pekerjaan lanjutan untuk P1-07.
 **Catatan:** Remote `origin` sudah pindah ke `https://github.com/ajat888/NatunaPOS.git` (huruf besar). Push berhasil ke URL lama, tetapi origin sebaiknya diperbarui.
+
+## P1-10: scope disetujui — 2026-12-14 13:30
+
+**Tujuan:** Menghapus duplikasi saat retry untuk kategori dan item (P1-10).
+**Putusan:** Owner memilih (1) kerjakan scope penuh, bukan tutup dengan risiko; (2) probe berbasis nama dihapus seluruhnya, diganti `client_uuid`. Pengeluaran sebagai transaksi tetap di luar bug ini.
+**Scope tabel server:** `categories` (kategori produk), `expense_categories`, `expense_items`. Ketiganya dapat kolom `client_uuid` dan unique `(user_id, client_uuid)`.
+**Belum:** SQL server belum dijalankan owner. Kode belum diubah. Migrasi lokal v28 belum dibuat.
+**Berkas (belum disentuh):** `lib/core/local_db.dart` (v28), `lib/core/local_db/local_db_categories.dart`, `local_db_expense_categories.dart`, `local_db_expense_items.dart`, `lib/models/category.dart`, `lib/models/expense_category.dart`, `lib/models/expense_item.dart`, `lib/services/sync_runner_push.dart` (probe kategori produk, baris ~97), `lib/services/sync_runner_expenses_push.dart` (probe kategori dan item, baris ~100, 135, 219, 262), `test/models_test.dart`.
+**Langkah berikutnya:**
+1. Owner menjalankan SQL di Supabase: `alter table categories add column if not exists client_uuid text;` dan sama untuk `expense_categories`, `expense_items`; lalu `create unique index ... on <tabel>(user_id, client_uuid);` untuk ketiganya. Verifikasi tipe `user_id` dulu.
+2. Owner konfirmasi SQL berhasil.
+3. Baru migrasi v28 lokal dan perubahan kode.
+4. Tes manual: buat kategori offline, ubah nama sebelum sync, sync, cek di server hanya satu baris. Ini tidak mereproduksi crash di tengah sync; catat sebagai keterbatasan.
+**Catatan:** Crash di antara insert server dan penandaan lokal tidak bisa direproduksi di HP. Tes manual hanya membuktikan jalur ganti nama tidak menduplikasi.
