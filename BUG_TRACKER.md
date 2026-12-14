@@ -130,7 +130,7 @@
 - Langkah perbaikan minimal: sertakan `is_active: true` pada payload restore.
 
 **P2-04 — Total yang dibayar bisa berbeda dari yang ditampilkan**
-- Status: PERLU VERIFIKASI. Kode sudah diubah (commit menyusul), belum diuji. Total dari UI dikirim sebagai `expectedTotal` dan dibandingkan dengan hasil hitung ulang; beda berarti pembayaran ditolak sebelum penulisan DB.
+- Status: SELESAI (ditutup owner 2026-12-14). Kode pengaman `expectedTotal` tetap dipertahankan di commit `304388d`. Tes tidak bisa dilakukan: bug hanya terpicu jika pesanan berubah dari perangkat lain saat dialog bayar terbuka, dan AI_RULES §17 menetapkan hanya satu perangkat kasir yang menulis transaksi.
 - File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` (total dari snapshot); `lib/services/supabase_service_data.dart` → `payOpenOrder` (hitung ulang diskon dari DB)
 - Langkah perbaikan minimal: kirim total dari UI dan validasi ulang di service; tolak jika berbeda.
 

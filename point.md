@@ -544,3 +544,10 @@
 **Putusan:** P2-10 SELESAI. Bukti: CI `081ef2f` hijau; unique index `transactions_user_nota_no` berhasil dibuat owner (21:11); data menunjukkan ID `XUTTPT` sebelum reinstall dan `T7KZMM` sesudah reinstall, masing-masing dengan nomor urut dari 0001, dan keduanya tersinkron.
 **Belum:** P2-04 belum dikonfirmasi tesnya. Pengaturan toko kosong dan struk tercetak setelah reinstall belum dikonfirmasi tertulis (tidak menghalangi status P2-10).
 **Langkah berikutnya:** Owner mengirim hasil tes P2-04 (perubahan total dari perangkat lain harus menolak pembayaran).
+
+## P2-04 ditutup, P2-10 catatan toko — 2026-12-14 21:20
+
+**Putusan:** Owner menutup P2-04 sebagai SELESAI dengan kode pengaman tetap (commit `304388d`). Alasan: bug hanya terpicu jika pesanan berubah dari perangkat lain, dan AI_RULES §17 menetapkan satu perangkat kasir. Tes tidak bisa dilakukan.
+**Koreksi prioritas:** Sebelumnya P2-04 dinilai tinggi. Itu keliru di model satu perangkat. Catat untuk pertimbangan P2 lain: bug yang butuh penulis kedua tidak prioritas di model ini.
+**Konfirmasi owner:** Pengaturan toko TIDAK kosong setelah reinstall, karena sudah tersimpan di database dan dipulihkan dari server. Yang hilang hanya data lokal (misalnya MAC printer). Struk belum dicoba setelah perubahan nota.
+**Langkah berikutnya:** Owner mencoba mencetak struk dan konfirmasi bahwa nomor nota tampil dengan benar. Setelah itu lanjut ke P2 berikutnya; urutan rekomendasi dicek ulang dengan model satu perangkat.
