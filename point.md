@@ -478,3 +478,11 @@
 **Verifikasi yang sudah dilakukan:** Split bill memakai `virtualOrder` dari item terpilih, jadi total dialog sama dengan total service. Input diskon otomatis di dialog dan service sama (`qtyByProductFromLines`).
 **Langkah berikutnya:** (1) Cek CI untuk commit P2-04. (2) Tes manual: buka pembayaran, lalu tambah atau ubah item dari perangkat lain atau dengan cara lain, lalu tekan BAYAR. Harus muncul pesan "Pesanan berubah sejak pembayaran dibuka" dan tidak ada transaksi baru. (3) Tes normal dan split bill harus tetap berhasil. (4) Setelah lolos, P2-04 jadi SELESAI.
 **Risiko P2-10 yang belum diterima tertulis:** Opsi "format lama + unique server" tidak mencegah dua perangkat offline memakai nomor yang sama. Saat sync, transaksi kedua ditolak oleh unique constraint. Struk sudah tercetak dengan nomor itu, dan transaksi itu bisa tidak pernah masuk ke server. Ini kehilangan data, bukan hanya tampilan. Keputusan ini perlu konfirmasi eksplisit dari owner sebelum SQL dijalankan.
+
+## P2-10: keputusan owner dan celah yang masih ada — 2026-12-14 21:15
+
+**Putusan:** Owner memilih format nota lama, karena kasir hanya satu perangkat. Alternatif prefix perangkat tidak dipilih.
+**Temuan baru:** Satu perangkat tetap bisa bentrok. `nextNotaNo` membaca transaksi lokal. Kalau aplikasi di-reinstall lalu dipakai saat offline, data lokal kosong, nomor mulai dari awal, dan saat sync nomor itu bisa sama dengan nota server dari hari yang sama. Transaksi kedua ditolak unique constraint dan bisa hilang. Pull transaksi memakai watermark, jadi data baru kembali setelah online dan pull selesai.
+**Belum:** Owner belum memilih mitigasi untuk celah reinstall-offline. Unique server belum dijalankan.
+**Pilihan yang sedang diajukan:** (a) blokir pembayaran sampai pull transaksi awal selesai, plus unique server sebagai deteksi; (b) ganti ke prefix perangkat.
+**Langkah berikutnya:** Setelah owner memilih, susun scope P2-10 dan SQL unique `(user_id, nota_no)` di `transactions`. Cek dulu duplikat yang sudah ada.
