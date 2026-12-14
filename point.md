@@ -520,3 +520,15 @@
 **Keputusan turunan:** Nomor urut tidak boleh reset harian, karena tanpa tanggal, `NTN-ID-0001` hari kedua akan bentrok dengan hari pertama. Nomor urut naik terus per instalasi.
 **Belum:** Scope baru belum disetujui. Scope lama (ID per instalasi, `allowBackup=false`, SQL unique setelah cek duplikat) tetap berlaku.
 **Langkah berikutnya:** Setelah persetujuan, ubah `nextNotaNo` menjadi prefix `NTN-<ID>-` tanpa tanggal, dan nomor urut dihitung dari semua nota dengan prefix itu.
+
+## P2-10 kode ditulis (format tanpa tanggal) — 2026-12-14 22:15
+
+**Putusan:** Scope disetujui owner (22:10). Format `NTN-<ID 6 karakter>-NNNN`, nomor urut naik terus per instalasi.
+**Commit:** `081ef2f` (revert dari revert `ccf7b34`, lalu prefix tanpa tanggal). Commit `ccf7b34` dan `4e1adde` tetap di riwayat.
+**Belum:** CI belum dicek. SQL unique belum dijalankan. Tes manual belum dijalankan.
+**Berkas:** `lib/core/local_db/local_db_transactions.dart` (`nextNotaNo(installId)`), `lib/services/supabase_service_data.dart` (dua pemanggilan), `lib/services/app_settings.dart` (`installId()`), `android/app/src/main/AndroidManifest.xml` (`allowBackup=false`), `BUG_TRACKER.md` (P2-10 PERLU VERIFIKASI).
+**Langkah berikutnya:**
+1. Owner: `select user_id, nota_no, count(*) from transactions group by 1, 2 having count(*) > 1;` Kalau kosong, `create unique index if not exists transactions_user_nota_no on public.transactions (user_id, nota_no);`
+2. Cek CI untuk `081ef2f`.
+3. Tes: jual; nomor harus `NTN-<ID>-0001`. Reinstall, jual offline: ID baru, nomor kembali 0001, sync sukses.
+**Catatan:** Nota lama format `NTN-YYYYMMDD-NNNN` tidak bentrok dengan prefix baru. Nomor urut kontinu bisa dicari dengan `LIKE` di SQLite tanpa indeks; untuk volume toko kecil ini diterima.
