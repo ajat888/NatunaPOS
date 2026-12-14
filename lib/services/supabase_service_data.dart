@@ -95,7 +95,7 @@ extension SupabaseServiceData on SupabaseService {
     final subtotal = order.subtotal;
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
-    final notaNo = await _localDb.nextNotaNo(now, await AppSettings.instance.installId());
+    final notaNo = await _localDb.nextNotaNo(now);
     final lines = order.items
         .map((e) => TransactionLine(
               productId: e.productId,
@@ -194,7 +194,7 @@ extension SupabaseServiceData on SupabaseService {
 
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;
-    final notaNo = await _localDb.nextNotaNo(now, await AppSettings.instance.installId());
+    final notaNo = await _localDb.nextNotaNo(now);
 
     await _localDb.payPartialOpenOrderAtomic(
       transactionId: transactionId,
