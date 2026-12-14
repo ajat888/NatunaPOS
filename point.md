@@ -407,3 +407,11 @@
 3. Tes reinstall: riwayat void harus kembali setelah login.
 4. Jika lolos, owner mengubah P1-07 jadi SELESAI dengan bukti commit dan hasil tes.
 **Catatan:** Policy Supabase dibuat dengan pola `users_own_data` dari `open_orders` (`for all to authenticated`, `auth.uid() = user_id`). RLS aktif. Tanpa policy, semua push ditolak.
+
+## P1-07 selesai — 2026-12-14 13:10
+
+**Putusan:** P1-07 ditandai SELESAI (konfirmasi owner 2026-12-14). Bukti: commit `c7181e4`, CI hijau, query duplikat `client_uuid` di Supabase kosong, dan riwayat void kembali setelah reinstall.
+**Belum:** Pull hanya mengambil 500 void terbaru. Void yang lebih lama dari itu tidak kembali setelah reinstall. Keputusan untuk mengatasinya belum diambil; ini bukan bagian P1-07.
+**Berkas:** `BUG_TRACKER.md` (diubah, P1-07 jadi SELESAI), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner memutuskan apakah batas 500 perlu dinaikkan atau diganti pull berbasis watermark (perlu kolom `updated_at` di server). Sampai diputuskan, tidak ada pekerjaan lanjutan untuk P1-07.
+**Catatan:** Remote `origin` sudah pindah ke `https://github.com/ajat888/NatunaPOS.git` (huruf besar). Push berhasil ke URL lama, tetapi origin sebaiknya diperbarui.
