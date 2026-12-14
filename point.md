@@ -557,3 +557,11 @@
 **Bukti:** Owner mencetak struk: `No. Nota: NTN-JMJXDL-0001`, tampil benar. Format baru berfungsi di printer.
 **Status:** P2-10 tetap SELESAI. Tidak ada pekerjaan lanjutan untuk P2-10.
 **Langkah berikutnya:** Susun ulang urutan P2 sesuai model satu perangkat (AI_RULES §17).
+
+## P2-02 scope diajukan — 2026-12-14 21:35
+
+**Masalah:** `_pushVoidedTransactions` (`lib/services/sync_runner_voids.dart`) mengirim `update ... eq('id', tx.id)` tanpa `.select()`. Kalau baris tidak ada di server, update tidak mengembalikan error, jadi void ditandai sinkron padahal server tidak berubah.
+**Perubahan yang diusulkan:** tambah `.select()`. Jika hasil kosong, anggap gagal: tetap `is_synced = 0` dan tercatat di debugPrint.
+**Keputusan yang dibutuhkan owner:** Kalau baris server hilang, apakah void tetap diulang sampai berhasil (sticky, akan terus gagal dan memengaruhi sync) atau ditandai ditolak (`sync_rejected`, tidak terlihat sampai P2-11)?
+**Tes manual yang mungkin dilakukan di satu perangkat:** void satu transaksi saat offline, lalu di Supabase hapus baris transaksi itu, lalu sync. Sebelum perbaikan: void tampak sinkron. Sesudah: sync harus menunjukkan kegagalan dan void tetap belum sinkron.
+**Berkas:** `lib/services/sync_runner_voids.dart` (satu fungsi). Tidak ada SQL.
