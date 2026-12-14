@@ -532,3 +532,9 @@
 2. Cek CI untuk `081ef2f`.
 3. Tes: jual; nomor harus `NTN-<ID>-0001`. Reinstall, jual offline: ID baru, nomor kembali 0001, sync sukses.
 **Catatan:** Nota lama format `NTN-YYYYMMDD-NNNN` tidak bentrok dengan prefix baru. Nomor urut kontinu bisa dicari dengan `LIKE` di SQLite tanpa indeks; untuk volume toko kecil ini diterima.
+
+## P2-10 bukti dari data — 2026-12-14 21:10
+
+**Bukti:** CI `081ef2f` hijau (konfirmasi owner). Di server terlihat `NTN-XUTTPT-0001/0002` dan `NTN-T7KZMM-0001/0002`: dua ID berbeda, masing-masing mulai 0001, sesuai harapan setelah reinstall. Cek duplikat nota non-null: tidak ada baris ganda (hanya 84 baris `nota_no` NULL dari transaksi lama, dan unique index mengizinkan NULL ganda).
+**Belum:** SQL unique `(user_id, nota_no)` belum dijalankan. Konfirmasi eksplisit owner bahwa tes reinstall (ID baru, sync sukses, pengaturan kosong) lolos belum diterima dalam bentuk tertulis. Hasil tes P2-04 juga belum dikonfirmasi.
+**Langkah berikutnya:** Owner menjalankan `create unique index if not exists transactions_user_nota_no on public.transactions (user_id, nota_no);` lalu konfirmasi hasil tes reinstall dan P2-04.
