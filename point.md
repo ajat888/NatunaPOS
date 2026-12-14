@@ -565,3 +565,13 @@
 **Keputusan yang dibutuhkan owner:** Kalau baris server hilang, apakah void tetap diulang sampai berhasil (sticky, akan terus gagal dan memengaruhi sync) atau ditandai ditolak (`sync_rejected`, tidak terlihat sampai P2-11)?
 **Tes manual yang mungkin dilakukan di satu perangkat:** void satu transaksi saat offline, lalu di Supabase hapus baris transaksi itu, lalu sync. Sebelum perbaikan: void tampak sinkron. Sesudah: sync harus menunjukkan kegagalan dan void tetap belum sinkron.
 **Berkas:** `lib/services/sync_runner_voids.dart` (satu fungsi). Tidak ada SQL.
+
+## P2-02 kode ditulis — 2026-12-14 21:45
+
+**Putusan:** Owner memilih: baris server hilang diulang sampai berhasil (bukan ditandai ditolak).
+**Berkas (diubah):** `lib/services/sync_runner_voids.dart` (commit `c33e608`). `BUG_TRACKER.md` (P2-02 PERLU VERIFIKASI).
+**Belum:** CI belum dicek. Tes manual belum dilakukan.
+**Langkah berikutnya:**
+1. Cek CI untuk `c33e608`.
+2. Tes: void satu transaksi saat offline. Di Supabase: `delete from transactions where id = <id transaksi>;`. Lalu sync. Harapannya: sync menunjukkan kegagalan dan void tetap belum sinkron (cek di debugPrint atau status sync).
+3. Pulihkan baris itu atau abaikan karena test. Setelah lolos, P2-02 jadi SELESAI.
