@@ -494,6 +494,19 @@
 **Temuan kode:** `nextNotaNo` di `local_db_transactions.dart` (baris ~50-70) membaca prefix `NTN-tanggal-` dan memakai `substring`; format baru akan merusak parsing. `printer_receipt.dart` baris ~103 punya fallback `NTN-$dateFmt-$seq` yang harus ikut diubah. Pencarian lain: `supabase_service_data.dart` (dua pemanggilan `nextNotaNo`), `sync_runner_push.dart` (kirim `nota_no`), `sync_runner_pull.dart` (baca `nota_no`).
 **Langkah berikutnya:** Owner memilih opsi backup. Lalu saya ajukan scope lengkap: ID acak di AppSettings, nextNotaNo baru, fallback struk, SQL unique, dan tes reinstall dengan cloud backup aktif.
 
+## P2-10 kode ditulis — 2026-12-14 21:50
+
+**Putusan:** Scope disetujui owner (21:45). Format `NTN-YYYYMMDD-<ID>-NNNN`, ID acak 6 karakter per instalasi, `allowBackup=false`.
+**Belum:** CI belum dicek. SQL unique belum dijalankan. Tes manual belum dijalankan.
+**Berkas (diubah):** `lib/services/app_settings.dart` (`installId()`, kunci `natunapos_install_id`), `lib/core/local_db/local_db_transactions.dart` (`nextNotaNo(day, installId)`), `lib/services/supabase_service_data.dart` (dua pemanggilan), `android/app/src/main/AndroidManifest.xml` (`allowBackup="false"`), `BUG_TRACKER.md` (P2-10 jadi PERLU VERIFIKASI).
+**Belum disentuh:** `printer_receipt.dart` fallback sengaja dibiarkan (hanya untuk transaksi lama tanpa nomor).
+**Langkah berikutnya:**
+1. Owner jalankan `select user_id, nota_no, count(*) from transactions group by 1, 2 having count(*) > 1;`. Kalau kosong, jalankan `create unique index if not exists transactions_user_nota_no on public.transactions (user_id, nota_no);`. Kalau tidak kosong, berhenti dan kirim hasilnya.
+2. Cek CI untuk commit P2-10.
+3. Tes manual: (a) jual satu pesanan, nomor harus `NTN-...-<ID>-0001`; (b) uninstall, install ulang, jual saat offline, ID harus berbeda dan nomor 0001; (c) sync, kedua transaksi masuk server; (d) pengaturan toko kosong setelah reinstall (diharapkan).
+4. Jika lolos, P2-10 jadi SELESAI.
+**Catatan:** Tidak ada test unit untuk `installId` dan `nextNotaNo` karena butuh SharedPreferences dan SQLite. Verifikasi hanya lewat CI dan tes manual.
+
 ## P2-10 format dibatalkan — 2026-12-14 21:55
 
 **Putusan:** Owner membatalkan format `NTN-YYYYMMDD-<ID>-NNNN` dan mengusulkan `NTN-<kode acak 6 karakter>`. Commit `b471d93` sudah di-revert dengan `ccf7b34`. Status P2-10 di tracker kembali TERKONFIRMASI.

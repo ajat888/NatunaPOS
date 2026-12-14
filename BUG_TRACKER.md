@@ -160,7 +160,7 @@
 - Langkah perbaikan minimal: validasi item order di dalam transaksi sebelum menghapus.
 
 **P2-10 — Nomor nota dibuat di luar transaksi dan tidak dijamin unik di server**
-- Status: TERKONFIRMASI (kode dan skema). Data server: 0 nota ganda saat ini.
+- Status: PERLU VERIFIKASI. Kode sudah diubah (commit menyusul), belum diuji. Format nota baru `NTN-<ID 6 karakter>-NNNN` (tanpa tanggal, nomor urut naik terus per instalasi), ID acak per instalasi, `allowBackup=false`. SQL unique `(user_id, nota_no)` belum dijalankan (menunggu cek duplikat owner). Data server saat ini: 0 nota ganda.
 - File/fungsi: `lib/core/local_db/local_db_transactions.dart` → `nextNotaNo`; `lib/services/supabase_service_data.dart` → `payOpenOrder`, `payPartialOpenOrder`
 - Langkah perbaikan minimal: buat dan insert nota dalam satu transaksi SQLite; tambahkan unique `(user_id, nota_no)` di server.
 

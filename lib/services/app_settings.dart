@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'auto_sync_scheduler.dart';
@@ -26,6 +28,29 @@ class AppSettings {
   static const String _kLastCleanupTime = 'natunapos_last_cleanup_time';
   static const String _kLastTxPullTime = 'natunapos_last_tx_pull_time';
   String? _lastTxPullTime;
+
+  static const String _kInstallId = 'natunapos_install_id';
+  static const String _installIdChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  String? _installIdCache;
+
+  /// Kode acak 6 karakter per instalasi, dipakai di nomor nota.
+  /// Reinstall menghapus SharedPreferences (allowBackup=false), jadi ID baru dibuat.
+  Future<String> installId() async {
+    final cached = _installIdCache;
+    if (cached != null) return cached;
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString(_kInstallId);
+    if (id == null || id.length != 6) {
+      final rnd = Random.secure();
+      id = List.generate(
+        6,
+        (_) => _installIdChars[rnd.nextInt(_installIdChars.length)],
+      ).join();
+      await prefs.setString(_kInstallId, id);
+    }
+    _installIdCache = id;
+    return id;
+  }
   
   final ValueNotifier<String> storeName = ValueNotifier('');
   final ValueNotifier<String> storeSubtitle = ValueNotifier('');

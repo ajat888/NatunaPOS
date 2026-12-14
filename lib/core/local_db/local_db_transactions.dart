@@ -47,12 +47,11 @@ mixin LocalDbTransactions {
     await db.execute('CREATE INDEX idx_tx_created ON transactions(created_at)');
   }
 
-  Future<String> nextNotaNo(DateTime day) async {
+  /// Nomor nota: NTN-<installId>-NNNN. Nomor urut naik terus per instalasi
+  /// (tanpa tanggal), jadi tidak bentrok antar hari.
+  Future<String> nextNotaNo(String installId) async {
     final db = await database;
-    final ymd = '${day.year.toString().padLeft(4, '0')}'
-        '${day.month.toString().padLeft(2, '0')}'
-        '${day.day.toString().padLeft(2, '0')}';
-    final prefix = 'NTN-$ymd-';
+    final prefix = 'NTN-$installId-';
     final rows = await db.rawQuery(
       'SELECT nota_no FROM transactions WHERE nota_no LIKE ?',
       ['$prefix%'],
