@@ -500,3 +500,10 @@
 **Belum:** Owner belum memilih apakah nomor urut tetap dipakai.
 **Risiko kode acak tanpa nomor urut:** dengan 6 karakter alfanumerik ada sekitar 2,2 miliar kemungkinan. Peluang tabrakan sekitar 2% untuk 10.000 transaksi dan sekitar 230% (kira-kira 2 tabrakan diharapkan) untuk 100.000 transaksi. Tabrakan berarti unique server menolak transaksi. Dengan 8 karakter, 100.000 transaksi masih sekitar 0,2%.
 **Langkah berikutnya:** Owner memilih (a) kode acak per instalasi + nomor urut, yang risikonya paling kecil, atau (b) kode acak per transaksi, dengan risiko di atas.
+
+## P2-10 format dipilih: kode per instalasi + nomor urut — 2026-12-14 22:00
+
+**Putusan:** Owner memilih kode acak per instalasi + nomor urut. Format yang diusulkan: `NTN-<ID 6 karakter>-NNNN`, tanpa tanggal.
+**Keputusan turunan:** Nomor urut tidak boleh reset harian, karena tanpa tanggal, `NTN-ID-0001` hari kedua akan bentrok dengan hari pertama. Nomor urut naik terus per instalasi.
+**Belum:** Scope baru belum disetujui. Scope lama (ID per instalasi, `allowBackup=false`, SQL unique setelah cek duplikat) tetap berlaku.
+**Langkah berikutnya:** Setelah persetujuan, ubah `nextNotaNo` menjadi prefix `NTN-<ID>-` tanpa tanggal, dan nomor urut dihitung dari semua nota dengan prefix itu.
