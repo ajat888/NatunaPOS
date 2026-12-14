@@ -87,6 +87,7 @@ extension SupabaseServiceData on SupabaseService {
     required int discountValue,
     required double taxRate,
     required String paymentMethod,
+    int? expectedTotal,
 }) async {
     final order = await _localDb.getOpenOrder(orderKey);
     if (order == null) throw Exception('Pesanan tidak ditemukan');
@@ -114,6 +115,10 @@ extension SupabaseServiceData on SupabaseService {
     final dasarPajak = subtotal - autoDiscount - manualDiscount;
     final taxAmount = taxRate > 0 ? (dasarPajak * taxRate / 100).round() : 0;
     final grandTotal = dasarPajak + taxAmount;
+    if (expectedTotal != null && expectedTotal != grandTotal) {
+      throw Exception(
+          'Pesanan berubah sejak pembayaran dibuka (total $grandTotal, bukan $expectedTotal). Tutup pembayaran dan buka ulang.');
+    }
 
     await _localDb.payOpenOrderAtomic(
       transactionId: transactionId,
@@ -148,6 +153,7 @@ extension SupabaseServiceData on SupabaseService {
     required int discountValue,
     required double taxRate,
     required String paymentMethod,
+    int? expectedTotal,
 }) async {
     final order = await _localDb.getOpenOrder(orderKey);
     if (order == null) throw Exception('Pesanan tidak ditemukan');
@@ -181,6 +187,10 @@ extension SupabaseServiceData on SupabaseService {
     final dasarPajak = subtotal - autoDiscount - manualDiscount;
     final taxAmount = taxRate > 0 ? (dasarPajak * taxRate / 100).round() : 0;
     final grandTotal = dasarPajak + taxAmount;
+    if (expectedTotal != null && expectedTotal != grandTotal) {
+      throw Exception(
+          'Pesanan berubah sejak pembayaran dibuka (total $grandTotal, bukan $expectedTotal). Tutup pembayaran dan buka ulang.');
+    }
 
     final now = DateTime.now();
     final transactionId = -now.toUtc().microsecondsSinceEpoch;

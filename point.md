@@ -469,3 +469,12 @@
 **Temuan P2-04:** `pos_payment_dialog.dart` menghitung `_grandTotal` dari snapshot `widget.order` dan `_auto`. `supabase_service_data.dart` `payOpenOrder` dan `payPartialOpenOrder` menghitung ulang dari DB. Kalau pesanan berubah antara dialog dibuka dan BAYAR ditekan, total tersimpan berbeda dari total yang dilihat kasir. `cashReceived` dan `changeAmount` dari UI tidak divalidasi terhadap total baru.
 **Temuan P2-10:** `nextNotaNo` hanya membaca transaksi lokal di perangkat. Dua perangkat offline bisa menghasilkan nomor yang sama. Unique di server hanya mendeteksi, belum mencegah. Struk yang sudah tercetak tidak bisa diubah. Pilihan format nota adalah keputusan bisnis.
 **Langkah berikutnya:** Setelah owner menyetujui scope P2-04, kirim total UI dan subtotal ke service, hitung ulang, dan tolak jika berbeda tanpa menulis apa pun ke DB. Setelah owner memutuskan strategi nota, susun scope P2-10 dan SQL unique index.
+
+## P2-04 kode ditulis — 2026-12-14 21:05
+
+**Putusan:** Owner menyetujui scope P2-04 (20:45). Owner juga memilih P2-10 dengan format nota lama + unique server (20:45).
+**Belum:** CI belum dicek untuk commit P2-04. Tes manual belum dijalankan. Risiko P2-10 (lihat di bawah) belum diterima secara tertulis oleh owner.
+**Berkas (diubah):** `lib/services/supabase_service_data.dart` (`payOpenOrder` dan `payPartialOpenOrder`: parameter `expectedTotal`, cek sebelum penulisan DB), `lib/screens/pos/pos_payment_dialog.dart` (kirim `_grandTotal`), `BUG_TRACKER.md` (P2-04 jadi PERLU VERIFIKASI).
+**Verifikasi yang sudah dilakukan:** Split bill memakai `virtualOrder` dari item terpilih, jadi total dialog sama dengan total service. Input diskon otomatis di dialog dan service sama (`qtyByProductFromLines`).
+**Langkah berikutnya:** (1) Cek CI untuk commit P2-04. (2) Tes manual: buka pembayaran, lalu tambah atau ubah item dari perangkat lain atau dengan cara lain, lalu tekan BAYAR. Harus muncul pesan "Pesanan berubah sejak pembayaran dibuka" dan tidak ada transaksi baru. (3) Tes normal dan split bill harus tetap berhasil. (4) Setelah lolos, P2-04 jadi SELESAI.
+**Risiko P2-10 yang belum diterima tertulis:** Opsi "format lama + unique server" tidak mencegah dua perangkat offline memakai nomor yang sama. Saat sync, transaksi kedua ditolak oleh unique constraint. Struk sudah tercetak dengan nomor itu, dan transaksi itu bisa tidak pernah masuk ke server. Ini kehilangan data, bukan hanya tampilan. Keputusan ini perlu konfirmasi eksplisit dari owner sebelum SQL dijalankan.

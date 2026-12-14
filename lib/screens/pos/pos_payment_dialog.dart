@@ -191,6 +191,7 @@ Future<void> _pay() async {
         discountValue: _discountValue,
         taxRate: _applyTax ? _taxRate : 0,
         paymentMethod: _paymentMethod,
+        expectedTotal: _grandTotal,
       );
     } else {
       await widget.service.payOpenOrder(
@@ -202,6 +203,7 @@ Future<void> _pay() async {
         discountValue: _discountValue,
         taxRate: _applyTax ? _taxRate : 0,
         paymentMethod: _paymentMethod,
+        expectedTotal: _grandTotal,
       );
     }
 

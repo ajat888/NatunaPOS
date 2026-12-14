@@ -130,7 +130,7 @@
 - Langkah perbaikan minimal: sertakan `is_active: true` pada payload restore.
 
 **P2-04 — Total yang dibayar bisa berbeda dari yang ditampilkan**
-- Status: TERKONFIRMASI (kode)
+- Status: PERLU VERIFIKASI. Kode sudah diubah (commit menyusul), belum diuji. Total dari UI dikirim sebagai `expectedTotal` dan dibandingkan dengan hasil hitung ulang; beda berarti pembayaran ditolak sebelum penulisan DB.
 - File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` (total dari snapshot); `lib/services/supabase_service_data.dart` → `payOpenOrder` (hitung ulang diskon dari DB)
 - Langkah perbaikan minimal: kirim total dari UI dan validasi ulang di service; tolak jika berbeda.
 
