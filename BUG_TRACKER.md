@@ -160,7 +160,7 @@
 - Langkah perbaikan minimal: validasi item order di dalam transaksi sebelum menghapus.
 
 **P2-10 — Nomor nota dibuat di luar transaksi dan tidak dijamin unik di server**
-- Status: PERLU VERIFIKASI (sebagian). CI hijau untuk `081ef2f`. Format `NTN-<ID>-NNNN` sudah terlihat di data server: `NTN-XUTTPT-0001/0002` dan `NTN-T7KZMM-0001/0002` (dua ID berbeda, masing-masing mulai dari 0001). Cek duplikat nota non-null: tidak ada. SQL unique `(user_id, nota_no)` belum dijalankan. Status SELESAI menunggu SQL unique dan konfirmasi tes reinstall.
+- Status: SELESAI. Bukti: commit `081ef2f` (CI hijau); unique index `transactions_user_nota_no` dibuat owner 2026-12-14 21:11 (Success); data server: `NTN-XUTTPT-0001/0002` sebelum reinstall dan `NTN-T7KZMM-0001/0002` sesudah reinstall, keduanya tersinkron tanpa penolakan.
 - File/fungsi: `lib/core/local_db/local_db_transactions.dart` → `nextNotaNo`; `lib/services/supabase_service_data.dart` → `payOpenOrder`, `payPartialOpenOrder`
 - Langkah perbaikan minimal: buat dan insert nota dalam satu transaksi SQLite; tambahkan unique `(user_id, nota_no)` di server.
 

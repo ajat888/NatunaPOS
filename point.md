@@ -538,3 +538,9 @@
 **Bukti:** CI `081ef2f` hijau (konfirmasi owner). Di server terlihat `NTN-XUTTPT-0001/0002` dan `NTN-T7KZMM-0001/0002`: dua ID berbeda, masing-masing mulai 0001, sesuai harapan setelah reinstall. Cek duplikat nota non-null: tidak ada baris ganda (hanya 84 baris `nota_no` NULL dari transaksi lama, dan unique index mengizinkan NULL ganda).
 **Belum:** SQL unique `(user_id, nota_no)` belum dijalankan. Konfirmasi eksplisit owner bahwa tes reinstall (ID baru, sync sukses, pengaturan kosong) lolos belum diterima dalam bentuk tertulis. Hasil tes P2-04 juga belum dikonfirmasi.
 **Langkah berikutnya:** Owner menjalankan `create unique index if not exists transactions_user_nota_no on public.transactions (user_id, nota_no);` lalu konfirmasi hasil tes reinstall dan P2-04.
+
+## P2-10 SELESAI — 2026-12-14 21:12
+
+**Putusan:** P2-10 SELESAI. Bukti: CI `081ef2f` hijau; unique index `transactions_user_nota_no` berhasil dibuat owner (21:11); data menunjukkan ID `XUTTPT` sebelum reinstall dan `T7KZMM` sesudah reinstall, masing-masing dengan nomor urut dari 0001, dan keduanya tersinkron.
+**Belum:** P2-04 belum dikonfirmasi tesnya. Pengaturan toko kosong dan struk tercetak setelah reinstall belum dikonfirmasi tertulis (tidak menghalangi status P2-10).
+**Langkah berikutnya:** Owner mengirim hasil tes P2-04 (perubahan total dari perangkat lain harus menolak pembayaran).
