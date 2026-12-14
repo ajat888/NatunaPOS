@@ -92,13 +92,19 @@ class _SyncExpensesPusher {
     for (final c in unsynced) {
       try {
 if (c.id < 0) {
+  final uuid = c.clientUuid;
+  if (uuid == null) {
+    debugPrint('Expense category ${c.id} tanpa client_uuid, dilewati');
+    failures++;
+    continue;
+  }
   int? existingId;
   try {
     final probe = await _client
         .from('expense_categories')
         .select('id')
         .eq('user_id', userId)
-        .eq('name', c.name)
+        .eq('client_uuid', uuid)
         .limit(1);
     if (probe.isNotEmpty) {
       existingId = (probe.first['id'] as num).toInt();
@@ -122,7 +128,7 @@ if (c.id < 0) {
     try {
       response = await _client
           .from('expense_categories')
-          .insert({'user_id': userId, 'name': c.name, 'is_active': true, 'is_stock': c.isStock})
+          .insert({'user_id': userId, 'client_uuid': uuid, 'name': c.name, 'is_active': true, 'is_stock': c.isStock})
           .select()
           .single();
       newId = (response['id'] as num).toInt();
@@ -133,7 +139,7 @@ if (c.id < 0) {
             .from('expense_categories')
             .select('id')
             .eq('user_id', userId)
-            .eq('name', c.name)
+            .eq('client_uuid', uuid)
             .limit(1);
         if (reProbe.isNotEmpty) {
           recoveredId = (reProbe.first['id'] as num).toInt();
@@ -157,7 +163,7 @@ if (c.id < 0) {
     }
   }
   map[c.id] = newId;
-  await _localDb.replaceExpenseCategoryAndCarry(oldId: c.id, snapshot: c, newCategory: ExpenseCategory.fromJson(response), skipSync: true);
+  await _localDb.replaceExpenseCategoryAndCarry(oldId: c.id, snapshot: c, newCategory: ExpenseCategory.fromJson(response).copyWith(clientUuid: uuid), skipSync: true);
 } else {
           final payload = <String, dynamic>{'name': c.name, 'is_stock': c.isStock};
           final res = await _client
@@ -211,14 +217,19 @@ if (c.id < 0) {
         }
 
 if (it.id < 0) {
+  final uuid = it.clientUuid;
+  if (uuid == null) {
+    debugPrint('Expense item ${it.id} tanpa client_uuid, dilewati');
+    failures++;
+    continue;
+  }
   int? existingId;
   try {
     final probe = await _client
         .from('expense_items')
         .select('id')
         .eq('user_id', userId)
-        .eq('category_id', finalCategoryId)
-        .eq('name', it.name)
+        .eq('client_uuid', uuid)
         .limit(1);
     if (probe.isNotEmpty) {
       existingId = (probe.first['id'] as num).toInt();
@@ -246,6 +257,7 @@ if (it.id < 0) {
           .from('expense_items')
           .insert({
             'user_id': userId,
+            'client_uuid': uuid,
             'category_id': finalCategoryId,
             'name': it.name,
             'is_active': true,
@@ -260,8 +272,7 @@ if (it.id < 0) {
             .from('expense_items')
             .select('id')
             .eq('user_id', userId)
-            .eq('category_id', finalCategoryId)
-            .eq('name', it.name)
+            .eq('client_uuid', uuid)
             .limit(1);
         if (reProbe.isNotEmpty) {
           recoveredId = (reProbe.first['id'] as num).toInt();
@@ -287,7 +298,7 @@ if (it.id < 0) {
     }
   }
   map[it.id] = newId;
-  await _localDb.replaceExpenseItemAndCarry(oldId: it.id, snapshot: it, newItem: ExpenseItem.fromJson(response), skipSync: true);
+  await _localDb.replaceExpenseItemAndCarry(oldId: it.id, snapshot: it, newItem: ExpenseItem.fromJson(response).copyWith(clientUuid: uuid), skipSync: true);
 } else {
           final payload = <String, dynamic>{
             'category_id': finalCategoryId,

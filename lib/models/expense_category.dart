@@ -4,6 +4,7 @@ class ExpenseCategory {
   final bool isSynced;
   final bool isDeleted;
   final bool isStock;
+  final String? clientUuid;
 
   ExpenseCategory({
     required this.id,
@@ -11,6 +12,7 @@ class ExpenseCategory {
     this.isSynced = true,
     this.isDeleted = false,
     this.isStock = false,
+    this.clientUuid,
   });
 
   factory ExpenseCategory.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class ExpenseCategory {
       isSynced: (map['is_synced'] as int? ?? 1) == 1,
       isDeleted: (map['is_deleted'] as int? ?? 0) == 1,
       isStock: (map['is_stock'] as int? ?? 0) == 1,
+      clientUuid: map['client_uuid'] as String?,
     );
   }
 
@@ -41,6 +44,7 @@ class ExpenseCategory {
       'is_synced': isSynced ? 1 : 0,
       'is_deleted': isDeleted ? 1 : 0,
       'is_stock': isStock ? 1 : 0,
+      'client_uuid': clientUuid,
     };
   }
 
@@ -52,6 +56,7 @@ class ExpenseCategory {
     Object? isSynced = _sentinel,
     Object? isDeleted = _sentinel,
     Object? isStock = _sentinel,
+    Object? clientUuid = _sentinel,
   }) {
     return ExpenseCategory(
       id: identical(id, _sentinel) ? this.id : id as int,
@@ -59,6 +64,7 @@ class ExpenseCategory {
       isSynced: identical(isSynced, _sentinel) ? this.isSynced : isSynced as bool,
       isDeleted: identical(isDeleted, _sentinel) ? this.isDeleted : isDeleted as bool,
       isStock: identical(isStock, _sentinel) ? this.isStock : isStock as bool,
+      clientUuid: identical(clientUuid, _sentinel) ? this.clientUuid : clientUuid as String?,
     );
   }
 

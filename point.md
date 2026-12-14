@@ -429,3 +429,27 @@
 3. Baru migrasi v28 lokal dan perubahan kode.
 4. Tes manual: buat kategori offline, ubah nama sebelum sync, sync, cek di server hanya satu baris. Ini tidak mereproduksi crash di tengah sync; catat sebagai keterbatasan.
 **Catatan:** Crash di antara insert server dan penandaan lokal tidak bisa direproduksi di HP. Tes manual hanya membuktikan jalur ganti nama tidak menduplikasi.
+
+## P1-10 kode ditulis — 2026-12-14 13:55
+
+**Putusan:** Scope penuh, probe nama dihapus (owner, 2026-12-14). SQL server sudah dijalankan owner dan berhasil (`Success. No rows returned`).
+**Belum:** CI belum dicek. Tes manual belum dijalankan. Status tetap PERLU VERIFIKASI sampai ada bukti.
+**Berkas (diubah):**
+- `lib/core/local_db/local_db_client_uuid.dart` (dibuat): `addClientUuidColumns` (migrasi dan backfill), `resolveClientUuid` (upsert membawa UUID dari baris yang ada).
+- `lib/core/local_db.dart`: versi 28, panggilan di `_createDB` dan `_upgradeDB`.
+- `lib/core/local_db/local_db_categories.dart`, `local_db_expense_categories.dart`, `local_db_expense_items.dart`: upsert memakai `resolveClientUuid`.
+- `lib/models/category.dart`, `expense_category.dart`, `expense_item.dart`: field `clientUuid` (opsional), `fromDb`, `toDb`, `copyWith`.
+- `lib/services/sync_runner_push.dart` (kategori produk): probe `client_uuid`, insert menyertakan UUID, swap membawa UUID.
+- `lib/services/sync_runner_expenses_push.dart` (kategori dan item pengeluaran): probe `client_uuid` di probe awal dan recovery, insert menyertakan UUID, swap membawa UUID.
+- `test/models_test.dart`: tes round trip `clientUuid` dan `copyWith`.
+- `BUG_TRACKER.md`: P1-10 jadi PERLU VERIFIKASI.
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini.
+2. Tes manual A: buat kategori produk baru offline, ubah namanya, sync. Di Supabase: `select client_uuid, name from categories where client_uuid is not null order by id desc limit 5;` harus satu baris per kategori.
+3. Tes manual B: sama untuk kategori pengeluaran dan item pengeluaran.
+4. Tes manual C: buka aplikasi dengan versi lama terpasang lalu update. Migrasi v28 harus berjalan tanpa error dan data lama tetap ada.
+5. Jika lolos, owner mengubah P1-10 jadi SELESAI dengan bukti commit dan tes.
+**Catatan:**
+- Crash di antara insert server dan penandaan lokal tidak bisa direproduksi di HP. Tes A hanya membuktikan jalur ganti nama tidak menduplikasi.
+- Kode tidak bisa dikompilasi di sandbox. Error compile kemungkinan ada dan akan terlihat di CI.
+- Probe kategori produk sebelumnya menelan error probe dan tetap insert. Sekarang aman karena UNIQUE `(user_id, client_uuid)`: insert duplikat gagal, dan sync berikutnya memakai probe UUID.

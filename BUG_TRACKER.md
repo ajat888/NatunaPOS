@@ -104,7 +104,7 @@
 - Langkah perbaikan minimal: tandai synced hanya jika baris tidak berubah sejak snapshot (pola compare-and-set seperti produk dan kategori).
 
 **P1-10 — Duplikasi saat retry untuk kategori dan item (kasus edit nama saat retry)**
-- Status: BELUM. Dipersempit pada 2026-12-13 20:50 atas keputusan owner. Pengeluaran dikeluarkan dari bug ini (lihat Catatan).
+- Status: PERLU VERIFIKASI. Kode sudah diubah (commit menyusul) dan belum diuji. Scope disetujui owner 2026-12-14: kategori produk, kategori pengeluaran, item pengeluaran. Probe berbasis nama dihapus, diganti `client_uuid`. SQL server sudah dijalankan owner (2026-12-14). Pengeluaran sebagai transaksi tetap di luar bug ini.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushCategories` (probe berdasarkan nama); `lib/services/sync_runner_expenses_push.dart` → `pushCategories`, `pushItems` (probe nama)
 - Penyebab: Kategori dan item tidak punya `client_uuid`. Jika insert sudah masuk ke server, aplikasi tertutup sebelum penandaan lokal, dan nama diedit sebelum retry, probe nama tidak menemukan baris lama. Insert ulang lalu membuat baris ganda.
 - Dampak: Kategori atau item ganda di server. Belum terbukti terjadi. Risiko hanya muncul jika dua kejadian berurutan terjadi bersamaan (crash saat sync dan edit nama).

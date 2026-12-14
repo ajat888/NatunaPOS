@@ -89,13 +89,19 @@ class _SyncPusher {
     for (final c in unsynced) {
       try {
         if (c.id < 0) {
+          final uuid = c.clientUuid;
+          if (uuid == null) {
+            debugPrint('Category ${c.id} tanpa client_uuid, dilewati');
+            failures++;
+            continue;
+          }
           int? existingId;
           try {
             final probe = await _client
                 .from('categories')
                 .select('id')
                 .eq('user_id', userId)
-                .eq('name', c.name)
+                .eq('client_uuid', uuid)
                 .limit(1);
             if ((probe as List).isNotEmpty) {
               existingId = (probe.first['id'] as num).toInt();
@@ -113,7 +119,7 @@ class _SyncPusher {
           } else {
             response = await _client
                 .from('categories')
-                .insert({'user_id': userId, 'name': c.name, 'is_active': true})
+                .insert({'user_id': userId, 'client_uuid': uuid, 'name': c.name, 'is_active': true})
                 .select()
                 .single();
             newId = response['id'] as int;
@@ -122,7 +128,7 @@ class _SyncPusher {
           await _localDb.replaceCategoryAndRemapProducts(
             oldId: c.id,
             snapshot: c,
-            newCategory: Category.fromJson(response),
+            newCategory: Category.fromJson(response).copyWith(clientUuid: uuid),
             skipSync: true,
           );
         } else {

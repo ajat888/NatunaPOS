@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:natunapos/models/category.dart';
+import 'package:natunapos/models/expense_category.dart';
+import 'package:natunapos/models/expense_item.dart';
 import 'package:natunapos/models/product.dart';
 import 'package:natunapos/models/transaction.dart';
 
@@ -67,6 +70,28 @@ void main() {
       expect(tx.isVoided, true);
       expect(tx.voidReason, 'Salah input');
       expect(tx.voidedAt, isNotNull);
+    });
+  });
+
+  group('Kategori dan item client uuid', () {
+    test('clientUuid category survives DB round trip', () {
+      final c = Category(id: -1, name: 'Bahan', clientUuid: 'cat-uuid-1');
+      expect(Category.fromDb(c.toDb()).clientUuid, 'cat-uuid-1');
+    });
+
+    test('clientUuid expense category survives DB round trip', () {
+      final c = ExpenseCategory(id: -1, name: 'Listrik', clientUuid: 'ec-uuid-1');
+      expect(ExpenseCategory.fromDb(c.toDb()).clientUuid, 'ec-uuid-1');
+    });
+
+    test('clientUuid expense item survives DB round trip', () {
+      final it = ExpenseItem(id: -1, categoryId: 2, name: 'Air', clientUuid: 'ei-uuid-1');
+      expect(ExpenseItem.fromDb(it.toDb()).clientUuid, 'ei-uuid-1');
+    });
+
+    test('copyWith keeps clientUuid when name changes', () {
+      final c = Category(id: -1, name: 'Bahan', clientUuid: 'cat-uuid-2');
+      expect(c.copyWith(name: 'Bahan baru').clientUuid, 'cat-uuid-2');
     });
   });
 }

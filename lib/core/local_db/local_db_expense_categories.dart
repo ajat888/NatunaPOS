@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../models/expense_category.dart';
+import 'local_db_client_uuid.dart';
 import '../../services/write_notifier.dart';
 
 bool _sameExpenseCategoryRow(Map<String, Object?> row, ExpenseCategory snapshot) {
@@ -77,7 +78,9 @@ mixin LocalDbExpenseCategories {
 
   Future<void> upsertExpenseCategory(ExpenseCategory category, {bool skipSync = false}) async {
     final db = await database;
-    await db.insert('expense_categories', category.toDb(),
+    final row = category.toDb();
+    row['client_uuid'] = await resolveClientUuid(db, 'expense_categories', category.id, category.clientUuid);
+    await db.insert('expense_categories', row,
         conflictAlgorithm: ConflictAlgorithm.replace);
     if (!skipSync) await WriteNotifier.notify();
   }

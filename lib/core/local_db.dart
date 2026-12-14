@@ -17,6 +17,7 @@ import 'local_db/local_db_history.dart';
 import 'local_db/local_db_closings.dart';
 import 'local_db/local_db_auto_discounts.dart';
 import 'local_db/local_db_sync_skips.dart';
+import 'local_db/local_db_client_uuid.dart';
 
 class LocalDb with
     LocalDbProducts,
@@ -51,7 +52,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 27,
+      version: 28,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -79,6 +80,7 @@ class LocalDb with
     await db.execute('ALTER TABLE products ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await LocalDbSyncSkips.createTableSyncSkips(db);
+    await addClientUuidColumns(db);
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -199,6 +201,9 @@ class LocalDb with
     }
     if (oldVersion < 27) {
       await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV27(db);
+    }
+    if (oldVersion < 28) {
+      await addClientUuidColumns(db);
     }
     if (oldVersion < 26) {
       try {
