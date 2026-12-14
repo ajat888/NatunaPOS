@@ -461,3 +461,11 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: P1-10 jadi SELESAI).
 **Langkah berikutnya:** Owner memutuskan urutan P2. Rekomendasi sebelumnya: P2-02, P2-05, lalu P2-01, P2-06, P2-04.
 **Catatan:** Belum ada bukti CI untuk `85144bd` dari sisi Claude; konfirmasi owner hanya menyebut tes lolos.
+
+## Lanjut P2 utama: scope diajukan — 2026-12-14 20:40
+
+**Putusan:** CI `85144bd` hijau (konfirmasi owner). Owner ingin perbaikan utama dulu agar aplikasi bisa dipakai. Scope belum disetujui; belum ada perubahan kode.
+**Belum:** (1) P2-04 disetujui atau belum. (2) P2-10: pilihan strategi nota belum diputuskan.
+**Temuan P2-04:** `pos_payment_dialog.dart` menghitung `_grandTotal` dari snapshot `widget.order` dan `_auto`. `supabase_service_data.dart` `payOpenOrder` dan `payPartialOpenOrder` menghitung ulang dari DB. Kalau pesanan berubah antara dialog dibuka dan BAYAR ditekan, total tersimpan berbeda dari total yang dilihat kasir. `cashReceived` dan `changeAmount` dari UI tidak divalidasi terhadap total baru.
+**Temuan P2-10:** `nextNotaNo` hanya membaca transaksi lokal di perangkat. Dua perangkat offline bisa menghasilkan nomor yang sama. Unique di server hanya mendeteksi, belum mencegah. Struk yang sudah tercetak tidak bisa diubah. Pilihan format nota adalah keputusan bisnis.
+**Langkah berikutnya:** Setelah owner menyetujui scope P2-04, kirim total UI dan subtotal ke service, hitung ulang, dan tolak jika berbeda tanpa menulis apa pun ke DB. Setelah owner memutuskan strategi nota, susun scope P2-10 dan SQL unique index.
