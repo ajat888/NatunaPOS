@@ -493,3 +493,10 @@
 **Belum:** (1) Owner belum memutuskan soal Android backup. `AndroidManifest.xml` tidak mengatur `allowBackup`, sehingga default-nya true. SharedPreferences (tempat AppSettings) bisa dipulihkan setelah reinstall, sehingga ID lama kembali dan bentrok lagi. Pilihan: (a) `allowBackup="false"` di manifest, akibatnya pengaturan toko dan MAC printer tidak ikut pulih; (b) backup rules yang mengecualikan file ID, lebih banyak kode. (2) Scope belum disetujui. (3) SQL unique belum dijalankan.
 **Temuan kode:** `nextNotaNo` di `local_db_transactions.dart` (baris ~50-70) membaca prefix `NTN-tanggal-` dan memakai `substring`; format baru akan merusak parsing. `printer_receipt.dart` baris ~103 punya fallback `NTN-$dateFmt-$seq` yang harus ikut diubah. Pencarian lain: `supabase_service_data.dart` (dua pemanggilan `nextNotaNo`), `sync_runner_push.dart` (kirim `nota_no`), `sync_runner_pull.dart` (baca `nota_no`).
 **Langkah berikutnya:** Owner memilih opsi backup. Lalu saya ajukan scope lengkap: ID acak di AppSettings, nextNotaNo baru, fallback struk, SQL unique, dan tes reinstall dengan cloud backup aktif.
+
+## P2-10 format dibatalkan — 2026-12-14 21:55
+
+**Putusan:** Owner membatalkan format `NTN-YYYYMMDD-<ID>-NNNN` dan mengusulkan `NTN-<kode acak 6 karakter>`. Commit `b471d93` sudah di-revert dengan `ccf7b34`. Status P2-10 di tracker kembali TERKONFIRMASI.
+**Belum:** Owner belum memilih apakah nomor urut tetap dipakai.
+**Risiko kode acak tanpa nomor urut:** dengan 6 karakter alfanumerik ada sekitar 2,2 miliar kemungkinan. Peluang tabrakan sekitar 2% untuk 10.000 transaksi dan sekitar 230% (kira-kira 2 tabrakan diharapkan) untuk 100.000 transaksi. Tabrakan berarti unique server menolak transaksi. Dengan 8 karakter, 100.000 transaksi masih sekitar 0,2%.
+**Langkah berikutnya:** Owner memilih (a) kode acak per instalasi + nomor urut, yang risikonya paling kecil, atau (b) kode acak per transaksi, dengan risiko di atas.
