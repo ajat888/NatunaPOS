@@ -453,3 +453,11 @@
 - Crash di antara insert server dan penandaan lokal tidak bisa direproduksi di HP. Tes A hanya membuktikan jalur ganti nama tidak menduplikasi.
 - Kode tidak bisa dikompilasi di sandbox. Error compile kemungkinan ada dan akan terlihat di CI.
 - Probe kategori produk sebelumnya menelan error probe dan tetap insert. Sekarang aman karena UNIQUE `(user_id, client_uuid)`: insert duplikat gagal, dan sync berikutnya memakai probe UUID.
+
+## P1-10 selesai — 2026-12-14 20:35
+
+**Putusan:** P1-10 SELESAI (konfirmasi owner 2026-12-14: semua tes lolos). Bukti: commit `85144bd`.
+**Belum:** Semua P1 sudah tertutup. Tersisa P2-01..P2-11 dan P3-01..P3-05 (lihat BUG_TRACKER.md). Batas 500 void di P1-07 belum masuk tracker sebagai bug terpisah.
+**Berkas:** `BUG_TRACKER.md` (diubah: P1-10 jadi SELESAI).
+**Langkah berikutnya:** Owner memutuskan urutan P2. Rekomendasi sebelumnya: P2-02, P2-05, lalu P2-01, P2-06, P2-04.
+**Catatan:** Belum ada bukti CI untuk `85144bd` dari sisi Claude; konfirmasi owner hanya menyebut tes lolos.
