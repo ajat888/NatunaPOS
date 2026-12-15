@@ -615,3 +615,15 @@
 **Temuan lain:** Di CSV produk (74, 26, 6, 58, 42), `client_uuid` di server NULL. Belum terkait macet ini; dicatat untuk pemeriksaan terpisah.
 **Belum:** ID transaksi uji yang dihapus, kolom wajib tabel `transactions`, dan apakah owner bisa mengembalikan baris itu di Supabase.
 **Langkah berikutnya:** (1) Owner mengirim ID transaksi uji. (2) Owner mengembalikan baris itu ke server (insert dengan ID yang sama) supaya void bisa tersinkron dan macet hilang. (3) Setelah itu baru keputusan: tetap "diulang" atau ganti ke "ditolak" untuk baris yang hilang.
+
+## Pemulihan baris uji 133 — 2026-12-15 16:15
+
+**Putusan:** Owner memilih opsi 1: kembalikan baris transaksi uji ID 133 ke server supaya void tersinkron dan macet hilang.
+**Sumber kolom:** `_pushTransactions` di `sync_runner_push.dart` (payload). User ID: `a3b52232-5829-4a01-a6ce-0736b201ad02` dari CSV sebelumnya (satu-satunya akun dengan transaksi).
+**Batasan:** Data asli baris 133 tidak tersedia. Baris pemulihan diisi nilai placeholder (total 0, nota `NTN-RESTORE-133`). Void akan menandainya `is_voided = true`, jadi tidak dihitung sebagai penjualan.
+**Belum:** Hasil perintah insert belum diketahui (kendala NOT NULL atau identity belum dicek).
+**Langkah berikutnya:**
+1. Owner menjalankan insert, lalu kirim hasilnya (berhasil atau pesan error).
+2. Cek: `select id, is_voided, void_reason from transactions where id = 133;`
+3. Di HP: "Sinkron Sekarang". Harapannya "Menunggu Sinkron" menjadi 0 dan "Error Sync Terakhir" kosong.
+4. Setelah itu, putuskan opsi 2 (baris hilang di server: diulang atau ditolak).
