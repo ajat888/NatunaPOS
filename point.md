@@ -642,3 +642,10 @@
 **Konsekuensi:** Void seperti itu tidak sampai ke server tanpa tanda terlihat di aplikasi sampai P2-11 dikerjakan.
 **Belum:** CI belum dicek untuk commit ini. Tes ulang belum dilakukan.
 **Langkah berikutnya:** Cek CI. Setelah itu P2-11 (data ditolak tidak terlihat) jadi prioritas berikutnya.
+
+## CI 8119478 hijau — 2026-12-15 16:20
+
+**Bukti:** Konfirmasi owner, CI `8119478` hijau.
+**Kondisi P2-11 saat ini:** Hitungan "Data Ditolak Server" sudah ada (`SyncStatusService.rejectedCount`, dihitung dari `countRejectedSync`). Daftar baris dan alasan penolakan belum ada. Kolom `sync_rejected` tidak menyimpan alasan.
+**Usulan scope:** (1) Migrasi lokal: tambah kolom `rejected_reason` (teks) di `transactions`. (2) Saat penolakan permanen di push transaksi dan void, simpan pesan error ke `rejected_reason`. (3) Layar "Data Ditolak" dari Tentang Aplikasi: daftar nota, tanggal, dan alasan. (4) Opsi kirim ulang: set `is_synced = 0` dan `sync_rejected = 0`.
+**Keputusan owner yang dibutuhkan:** Cakupan tabel: transaksi saja dulu, atau semua tabel (kategori, produk, pengeluaran, order terbuka, diskon otomatis)? Apakah opsi kirim ulang ada?
