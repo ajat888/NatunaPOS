@@ -853,3 +853,11 @@
 3. Tes owner: split bill tetap berhasil.
 4. Setelah itu, P2 tersisa: P2-01, P2-06 (menunggu keputusan), dan verifikasi P2-03.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## P2-06: pilihan (A) disetujui, scope rinci belum — 2026-12-15 21:12
+
+**Putusan:** Owner menyetujui pilihan (A): data yang gagal non-permanen terus-menerus setelah 5 percobaan ditandai ditolak (masuk Data Ditolak, bisa dikirim ulang), sehingga tidak lagi menahan pull dan closing. Batas 5 mengikuti `_maxRetryAttempts` yang sudah ada di `auto_sync_scheduler.dart`.
+**Belum:** Scope rinci belum disetujui. Ukuran perubahan: sekitar 28 titik `failures++` di lima berkas (push 7, open_orders 4, expenses_push 15, voids 1, closings 1), ditambah tabel lokal baru dan migrasi versi 30. Ini lebih besar dari yang tersirat saat memilih (A).
+**Risiko yang harus dibatasi:** Kegagalan jaringan (internet mati) tidak boleh dihitung sebagai percobaan rusak. Kalau dihitung, data yang benar bisa ditolak hanya karena offline 5 kali. Usulan: hanya kesalahan dari server yang dihitung, kesalahan jaringan tidak.
+**Berkas:** belum disentuh.
+**Langkah berikutnya:** Owner setujui scope rinci (tabel `sync_attempts`, helper tunggal, pengecualian kesalahan jaringan). Setelah itu kerjakan dalam dua commit: helper + tabel dulu, lalu pemakaian di setiap titik.
