@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import '../../models/product.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 bool _sameProductRow(Map<String, Object?> row, Product snapshot) {
   return row['name'] == snapshot.name &&
@@ -36,7 +37,7 @@ mixin LocalDbProducts {
   Future<void> replaceAllProducts(List<Product> serverProducts, {bool skipSync = false}) async {
     final db = await database;
     await db.transaction((txn) async {
-      final unsyncedMaps = await txn.query('products', where: 'is_synced = 0');
+      final unsyncedMaps = await txn.query('products', where: 'is_synced = 0 OR sync_rejected = 1');
       final unsyncedIds = unsyncedMaps.map((m) => m['id'] as int).toSet();
 
       final deletedMaps = await txn.query('products',
@@ -58,7 +59,7 @@ mixin LocalDbProducts {
         }
       }
 
-      await txn.delete('products', where: 'is_synced = 1 AND is_deleted = 0');
+      await txn.delete('products', where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
 
       final batch = txn.batch();
       for (final p in serverProducts) {
@@ -273,9 +274,11 @@ mixin LocalDbProducts {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> markProductRejected(int id, {bool skipSync = false}) async {
+  Future<void> markProductRejected(int id,
+      {bool skipSync = false, String? reason}) async {
     final db = await database;
-    await db.update('products', {'is_synced': 1, 'sync_rejected': 1},
+    await db.update('products',
+        {'is_synced': 1, 'sync_rejected': 1, 'rejected_reason': clipRejectedReason(reason)},
         where: 'id = ?', whereArgs: [id]);
     if (!skipSync) await WriteNotifier.notify();
   }
@@ -361,7 +364,7 @@ mixin LocalDbProducts {
 
   Future<void> markMissingProductsAsDeleted(List<int> serverIds) async {
   final db = await database;
-  final localActive = await db.query('products', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0');
+  final localActive = await db.query('products', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
   final serverSet = serverIds.toSet();
   final toDelete = <int>[];
   for (final row in localActive) {

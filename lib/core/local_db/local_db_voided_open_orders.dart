@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/product.dart';
 import '../../models/voided_open_order.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 mixin LocalDbVoidedOpenOrders {
   Future<Database> get database;
@@ -113,9 +114,10 @@ mixin LocalDbVoidedOpenOrders {
   }
 
   Future<void> markVoidedOpenOrderRejected(int id,
-      {bool skipSync = false}) async {
+      {bool skipSync = false, String? reason}) async {
     final db = await database;
-    await db.update('voided_open_orders', {'sync_rejected': 1},
+    await db.update('voided_open_orders',
+        {'sync_rejected': 1, 'rejected_reason': clipRejectedReason(reason)},
         where: 'id = ?', whereArgs: [id]);
     if (!skipSync) await WriteNotifier.notify();
   }

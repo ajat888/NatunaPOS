@@ -664,3 +664,36 @@
 **Tes yang bisa dilakukan owner:** Void transaksi uji, hapus baris server, sync. Harapannya baris muncul di Data Ditolak dengan alasan. Pulihkan baris di Supabase, lalu tekan Kirim ulang. Void harus tersinkron.
 **Risiko:** Scope besar, banyak berkas, dan tidak bisa dikompilasi di sandbox. Setiap tabel perlu migrasi yang aman untuk HP yang sudah terpasang.
 **Belum:** Owner belum menyetujui scope rinci di atas.
+
+## P2-11 diimplementasi (kode) — 2026-12-15 16:22
+
+**Tujuan:** Data yang ditolak server terlihat di aplikasi, lengkap dengan alasan dan tombol kirim ulang, untuk semua tabel. Pengeluaran ikut diklasifikasi seperti produk dan transaksi.
+**Putusan:** Owner menyetujui scope rinci (semua tabel, ada tombol kirim ulang, pengeluaran diklasifikasi permanen). Dikerjakan sesuai scope dengan tambahan di bawah.
+- Migrasi lokal v29 (`upgradeRejectionsV29`) menambah `sync_rejected` dan `rejected_reason` di delapan tabel: transactions, products, categories, voided_open_orders, auto_discounts, expense_categories, expense_items, expenses. Penambahan kolom memeriksa `PRAGMA table_info` dulu, jadi aman di HP yang sudah terpasang dan di fresh install.
+- Alasan penolakan disimpan (`'$e'`, dipotong 500 karakter). Void yang baris serveranya hilang memakai alasan tetap.
+- Push pengeluaran memakai `isPermanentSyncRejection` lewat helper `_rejectPermanently`. Hanya penolakan permanen (23505 dan 22*) yang ditandai. Error lain tetap dihitung failure.
+- Layar baru "Data Ditolak Server" dengan daftar, label, tanggal, alasan, dan tombol Kirim ulang. Diakses dari Tentang Aplikasi.
+- **Temuan tambahan yang diperbaiki:** `replaceAllProducts`, `replaceAllCategories`, `replaceAllExpenseCategories`, dan `replaceAllExpenseItems` menghapus semua baris `is_synced = 1`. Baris yang ditolak juga bertanda `is_synced = 1`, jadi hilang pada pull berikutnya. Sekarang baris ditolak dikecualikan dari hapus dan timpa. `markMissing*AsDeleted` juga tidak lagi menyentuhnya.
+- **Belum:** Tes owner belum dilakukan, dan CI belum dicek. Kode tidak bisa dikompilasi di sandbox (tidak ada Flutter), jadi CI adalah satu-satunya pemeriksa.
+**Berkas:**
+- `lib/core/local_db/local_db_rejections.dart` (dibuat): migrasi v29, `markRejectedRow`, `resetRejectedRow`, `listRejectedRows`, `countRejectedSync`, `clipRejectedReason`, `kRejectableTables`, `kRejectedTableLabels`.
+- `lib/core/local_db.dart` (diubah): versi 29, `_createDB` dan `_upgradeDB` memanggil migrasi v29, mixin `LocalDbRejections` ditambahkan, `countRejectedSync` lama dihapus.
+- `lib/core/local_db/local_db_transactions.dart`, `local_db_categories.dart`, `local_db_products.dart`, `local_db_voided_open_orders.dart` (diubah): mark menerima `reason`.
+- `lib/core/local_db/local_db_categories.dart`, `local_db_products.dart`, `local_db_expense_categories.dart`, `local_db_expense_items.dart`, `local_db_expenses.dart` (diubah): pull tidak menghapus atau menimpa baris ditolak.
+- `lib/services/sync_runner_expenses_push.dart` (diubah): `_rejectPermanently`, klasifikasi pada insert dan catch.
+- `lib/services/sync_runner_push.dart`, `sync_runner_open_orders.dart`, `sync_runner_voids.dart` (diubah): meneruskan alasan.
+- `lib/screens/settings/rejected_data_screen.dart` (dibuat): layar Data Ditolak.
+- `lib/screens/settings/settings_about_section.dart`, `lib/screens/settings_screen.dart` (diubah): tile "Lihat Data Ditolak".
+- `lib/widgets/common/rejected_sync_dialog.dart` (diubah): label memakai `kRejectedTableLabels`.
+- `BUG_TRACKER.md` (diubah): P2-11 jadi PERLU VERIFIKASI.
+- `test/` belum disentuh.
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini. Kalau merah, perbaiki dulu sebelum tes owner.
+2. Owner tes: void transaksi uji, hapus baris servernya di Supabase, sync. Harapan: muncul di Data Ditolak dengan alasan.
+3. Owner sync sekali lagi. Harapan: baris ditolak tetap ada (tidak terhapus pull).
+4. Owner pulihkan baris di Supabase, tekan Kirim ulang. Harapan: void tersinkron, baris hilang dari daftar.
+5. Setelah tes lolos, P2-11 jadi SELESAI.
+**Catatan:**
+- Kirim ulang transaksi mengembalikan `is_synced = 0`, sehingga transaksi juga masuk jalur push transaksi biasa (`getUnsyncedTransactions`). Bagaimana jalur itu menangani transaksi yang sudah ada di server belum diverifikasi. Kalau tes langkah 4 gagal di sini, itu sebabnya.
+- `pushDeleted*` (deaktivasi kategori, item, dan pengeluaran) masih menghitung error sebagai failure. Penolakan permanen di sana bisa memblokir sync. Belum disentuh karena di luar scope yang disetujui.
+- Dialog "Data Ditolak Server" lama ikut menampilkan semua tabel, tapi tidak punya tombol kirim ulang. Tombol ada di layar baru.

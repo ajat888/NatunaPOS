@@ -27,14 +27,14 @@ mixin LocalDbExpenseCategories {
   Future<void> replaceAllExpenseCategories(List<ExpenseCategory> categories, {bool skipSync = false}) async {
     final db = await database;
     await db.transaction((txn) async {
-      final unsyncedMaps = await txn.query('expense_categories', where: 'is_synced = 0');
+      final unsyncedMaps = await txn.query('expense_categories', where: 'is_synced = 0 OR sync_rejected = 1');
       final unsyncedIds = unsyncedMaps.map((m) => m['id'] as int).toSet();
 
       final deletedMaps = await txn.query('expense_categories',
           where: 'is_deleted = 1 AND is_synced = 1');
       final deletedIds = deletedMaps.map((m) => m['id'] as int).toSet();
 
-      await txn.delete('expense_categories', where: 'is_synced = 1 AND is_deleted = 0');
+      await txn.delete('expense_categories', where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
 
       final batch = txn.batch();
       for (final c in categories) {
@@ -163,7 +163,7 @@ mixin LocalDbExpenseCategories {
 
   Future<void> markMissingExpenseCategoriesAsDeleted(List<int> serverIds) async {
   final db = await database;
-  final localActive = await db.query('expense_categories', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0');
+  final localActive = await db.query('expense_categories', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
   final serverSet = serverIds.toSet();
   final toDelete = <int>[];
   for (final row in localActive) {

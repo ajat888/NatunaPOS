@@ -153,7 +153,7 @@ class _SyncPusher {
         debugPrint('Sync category ${c.id} failed: $e');
         if (_isPermanentRejection(e)) {
           _rejected++;
-          await _localDb.markCategoryRejected(c.id, skipSync: true);
+          await _localDb.markCategoryRejected(c.id, skipSync: true, reason: '$e');
         } else {
           failures++;
         }
@@ -328,7 +328,7 @@ class _SyncPusher {
         }
         if (_isPermanentRejection(e)) {
           _rejected++;
-          await _localDb.markProductRejected(p.id, skipSync: true);
+          await _localDb.markProductRejected(p.id, skipSync: true, reason: '$e');
         } else {
           failures++;
         }
@@ -440,7 +440,7 @@ class _SyncPusher {
         debugPrint('Sync transaction ${tx.id} failed: $e');
         if (_isPermanentRejection(e)) {
           _rejected++;
-          await _localDb.markTransactionRejected(tx.id, skipSync: true);
+          await _localDb.markTransactionRejected(tx.id, skipSync: true, reason: '$e');
         } else {
           failures++;
         }

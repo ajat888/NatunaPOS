@@ -18,6 +18,7 @@ import 'local_db/local_db_closings.dart';
 import 'local_db/local_db_auto_discounts.dart';
 import 'local_db/local_db_sync_skips.dart';
 import 'local_db/local_db_client_uuid.dart';
+import 'local_db/local_db_rejections.dart';
 
 class LocalDb with
     LocalDbProducts,
@@ -35,7 +36,8 @@ class LocalDb with
     LocalDbHistory,
     LocalDbClosings,
     LocalDbAutoDiscounts,
-    LocalDbSyncSkips {
+    LocalDbSyncSkips,
+    LocalDbRejections {
   static final LocalDb instance = LocalDb._init();
   static Future<Database>? _dbFuture;
 
@@ -52,7 +54,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 28,
+      version: 29,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -81,6 +83,7 @@ class LocalDb with
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await LocalDbSyncSkips.createTableSyncSkips(db);
     await addClientUuidColumns(db);
+    await upgradeRejectionsV29(db);
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -205,6 +208,9 @@ class LocalDb with
     if (oldVersion < 28) {
       await addClientUuidColumns(db);
     }
+    if (oldVersion < 29) {
+      await upgradeRejectionsV29(db);
+    }
     if (oldVersion < 26) {
       try {
         await db.execute('ALTER TABLE transactions ADD COLUMN void_reason TEXT');
@@ -236,20 +242,5 @@ Future<int> countPendingSync() async {
   return 0;
 }
 
-Future<Map<String, int>> countRejectedSync() async {
-  final db = await database;
-  final result = await db.rawQuery('''
-    SELECT
-      (SELECT COUNT(*) FROM products     WHERE sync_rejected = 1) AS products,
-      (SELECT COUNT(*) FROM categories   WHERE sync_rejected = 1) AS categories,
-      (SELECT COUNT(*) FROM transactions WHERE sync_rejected = 1) AS transactions
-  ''');
-  final row = result.first;
-  return {
-    'products': (row['products'] as int?) ?? 0,
-    'categories': (row['categories'] as int?) ?? 0,
-    'transactions': (row['transactions'] as int?) ?? 0,
-  };
-}
 
 }

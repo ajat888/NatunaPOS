@@ -21,7 +21,8 @@ Future<({int failures, int rejected})> _pushVoidedTransactions({
       if ((updated as List).isEmpty) {
         debugPrint('Void tx ${tx.id} tidak mengenai baris server, ditandai ditolak');
         rejected++;
-        await localDb.markTransactionRejected(tx.id, skipSync: true);
+        await localDb.markTransactionRejected(tx.id, skipSync: true,
+            reason: 'Void tidak bisa diterapkan: transaksi tidak ada di server (kemungkinan sudah dihapus)');
         continue;
       }
       await localDb.markTransactionVoidSynced(tx.id, skipSync: true);
@@ -29,7 +30,7 @@ Future<({int failures, int rejected})> _pushVoidedTransactions({
       debugPrint('Push void tx ${tx.id} failed: $e');
       if (isPermanentRejection(e)) {
         rejected++;
-        await localDb.markTransactionRejected(tx.id, skipSync: true);
+        await localDb.markTransactionRejected(tx.id, skipSync: true, reason: '$e');
       } else {
         failures++;
       }

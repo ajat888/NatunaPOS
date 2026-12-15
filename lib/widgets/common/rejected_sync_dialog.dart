@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/local_db.dart';
+import '../../core/local_db/local_db_rejections.dart';
 import '../../core/theme.dart';
-
-const Map<String, String> _rejectedLabels = {
-  'products': 'Produk',
-  'categories': 'Kategori',
-  'transactions': 'Transaksi',
-};
 
 int _rejectedTotal(Map<String, int> counts) =>
     counts.values.fold<int>(0, (a, b) => a + b);
@@ -15,7 +10,7 @@ String _rejectedBreakdown(Map<String, int> counts) {
   final lines = <String>[];
   for (final entry in counts.entries) {
     if (entry.value > 0) {
-      lines.add('• ${_rejectedLabels[entry.key] ?? entry.key}: ${entry.value}');
+      lines.add('• ${kRejectedTableLabels[entry.key] ?? entry.key}: ${entry.value}');
     }
   }
   return lines.join('\n');

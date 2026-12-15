@@ -24,6 +24,7 @@ import '../widgets/common/main_menu_scope.dart';
 import '../widgets/common/rejected_sync_dialog.dart';
 import 'login_screen.dart';
 import 'kelola_screen.dart';
+import 'settings/rejected_data_screen.dart';
 
 part 'settings/settings_store_form.dart';
 part 'settings/settings_profile_form.dart';

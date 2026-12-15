@@ -25,6 +25,16 @@ class _SyncExpensesPusher {
     return failures;
   }
 
+  /// Penolakan permanen (23505 / 22*) menandai baris sebagai ditolak supaya
+  /// tidak menggagalkan seluruh sync berulang-ulang. Mengembalikan true bila
+  /// baris sudah ditandai.
+  Future<bool> _rejectPermanently(String table, int id, Object err) async {
+    if (!isPermanentSyncRejection(err)) return false;
+    debugPrint('Push $table $id ditolak permanen: $err');
+    await _localDb.markRejectedRow(table, id, reason: '$err', skipSync: true);
+    return true;
+  }
+
   Future<int> pushDeletedCategories() async {
     int failures = 0;
     final deleted = await _localDb.getDeletedExpenseCategories();
@@ -156,6 +166,7 @@ if (c.id < 0) {
             .eq('id', newId);
         response = {'id': newId, 'name': c.name, 'is_active': true, 'is_stock': c.isStock};
       } else {
+        if (await _rejectPermanently('expense_categories', c.id, insertErr)) continue;
         debugPrint('Push expense category ${c.id} insert failed: $insertErr');
         failures++;
         continue;
@@ -181,7 +192,7 @@ if (c.id < 0) {
         }
       } catch (err) {
         debugPrint('Push expense category ${c.id} failed: $err');
-        failures++;
+        if (!await _rejectPermanently('expense_categories', c.id, err)) failures++;
       }
     }
     return (failures: failures, categoryIdMap: map);
@@ -291,6 +302,7 @@ if (it.id < 0) {
           'is_active': true,
         };
       } else {
+        if (await _rejectPermanently('expense_items', it.id, insertErr)) continue;
         debugPrint('Push expense item ${it.id} insert failed: $insertErr');
         failures++;
         continue;
@@ -319,7 +331,7 @@ if (it.id < 0) {
         }
       } catch (err) {
         debugPrint('Push expense item ${it.id} failed: $err');
-        failures++;
+        if (!await _rejectPermanently('expense_items', it.id, err)) failures++;
       }
     }
     return (failures: failures, itemIdMap: map);
@@ -433,6 +445,7 @@ try {
             if (recoveredId != null) {
               newId = recoveredId;
             } else {
+              if (await _rejectPermanently('expenses', e.id, insertErr)) continue;
               debugPrint('Push expense ${e.id} insert failed: $insertErr');
               failures++;
               continue;
@@ -449,7 +462,7 @@ try {
         );
       } catch (err) {
         debugPrint('Push expense ${e.id} failed: $err');
-        failures++;
+        if (!await _rejectPermanently('expenses', e.id, err)) failures++;
       }
     }
     return failures;

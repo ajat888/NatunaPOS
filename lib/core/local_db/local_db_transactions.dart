@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart' hide Transaction;
 import '../../models/transaction.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 mixin LocalDbTransactions {
   Future<Database> get database;
@@ -254,9 +255,11 @@ mixin LocalDbTransactions {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> markTransactionRejected(int id, {bool skipSync = false}) async {
+  Future<void> markTransactionRejected(int id,
+      {bool skipSync = false, String? reason}) async {
     final db = await database;
-    await db.update('transactions', {'is_synced': 1, 'sync_rejected': 1},
+    await db.update('transactions',
+        {'is_synced': 1, 'sync_rejected': 1, 'rejected_reason': clipRejectedReason(reason)},
         where: 'id = ?', whereArgs: [id]);
     if (!skipSync) await WriteNotifier.notify();
   }

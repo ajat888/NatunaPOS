@@ -119,7 +119,7 @@ mixin LocalDbExpenses {
 
   Future<void> markMissingExpensesAsDeleted(List<int> serverIds) async {
   final db = await database;
-  final localActive = await db.query('expenses', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0');
+  final localActive = await db.query('expenses', columns: ['id'], where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
   final serverSet = serverIds.toSet();
   final toDelete = <int>[];
   for (final row in localActive) {

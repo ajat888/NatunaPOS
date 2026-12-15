@@ -279,7 +279,7 @@ Future<({int failures, String? maxUpdatedAt})> pull() async {
       } catch (e) {
         debugPrint('Push void open order ${v.clientUuid} failed: $e');
         if (isPermanentSyncRejection(e)) {
-          await _localDb.markVoidedOpenOrderRejected(v.id, skipSync: true);
+          await _localDb.markVoidedOpenOrderRejected(v.id, skipSync: true, reason: '$e');
         } else {
           failures++;
         }
