@@ -711,3 +711,19 @@
 **Perubahan:** P1: 10 tertutup (9 SELESAI, 1 DITUTUP). P2: 7 belum, 4 selesai (P2-02, 04, 10, 11). P3: 5 belum. Catatan sesi yang menyarankan P1-03 dan P1-04 dihapus karena sudah tidak relevan.
 **Berkas:** `BUG_TRACKER.md` (diubah).
 **Langkah berikutnya:** Setiap kali status bug berubah, perbarui tabel ringkasan di commit yang sama.
+
+## Serah terima: menuju siap produksi — 2026-12-15 16:42
+
+**Tujuan:** Aplikasi siap dipakai nyata (produksi) di satu perangkat kasir. Belum tercapai.
+**Putusan:**
+- Semua P1 tertutup. P2-02, 04, 10, 11 selesai. P2-03 perlu verifikasi.
+- Urutan kerja yang disepakati: P2-05 (hitungan pending tidak mencakup pesanan) → P2-01 (produk gagal parse dilewati diam-diam) → P2-07 (pengeluaran kategori negatif ditunda diam-diam) → P2-09 (payOpenOrder menghapus semua item) → P2-08 (idempotensi transaksi lemah, tambah unique constraint) → P2-03 (verifikasi produk ID 26, tanpa ubah kode) → P2-06 (keputusan desain gerbang sync).
+- Setelah P2 selesai: uji coba 1–2 minggu di satu perangkat, dicocokkan dengan catatan manual harian.
+- P3-03 (password di secure storage) dan P3-05 (`replaceAllProducts` destruktif) perlu keputusan owner sebelum produksi.
+**Belum:** Belum ada scope yang disetujui untuk P2-05. Owner belum memutuskan P2-06 dan P3-03.
+**Berkas:** `BUG_TRACKER.md` (tabel ringkasan sudah akurat), `point.md` (ini).
+**Langkah berikutnya (sesi baru):**
+1. Baca `point.md` (entri paling bawah), `BUG_TRACKER.md`, `AI_RULES.md`, `AGENTS.md`, `CLAUDE.md`.
+2. Ajukan scope P2-05 ke owner (tabel Supabase, berkas, tes manual), tunggu persetujuan, baru ubah kode.
+3. Jangan commit kode sebelum owner menyetujui scope.
+**Catatan:** Kode tidak bisa dikompilasi di sandbox (tidak ada Flutter). CI adalah satu-satunya pemeriksa. Remote `origin` masih nama repo lama; URL sudah pindah ke `ajat888/NatunaPOS`.
