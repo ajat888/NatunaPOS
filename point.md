@@ -727,3 +727,20 @@
 2. Ajukan scope P2-05 ke owner (tabel Supabase, berkas, tes manual), tunggu persetujuan, baru ubah kode.
 3. Jangan commit kode sebelum owner menyetujui scope.
 **Catatan:** Kode tidak bisa dikompilasi di sandbox (tidak ada Flutter). CI adalah satu-satunya pemeriksa. Remote `origin` masih nama repo lama; URL sudah pindah ke `ajat888/NatunaPOS`.
+
+## P2-05 dikerjakan (kode) — 2026-12-15 17:30
+
+**Tujuan:** Order terbuka yang belum terkirim ikut masuk "Menunggu Sinkron" dan pemblokir login lintas akun.
+**Putusan:** Owner menyetujui: (1) hitungan per order, bukan per perubahan; (2) login akun lain diblokir saat ada order belum terkirim; (3) key yatim dikerjakan juga (P2-12, commit terpisah).
+**Belum:** CI belum dicek. Tes T1–T4 belum dijalankan owner. Label di layar masih "perubahan" meskipun satuannya order (catat, belum diubah).
+**Berkas:**
+- `lib/core/local_db.dart` (diubah): satu suku di `countPendingSync` untuk `pending_open_order_keys` yang order-nya masih ada di `open_orders`.
+- `BUG_TRACKER.md` (diubah): P2-05 jadi PERLU VERIFIKASI, dengan keputusan owner dan hipotesis T4.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit P2-05.
+2. Owner tes T1: buat order, tambah item sebelum sync, angka "Menunggu Sinkron" harus 1.
+3. Owner tes T2: edit order lalu bayar penuh sebelum sync, angka harus 0 (ini kasus utama, dan key yatim ditutup di P2-12).
+4. Owner tes T3: "Sinkron Sekarang" setelah T1, angka kembali 0.
+5. Owner tes T4: ada order pending, coba login akun lain, harus ditolak dengan pesan. Hasil ini juga menjawab hipotesis lintas akun.
+**Catatan:** Verifikasi statis, Flutter tidak dijalankan (AI_RULES §14). Sumber angka "Menunggu Sinkron" sudah dikonfirmasi: `sync_status_service.dart` memanggil `countPendingSync`.

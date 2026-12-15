@@ -233,6 +233,7 @@ Future<int> countPendingSync() async {
     + (SELECT COUNT(*) FROM daily_closings      WHERE is_synced = 0)
     + (SELECT COUNT(*) FROM auto_discounts      WHERE is_synced = 0 AND sync_rejected = 0)
     + (SELECT COUNT(*) FROM deleted_open_order_keys)
+    + (SELECT COUNT(*) FROM pending_open_order_keys WHERE order_key IN (SELECT order_key FROM open_orders))
     + (SELECT COUNT(*) FROM voided_open_orders WHERE is_synced = 0 AND sync_rejected = 0)
     AS total
   ''');

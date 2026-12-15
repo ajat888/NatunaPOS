@@ -135,9 +135,11 @@
 - Langkah perbaikan minimal: kirim total dari UI dan validasi ulang di service; tolak jika berbeda.
 
 **P2-05 — `countPendingSync` tidak menghitung pesanan pending**
-- Status: TERKONFIRMASI (kode)
-- File/fungsi: `lib/core/local_db.dart` → `countPendingSync`; `lib/services/supabase_service.dart` → `_ensureNoForeignPending`
+- Status: PERLU VERIFIKASI. Kode diubah (hitungan per order: key pending dihitung hanya jika order masih ada di lokal). Tes T1–T4 oleh owner belum dilakukan; CI belum dicek.
+- File/fungsi: `lib/core/local_db.dart` → `countPendingSync`; `lib/services/supabase_service.dart` → `_ensureNoForeignPending`; `lib/services/sync_status_service.dart` (sumber "Menunggu Sinkron")
 - Langkah perbaikan minimal: tambahkan `pending_open_order_keys` ke hitungan.
+- Keputusan owner (2026-12-15): hitungan per order, bukan per perubahan. Login akun lain diblokir saat ada order belum terkirim (`_ensureNoForeignPending` ikut berubah karena memakai `countPendingSync`). Key yatim ditangani di P2-12.
+- Hipotesis yang belum diuji (T4): order pending milik akun A bisa terdorong ke server dengan `user_id` akun B jika login lintas akun diizinkan. Perbaikan ini menutup jalur itu, tetapi belum dibuktikan.
 
 **P2-06 — Satu transaksi gagal memblokir pull dan closing**
 - Status: TERKONFIRMASI (kode). Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris serveranya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen: baris server hilang diulang atau ditolak, belum diputuskan.
