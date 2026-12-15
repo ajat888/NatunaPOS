@@ -119,7 +119,7 @@
 - Langkah perbaikan minimal: simpan ID yang gagal ke tabel retry seperti transaksi, atau jangan majukan watermark jika ada baris dilewati.
 
 **P2-02 — Void yang tidak mengenai baris server dianggap berhasil**
-- Status: PERLU VERIFIKASI. Kode sudah diubah di commit `c33e608` (update void memakai `.select('id')`, hasil kosong dianggap gagal dan dicoba lagi). Tes manual belum dilakukan.
+- Status: SELESAI. Bukti: commit `c33e608`, CI hijau, tes manual (hapus baris server lalu sync) menunjukkan sync gagal dan void tetap belum sinkron (konfirmasi owner 2026-12-15).
 - File/fungsi: `lib/services/sync_runner_voids.dart` → `_pushVoidedTransactions`
 - Langkah perbaikan minimal: tambahkan `.select()` dan perlakukan hasil kosong sebagai kegagalan.
 

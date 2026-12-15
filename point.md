@@ -575,3 +575,8 @@
 1. Cek CI untuk `c33e608`.
 2. Tes: void satu transaksi saat offline. Di Supabase: `delete from transactions where id = <id transaksi>;`. Lalu sync. Harapannya: sync menunjukkan kegagalan dan void tetap belum sinkron (cek di debugPrint atau status sync).
 3. Pulihkan baris itu atau abaikan karena test. Setelah lolos, P2-02 jadi SELESAI.
+
+## P2-02 SELESAI — 2026-12-15 15:58
+
+**Bukti:** CI `c33e608` hijau. Tes manual (void offline, hapus baris server, sync) menunjukkan sync gagal dan void tetap belum sinkron.
+**Langkah berikutnya:** Scope P2-06 (satu transaksi gagal menahan sync dan closing).
