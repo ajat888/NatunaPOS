@@ -606,3 +606,12 @@
 **Temuan:** Ada satu produk yang push-nya gagal berulang (non-permanen). Selama itu, sesuai gate di `run()`, pull dan closing tidak berjalan. Ini bukti live bahwa mekanisme P2-06 bisa terjadi, dengan produk, bukan transaksi.
 **Belum:** Nama produk dan pesan error detail belum diketahui. Setelah 5 percobaan otomatis, perilakunya belum dipastikan.
 **Langkah berikutnya:** Owner mengidentifikasi produk: produk apa yang terakhir dibuat atau diubah sebelum error mulai. Di Supabase: `select id, name, client_uuid, updated_at from products order by updated_at desc limit 5;`. Setelah itu diagnosis penyebab error, baru scope perbaikan.
+
+## Penyebab macet live: void tes P2-02 — 2026-12-15 16:12
+
+**Temuan:** Label "push produk (1)" di UI berasal dari `_mark('push produk', pushRes.blocking)` di `run()`. `pushRes.blocking` mencakup semua langkah di `pushAll()`, termasuk `_pushVoidedTransactions`. Jadi kegagalan void transaksi ditampilkan sebagai "push produk". Owner memastikan produk tidak bermasalah.
+**Penyebab:** Void transaksi uji dari P2-02 (baris server sengaja dihapus) gagal terus. Sesuai pilihan owner "diulang sampai berhasil", void ini tidak pernah lolos, sehingga `failures > 0` setiap sync, dan pull serta closing ikut terblokir.
+**Koreksi saya:** Instruksi tes P2-02 tidak memperingatkan bahwa void yang gagal akan memblokir pull dan closing. Keputusan "diulang sampai berhasil" juga punya biaya nyata, bukan hanya teoretis. Ini harus dibahas ulang.
+**Temuan lain:** Di CSV produk (74, 26, 6, 58, 42), `client_uuid` di server NULL. Belum terkait macet ini; dicatat untuk pemeriksaan terpisah.
+**Belum:** ID transaksi uji yang dihapus, kolom wajib tabel `transactions`, dan apakah owner bisa mengembalikan baris itu di Supabase.
+**Langkah berikutnya:** (1) Owner mengirim ID transaksi uji. (2) Owner mengembalikan baris itu ke server (insert dengan ID yang sama) supaya void bisa tersinkron dan macet hilang. (3) Setelah itu baru keputusan: tetap "diulang" atau ganti ke "ditolak" untuk baris yang hilang.
