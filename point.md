@@ -598,3 +598,11 @@
 **Keputusan setelah hasil:**
 - Tidak pernah macet: P2-06 dicatat sebagai risiko kode, tanpa perubahan.
 - Macet dan terbukti: tambah batas percobaan (opsi B), dengan scope baru.
+
+## P2-06 bukti live — 2026-12-15 16:05
+
+**Bukti (layar Tentang Aplikasi, versi 1.0.3+4):** Menunggu Sinkron: 1 perubahan. Percobaan Otomatis: gagal 2 dari 5. Error Sync Terakhir: "Sinkronisasi gagal (1 operasi: push produk (1)). Akan dicoba lagi otomatis." Data Ditolak Server: 0. Baris Dilewati: -.
+**Owner:** Closing tidak macet, tetapi belum ada closing baru yang tertahan.
+**Temuan:** Ada satu produk yang push-nya gagal berulang (non-permanen). Selama itu, sesuai gate di `run()`, pull dan closing tidak berjalan. Ini bukti live bahwa mekanisme P2-06 bisa terjadi, dengan produk, bukan transaksi.
+**Belum:** Nama produk dan pesan error detail belum diketahui. Setelah 5 percobaan otomatis, perilakunya belum dipastikan.
+**Langkah berikutnya:** Owner mengidentifikasi produk: produk apa yang terakhir dibuat atau diubah sebelum error mulai. Di Supabase: `select id, name, client_uuid, updated_at from products order by updated_at desc limit 5;`. Setelah itu diagnosis penyebab error, baru scope perbaikan.
