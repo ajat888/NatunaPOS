@@ -587,3 +587,14 @@
 **Koreksi:** Tracker meminta kegagalan transaksi tidak boleh memblokir push closing. Itu berisiko: closing dikirim saat transaksinya belum di server, laporan closing jadi tidak lengkap. Gate ini sebaiknya dipertahankan untuk closing.
 **Belum:** Belum ada bukti bahwa kegagalan non-permanen berulang pernah terjadi di perangkat ini. P2-06 masih berupa kemungkinan dari kode.
 **Pilihan yang diajukan:** (A) Verifikasi dulu: cek status sync di aplikasi dan closing terakhir di Supabase. (B) Jika terbukti, tambah batas percobaan: baris yang gagal non-permanen N kali ditandai ditolak, supaya tidak memblokir selamanya. Dampaknya: kegagalan berulang tersembunyi sampai P2-11. (C) Lepas gate untuk pull saja; manfaatnya kecil di satu perangkat.
+
+## P2-06 verifikasi — 2026-12-15 16:10
+
+**Putusan:** Owner memilih verifikasi dulu sebelum perubahan kode.
+**Langkah verifikasi:**
+1. Di aplikasi: catat pesan sync yang muncul berulang (gagal, nama langkah, dan jumlah). Tanyakan apakah pesan yang sama muncul beberapa kali tanpa berubah.
+2. Di Supabase: `select id, closing_date, created_at from daily_closings order by created_at desc limit 5;` (nama kolom perlu dicek; tabelnya `daily_closings`). Bandingkan dengan tanggal closing yang dilakukan di aplikasi. Kalau ada closing yang belum muncul di server, itu bukti P2-06 terjadi.
+3. Di Supabase: `select count(*) from transactions where created_at_local > extract(epoch from now() - interval '1 day') * 1000;` (perkiraan; sesuaikan). Tujuan: memastikan jumlah transaksi server sesuai dengan yang di aplikasi.
+**Keputusan setelah hasil:**
+- Tidak pernah macet: P2-06 dicatat sebagai risiko kode, tanpa perubahan.
+- Macet dan terbukti: tambah batas percobaan (opsi B), dengan scope baru.
