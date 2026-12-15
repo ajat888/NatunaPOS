@@ -649,3 +649,18 @@
 **Kondisi P2-11 saat ini:** Hitungan "Data Ditolak Server" sudah ada (`SyncStatusService.rejectedCount`, dihitung dari `countRejectedSync`). Daftar baris dan alasan penolakan belum ada. Kolom `sync_rejected` tidak menyimpan alasan.
 **Usulan scope:** (1) Migrasi lokal: tambah kolom `rejected_reason` (teks) di `transactions`. (2) Saat penolakan permanen di push transaksi dan void, simpan pesan error ke `rejected_reason`. (3) Layar "Data Ditolak" dari Tentang Aplikasi: daftar nota, tanggal, dan alasan. (4) Opsi kirim ulang: set `is_synced = 0` dan `sync_rejected = 0`.
 **Keputusan owner yang dibutuhkan:** Cakupan tabel: transaksi saja dulu, atau semua tabel (kategori, produk, pengeluaran, order terbuka, diskon otomatis)? Apakah opsi kirim ulang ada?
+
+## P2-11 scope lengkap diajukan — 2026-12-15 16:30
+
+**Keputusan owner:** Cakupan semua tabel. Ada tombol kirim ulang.
+**Temuan kritis:** Push pengeluaran (`sync_runner_expenses_push.dart`) tidak memakai `isPermanentSyncRejection`. Semua error pengeluaran dihitung sebagai `failures`. Penolakan permanen pada pengeluaran akan memblokir pull dan closing selamanya, dan tidak ada daftar yang bisa dilihat. Tabel `expense_categories`, `expense_items`, dan `expenses` tidak punya kolom `sync_rejected` sama sekali.
+**Tabel dengan penanda penolakan sekarang:** `transactions`, `categories`, `products`, `voided_open_orders`, `auto_discounts`. Hitungan di `countRejectedSync` hanya mencakup `products`, `categories`, `transactions`.
+**Scope yang diusulkan:**
+1. Migrasi lokal v29: tambah `rejected_reason TEXT` di lima tabel yang sudah punya penanda. Tambah `is_synced`, `sync_rejected`, `rejected_reason` di `expense_categories`, `expense_items`, `expenses` (cek dulu kolom yang sudah ada).
+2. Pengeluaran: push memakai `isPermanentSyncRejection` seperti produk dan transaksi. Penolakan permanen ditandai, tidak lagi dihitung failure.
+3. Semua `markXRejected` menerima dan menyimpan alasan (`e.toString()`).
+4. `countRejectedSync` mencakup semua tabel.
+5. Layar "Data Ditolak" dari Tentang Aplikasi: daftar baris, jenis, label, tanggal, alasan. Tombol "Kirim ulang" per baris: set `is_synced = 0` dan `sync_rejected = 0`, lalu notifikasi.
+**Tes yang bisa dilakukan owner:** Void transaksi uji, hapus baris server, sync. Harapannya baris muncul di Data Ditolak dengan alasan. Pulihkan baris di Supabase, lalu tekan Kirim ulang. Void harus tersinkron.
+**Risiko:** Scope besar, banyak berkas, dan tidak bisa dikompilasi di sandbox. Setiap tabel perlu migrasi yang aman untuk HP yang sudah terpasang.
+**Belum:** Owner belum menyetujui scope rinci di atas.
