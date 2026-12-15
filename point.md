@@ -634,3 +634,11 @@
 **Kesimpulan:** Macet live disebabkan void uji P2-02 yang baris serveranya hilang. Sekarang teratasi lewat pemulihan data, bukan perubahan kode.
 **Belum:** Opsi 2 (baris hilang di server: diulang atau ditolak) belum diputuskan. Itu perlu sebelum tes P2-02 berikutnya.
 **Catatan:** Baris 133 di server memakai nota placeholder `NTN-RESTORE-133` dan total 0. Tidak mengubah laporan karena sudah void.
+
+## Baris server hilang ditandai ditolak — 2026-12-15 16:20
+
+**Putusan:** Owner memilih "tandai ditolak" (16:18). Void yang baris serveranya hilang berhenti dicoba dan tidak memblokir pull maupun closing.
+**Berkas:** `lib/services/sync_runner_voids.dart` (hasil kosong: `markTransactionRejected`, tidak dihitung sebagai failure).
+**Konsekuensi:** Void seperti itu tidak sampai ke server tanpa tanda terlihat di aplikasi sampai P2-11 dikerjakan.
+**Belum:** CI belum dicek untuk commit ini. Tes ulang belum dilakukan.
+**Langkah berikutnya:** Cek CI. Setelah itu P2-11 (data ditolak tidak terlihat) jadi prioritas berikutnya.

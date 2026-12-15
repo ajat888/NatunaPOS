@@ -19,8 +19,9 @@ Future<({int failures, int rejected})> _pushVoidedTransactions({
             (tx.voidedAt ?? DateTime.now()).toUtc().toIso8601String(),
       }).eq('id', tx.id).select('id');
       if ((updated as List).isEmpty) {
-        debugPrint('Void tx ${tx.id} tidak mengenai baris server, dicoba lagi');
-        failures++;
+        debugPrint('Void tx ${tx.id} tidak mengenai baris server, ditandai ditolak');
+        rejected++;
+        await localDb.markTransactionRejected(tx.id, skipSync: true);
         continue;
       }
       await localDb.markTransactionVoidSynced(tx.id, skipSync: true);
