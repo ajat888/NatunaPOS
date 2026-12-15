@@ -147,9 +147,9 @@
 - Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
 
 **P2-07 — Pengeluaran dengan kategori negatif di-defer diam-diam**
-- Status: TERKONFIRMASI (kode)
-- File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushItems`, `pushExpenses` (`continue` tanpa menaikkan `failures`)
-- Langkah perbaikan minimal: hitung sebagai kegagalan dan tampilkan di status sync.
+- Status: PERLU VERIFIKASI. Kode diubah: setiap penundaan dicatat ke daftar "Baris Dilewati" (`skippedRows`), dengan nama item/pengeluaran dan dependensi yang belum sinkron. Tidak dihitung sebagai kegagalan, karena penundaan yang tidak pernah selesai akan memblokir pull dan closing selamanya (lihat P2-06). Tes owner belum dilakukan.
+- File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushItems`, `pushExpenses`
+- Penyimpangan dari saran awal: tracker menyarankan dihitung sebagai kegagalan. Ditolak karena alasan di atas.
 
 **P2-08 — Probe idempotensi transaksi lemah, server tanpa unique constraint**
 - Status: PERLU VERIFIKASI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. Commit `e6eb7b1`: CI hijau (konfirmasi owner, 2026-12-15). Tes manual ditunda owner sampai seluruh P2 selesai, sehingga status belum SELESAI.

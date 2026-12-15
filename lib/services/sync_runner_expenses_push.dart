@@ -3,10 +3,12 @@ part of 'sync_runner.dart';
 class _SyncExpensesPusher {
   final SupabaseClient _client;
   final LocalDb _localDb;
+  final SyncRunner _runner;
 
   _SyncExpensesPusher(SyncRunner r)
       : _client = r.client,
-        _localDb = r.localDb;
+        _localDb = r.localDb,
+        _runner = r;
 
   Future<int> pushAll() async {
     final userId = _client.auth.currentUser?.id;
@@ -222,6 +224,7 @@ if (c.id < 0) {
           final mapped = categoryIdMap[finalCategoryId];
           if (mapped == null) {
             debugPrint('Defer expense item ${it.id}: category $finalCategoryId belum sync');
+            _runner.skippedRows.add('item pengeluaran ${it.id}: kategori $finalCategoryId belum sinkron');
             continue;
           }
           finalCategoryId = mapped;
@@ -354,6 +357,7 @@ if (it.id < 0) {
           final mapped = itemIdMap[finalItemId];
           if (mapped == null) {
             debugPrint('Defer expense ${e.id}: item $finalItemId belum sync');
+            _runner.skippedRows.add('pengeluaran ${e.id}: item $finalItemId belum sinkron');
             continue;
           }
           finalItemId = mapped;
@@ -363,6 +367,7 @@ if (it.id < 0) {
           final mapped = categoryIdMap[finalCategoryId];
           if (mapped == null) {
             debugPrint('Defer expense ${e.id}: category $finalCategoryId belum sync');
+            _runner.skippedRows.add('pengeluaran ${e.id}: kategori $finalCategoryId belum sinkron');
             continue;
           }
           finalCategoryId = mapped;

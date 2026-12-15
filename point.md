@@ -823,3 +823,17 @@
 2. Tes owner: nonaktifkan satu kategori, sync, lalu restore, sync, cek server `is_active` harus true. Produk ID 26: restore, sync, cek server.
 3. Lanjut P2-07.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## P2-07 kode ditulis (penundaan terlihat) — 2026-12-15 21:25
+
+**Putusan:** Penundaan pengeluaran tidak dihitung sebagai kegagalan, tetapi dicatat ke "Baris Dilewati" (`skippedRows`). Alasan: penundaan yang tidak pernah selesai (dependensi tidak pernah sinkron) akan memblokir pull dan closing selamanya, persis masalah P2-06. Ini menyimpang dari saran awal tracker.
+**Belum:** CI belum dicek. Tes owner belum dilakukan. P2-06 masih menunggu keputusan owner.
+**Berkas:**
+- `lib/services/sync_runner_expenses_push.dart` (diubah): field `_runner`, tiga titik penundaan mencatat ke `skippedRows`.
+- `BUG_TRACKER.md` (diubah): P2-07 PERLU VERIFIKASI dengan penyimpangan dicatat.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini.
+2. Tes owner: buat kategori pengeluaran baru offline, buat item di kategori itu, lalu buat pengeluaran. Sebelum sync, "Baris Dilewati" tidak harus kosong. Setelah sync berhasil, "Baris Dilewati" harus kembali kosong.
+3. Lanjut P2-09.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
