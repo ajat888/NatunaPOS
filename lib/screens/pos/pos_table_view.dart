@@ -40,14 +40,6 @@ class _PosTablesView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Pilih Meja',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textColor)),
-              const SizedBox(height: 12),
-              _buildTableGrid(context, crossAxisCount: 5),
-              const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: onTapTakeAway,
                 icon: const Icon(Icons.shopping_bag_outlined),
@@ -55,6 +47,14 @@ class _PosTablesView extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 20)),
               ),
+              const SizedBox(height: 16),
+              const Text('Pilih Meja',
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textColor)),
+              const SizedBox(height: 12),
+              _buildTableGrid(context, crossAxisCount: 5),
               const SizedBox(height: 96),
             ],
           ),
@@ -147,14 +147,6 @@ class _PosTablesView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Pilih Meja',
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textColor)),
-                const SizedBox(height: 12),
-                _buildTableGrid(context, crossAxisCount: 10),
-                const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: onTapTakeAway,
                   icon: const Icon(Icons.shopping_bag_outlined),
@@ -162,6 +154,14 @@ class _PosTablesView extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 20)),
                 ),
+                const SizedBox(height: 16),
+                const Text('Pilih Meja',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textColor)),
+                const SizedBox(height: 12),
+                _buildTableGrid(context, crossAxisCount: 10),
               ],
             ),
           ),
