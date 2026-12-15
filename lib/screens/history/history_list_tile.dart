@@ -101,10 +101,21 @@ class _HistoryListTile extends StatelessWidget {
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              '$displayTable • ${dateFormat.format(tx.createdAt)} • ${tx.itemCount} item',
-              style: const TextStyle(
-                  fontSize: 12, color: AppTheme.textLightColor),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$displayTable • ${dateFormat.format(tx.createdAt)} • ${tx.itemCount} item',
+                  style: const TextStyle(
+                      fontSize: 12, color: AppTheme.textLightColor),
+                ),
+                if ((tx.notaNo ?? '').isNotEmpty)
+                  Text(
+                    'No. Nota: ${tx.notaNo}',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppTheme.textLightColor),
+                  ),
+              ],
             ),
           ),
           children: [
@@ -138,11 +149,13 @@ class _HistoryListTile extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Tunai / Kembali',
-                        style: TextStyle(
+                    Text(tx.paymentMethod == 'QRIS' ? 'QRIS' : 'Tunai / Kembali',
+                        style: const TextStyle(
                             fontSize: 12, color: AppTheme.textLightColor)),
                     Text(
-                      'Rp ${formatCurrency.format(tx.cashReceived)} / Rp ${formatCurrency.format(tx.changeAmount)}',
+                      tx.paymentMethod == 'QRIS'
+                          ? 'Rp ${formatCurrency.format(tx.cashReceived)}'
+                          : 'Rp ${formatCurrency.format(tx.cashReceived)} / Rp ${formatCurrency.format(tx.changeAmount)}',
                       style: const TextStyle(
                           fontSize: 12, color: AppTheme.textLightColor),
                     ),
