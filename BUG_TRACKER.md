@@ -140,7 +140,7 @@
 - Langkah perbaikan minimal: tambahkan `pending_open_order_keys` ke hitungan.
 
 **P2-06 — Satu transaksi gagal memblokir pull dan closing**
-- Status: TERKONFIRMASI (kode)
+- Status: TERKONFIRMASI (kode). Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris serveranya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen: baris server hilang diulang atau ditolak, belum diputuskan.
 - File/fungsi: `lib/services/sync_runner.dart` → `run()`; `lib/services/sync_runner_closings.dart` → `sync()`
 - Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
 

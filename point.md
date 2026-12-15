@@ -627,3 +627,10 @@
 2. Cek: `select id, is_voided, void_reason from transactions where id = 133;`
 3. Di HP: "Sinkron Sekarang". Harapannya "Menunggu Sinkron" menjadi 0 dan "Error Sync Terakhir" kosong.
 4. Setelah itu, putuskan opsi 2 (baris hilang di server: diulang atau ditolak).
+
+## Macet live teratasi — 2026-12-15 16:16
+
+**Bukti:** Owner mengonfirmasi "Menunggu Sinkron" kembali 0 dan error terakhir hilang setelah baris 133 dikembalikan ke server.
+**Kesimpulan:** Macet live disebabkan void uji P2-02 yang baris serveranya hilang. Sekarang teratasi lewat pemulihan data, bukan perubahan kode.
+**Belum:** Opsi 2 (baris hilang di server: diulang atau ditolak) belum diputuskan. Itu perlu sebelum tes P2-02 berikutnya.
+**Catatan:** Baris 133 di server memakai nota placeholder `NTN-RESTORE-133` dan total 0. Tidak mengubah laporan karena sudah void.
