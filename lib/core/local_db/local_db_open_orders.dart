@@ -242,6 +242,8 @@ mixin LocalDbOpenOrders {
           where: 'order_key = ?', whereArgs: [orderKey]);
       await txn.delete('open_orders',
           where: 'order_key = ?', whereArgs: [orderKey]);
+      await txn.delete('pending_open_order_keys',
+          where: 'order_key = ?', whereArgs: [orderKey]);
       await txn.insert(
         'deleted_open_order_keys',
         {

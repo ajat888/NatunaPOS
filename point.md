@@ -744,3 +744,19 @@
 4. Owner tes T3: "Sinkron Sekarang" setelah T1, angka kembali 0.
 5. Owner tes T4: ada order pending, coba login akun lain, harus ditolak dengan pesan. Hasil ini juga menjawab hipotesis lintas akun.
 **Catatan:** Verifikasi statis, Flutter tidak dijalankan (AI_RULES §14). Sumber angka "Menunggu Sinkron" sudah dikonfirmasi: `sync_status_service.dart` memanggil `countPendingSync`.
+
+## P2-12 dikerjakan (kode) — 2026-12-15 17:45
+
+**Tujuan:** Key pending order tidak tertinggal saat order dibayar atau di-void (key yatim).
+**Putusan:** Owner menyetujui P2-12 sebagai bagian dari scope P2-05. Penghapusan key dilakukan di transaksi yang sama dengan penghapusan order.
+**Belum:** CI belum dicek. Tes owner belum dilakukan. Jalur `removeLocalOpenOrderOnly` tidak diubah karena hanya menghapus order yang tidak pending (sudah aman).
+**Berkas:**
+- `lib/core/local_db/local_db_transactions_pay.dart` (diubah): `payOpenOrderAtomic`, dan `payPartialOpenOrderAtomic` saat order habis.
+- `lib/core/local_db/local_db_open_orders.dart` (diubah): `voidOpenOrderWithArchive`.
+- `BUG_TRACKER.md` (diubah): P2-12 ditambahkan, ringkasan P2 jadi 12 total, 8 belum.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit P2-12.
+2. Owner tes T2 (dari P2-05): edit order, bayar penuh sebelum sync. "Menunggu Sinkron" harus 0.
+3. Owner cek key yatim: tidak ada cara dari layar, jadi cek lewat dampak (angka dan login). Tidak ada query SQL yang bisa dijalankan dari perangkat.
+**Catatan:** Key yatim yang sudah ada di perangkat sebelum perbaikan ini tidak dibersihkan otomatis. Angkanya tetap tidak ikut dihitung karena join di P2-05. Pembersihan retroaktif belum diputuskan.
