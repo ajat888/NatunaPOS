@@ -772,3 +772,24 @@
 1. Owner pilih P2 berikutnya. Urutan di `point.md`: P2-01, lalu P2-07. Scope harus diajukan dan disetujui dulu.
 2. Owner putuskan apakah key yatim lama dibersihkan (migrasi satu kali) atau dibiarkan.
 **Catatan:** Hipotesis lintas akun (order pending akun A terdorong dengan `user_id` akun B) tercakup oleh T4. Hasil T4 sudah lolos per konfirmasi owner, sehingga hipotesis tertutup sebagai risiko yang diperbaiki, tetapi tidak ada catatan terpisah bahwa T4 dijalankan secara spesifik.
+
+## Keputusan: key yatim dibiarkan; P2-08 berikutnya — 2026-12-15 20:55
+
+**Putusan:**
+- Owner mengikuti rekomendasi: key yatim (`pending_open_order_keys` tanpa order induk) TIDAK dibersihkan. Alasan: ukurannya tidak berarti dan tidak memengaruhi angka atau login. Tidak ada `DELETE` di migrasi.
+- Urutan P2 berikutnya: P2-08 (bukan P2-01). Alasan: transaksi adalah data keuangan dan dampaknya langsung ke laporan; P2-01 frekuensinya sangat kecil.
+- Tujuan owner: aplikasi berjalan normal tanpa kehilangan data penting di lokal maupun server.
+
+**Belum:**
+- Scope P2-08 belum disetujui. Usulan saya: ganti probe dari `created_at_local + total` ke `nota_no` (unik per instalasi sejak P2-10, dan sudah dijaga unique index `transactions_user_nota_no` di server). Ini menyimpang dari saran tracker (UUID + unique constraint) dan perlu persetujuan eksplisit.
+- Alasan menolak unique `(user_id, created_at_local, total)` yang disarankan tracker: dua penjualan sah dengan milidetik dan total sama bisa ditolak server dan hilang. Itu justru kehilangan data.
+- Tidak ada perubahan skema Supabase dan tidak ada migrasi lokal pada usulan ini.
+
+**Berkas:** `lib/services/sync_runner_push.dart` (`_pushTransactions`, belum disentuh).
+
+**Langkah berikutnya:**
+1. Owner setujui atau tolak usulan probe-by-nota.
+2. Kalau disetujui: ubah probe di `_pushTransactions`, dengan fallback ke probe lama untuk transaksi `nota_no` NULL (data lama). Commit, CI.
+3. Tes manual: penjualan normal dan void tersinkron tanpa baris ganda di server.
+
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
