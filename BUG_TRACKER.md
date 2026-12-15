@@ -152,7 +152,7 @@
 - Langkah perbaikan minimal: hitung sebagai kegagalan dan tampilkan di status sync.
 
 **P2-08 — Probe idempotensi transaksi lemah, server tanpa unique constraint**
-- Status: PERLU VERIFIKASI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. CI dan tes owner belum dilakukan.
+- Status: PERLU VERIFIKASI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. Commit `e6eb7b1`: CI hijau (konfirmasi owner, 2026-12-15). Tes manual ditunda owner sampai seluruh P2 selesai, sehingga status belum SELESAI.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`
 - Penyimpangan dari saran awal: tracker menyarankan UUID dan unique `(user_id, created_at_local, total)`. Unique itu ditolak karena dua penjualan sah dengan milidetik dan total sama bisa ditolak server dan hilang. Keputusan owner: probe lewat `nota_no`.
 - Keterbatasan yang tersisa: probe tetap bukan operasi atomik. Penjagaan akhirnya ada di unique index server. Transaksi lama dengan `nota_no` NULL belum tercakup.
