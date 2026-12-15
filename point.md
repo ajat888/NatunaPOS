@@ -760,3 +760,15 @@
 2. Owner tes T2 (dari P2-05): edit order, bayar penuh sebelum sync. "Menunggu Sinkron" harus 0.
 3. Owner cek key yatim: tidak ada cara dari layar, jadi cek lewat dampak (angka dan login). Tidak ada query SQL yang bisa dijalankan dari perangkat.
 **Catatan:** Key yatim yang sudah ada di perangkat sebelum perbaikan ini tidak dibersihkan otomatis. Angkanya tetap tidak ikut dihitung karena join di P2-05. Pembersihan retroaktif belum diputuskan.
+
+## P2-05 dan P2-12 SELESAI — 2026-12-15 20:20
+
+**Putusan:** Owner konfirmasi semua tes lolos dan CI hijau untuk `74c0e01` (P2-05) dan `050c975` (P2-12). Keduanya ditutup SELESAI di tracker.
+**Belum:** Daftar tes yang dijalankan owner tidak dicatat per nama. Dari scope: T1–T4 (P2-05) dan T2 (P2-12). Kalau dibutuhkan bukti terpisah, owner perlu menulis daftarnya. Pembersihan key yatim lama yang sudah ada di perangkat belum diputuskan.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P2-05 dan P2-12 jadi SELESAI; ringkasan P2 jadi 12 total, 6 belum, 6 selesai.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Owner pilih P2 berikutnya. Urutan di `point.md`: P2-01, lalu P2-07. Scope harus diajukan dan disetujui dulu.
+2. Owner putuskan apakah key yatim lama dibersihkan (migrasi satu kali) atau dibiarkan.
+**Catatan:** Hipotesis lintas akun (order pending akun A terdorong dengan `user_id` akun B) tercakup oleh T4. Hasil T4 sudah lolos per konfirmasi owner, sehingga hipotesis tertutup sebagai risiko yang diperbaiki, tetapi tidak ada catatan terpisah bahwa T4 dijalankan secara spesifik.

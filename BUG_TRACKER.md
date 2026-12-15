@@ -135,7 +135,7 @@
 - Langkah perbaikan minimal: kirim total dari UI dan validasi ulang di service; tolak jika berbeda.
 
 **P2-05 — `countPendingSync` tidak menghitung pesanan pending**
-- Status: PERLU VERIFIKASI. Kode diubah (hitungan per order: key pending dihitung hanya jika order masih ada di lokal). Tes T1–T4 oleh owner belum dilakukan; CI belum dicek.
+- Status: SELESAI. Bukti: commit `74c0e01`; CI hijau untuk `74c0e01`; owner menyatakan semua tes lolos (2026-12-15). Hitungan per order: key pending dihitung hanya jika order masih ada di lokal.
 - File/fungsi: `lib/core/local_db.dart` → `countPendingSync`; `lib/services/supabase_service.dart` → `_ensureNoForeignPending`; `lib/services/sync_status_service.dart` (sumber "Menunggu Sinkron")
 - Langkah perbaikan minimal: tambahkan `pending_open_order_keys` ke hitungan.
 - Keputusan owner (2026-12-15): hitungan per order, bukan per perubahan. Login akun lain diblokir saat ada order belum terkirim (`_ensureNoForeignPending` ikut berubah karena memakai `countPendingSync`). Key yatim ditangani di P2-12.
@@ -175,7 +175,7 @@
 - Belum dicakup: pusher penghapusan pengeluaran (`pushDeleted*`) masih menghitung error sebagai failure. Penolakan permanen di jalur itu bisa memblokir sync.
 
 **P2-12 — Key pending order tertinggal saat order dibayar atau di-void (key yatim)**
-- Status: PERLU VERIFIKASI. Kode diubah (key pending dihapus dalam transaksi yang sama dengan penghapusan order). Tes owner belum dilakukan; CI belum dicek.
+- Status: SELESAI. Bukti: commit `050c975`; CI hijau untuk `050c975`; owner menyatakan semua tes lolos (2026-12-15). Key pending dihapus dalam transaksi yang sama dengan penghapusan order.
 - File/fungsi: `lib/core/local_db/local_db_transactions_pay.dart` → `payOpenOrderAtomic`, `payPartialOpenOrderAtomic` (saat order habis); `lib/core/local_db/local_db_open_orders.dart` → `voidOpenOrderWithArchive`
 - Penyebab: ketiga jalur menghapus baris `open_orders` tetapi tidak menghapus `pending_open_order_keys`. `pushUpserts` hanya membersihkan key saat order masih ada lokal, jadi key yatim tidak pernah hilang sampai reinstall.
 - Dampak: sebelum P2-05 diperbaiki, key yatim tidak terlihat. Setelah P2-05 (hitungan join), key yatim tidak lagi memengaruhi angka, tetapi tabel tetap menumpuk. Tanpa P2-12, tabel tidak pernah dibersihkan.
@@ -208,7 +208,7 @@
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 12 | 8 (P2-01, 03, 05, 06, 07, 08, 09, 12) | 4 (P2-02, 04, 10, 11) |
+| P2 | 12 | 6 (P2-01, 03, 06, 07, 08, 09) | 6 (P2-02, 04, 05, 10, 11, 12) |
 | P3 | 5 | 5 | 0 |
 
 ## Catatan untuk sesi berikutnya
