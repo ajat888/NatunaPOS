@@ -5,6 +5,32 @@ import '../../services/write_notifier.dart';
 mixin LocalDbTransactionsPay {
   Future<Database> get database;
 
+  String _itemKey(int? productId, String name, int price, int hpp, int qty) {
+    return '$productId|$name|$price|$hpp|$qty';
+  }
+
+  bool _sameOrderItems(List<Map<String, Object?>> rows, List<TransactionLine> lines) {
+    final current = rows
+        .map((r) => _itemKey(
+              (r['product_id'] as num?)?.toInt(),
+              r['product_name'] as String,
+              (r['price'] as num).toInt(),
+              (r['hpp'] as num).toInt(),
+              (r['qty'] as num).toInt(),
+            ))
+        .toList()
+      ..sort();
+    final expected = lines
+        .map((l) => _itemKey(l.productId, l.productName, l.price, l.hpp, l.qty))
+        .toList()
+      ..sort();
+    if (current.length != expected.length) return false;
+    for (var i = 0; i < current.length; i++) {
+      if (current[i] != expected[i]) return false;
+    }
+    return true;
+  }
+
   Future<void> payOpenOrderAtomic({
     required int transactionId,
     required String orderKey,
@@ -29,6 +55,12 @@ mixin LocalDbTransactionsPay {
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      final currentRows = await txn.query('open_order_items',
+          where: 'order_key = ?', whereArgs: [orderKey]);
+      if (!_sameOrderItems(currentRows, lines)) {
+        throw Exception(
+            'Pesanan berubah sejak pembayaran dibuka. Tutup pembayaran dan buka ulang.');
+      }
       await txn.insert('transactions', {
         'id': transactionId,
         'total': total,

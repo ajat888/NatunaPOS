@@ -837,3 +837,19 @@
 2. Tes owner: buat kategori pengeluaran baru offline, buat item di kategori itu, lalu buat pengeluaran. Sebelum sync, "Baris Dilewati" tidak harus kosong. Setelah sync berhasil, "Baris Dilewati" harus kembali kosong.
 3. Lanjut P2-09.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## P2-09 kode ditulis (validasi item di dalam transaksi) — 2026-12-15 21:40
+
+**Putusan:** Item order yang ada di database, dibaca di dalam transaksi `payOpenOrderAtomic`, dibandingkan dengan item yang dibayar. Kalau berbeda, pembayaran ditolak sebelum ada penulisan apa pun.
+**Alasan:** Ada jeda `await` (`computeAutoDiscount`, `nextNotaNo`) antara pembacaan order dan penulisan atomik. Item yang ditambahkan di jeda itu akan terhapus tanpa tercatat di transaksi. Validasi di dalam transaksi menutup jeda itu.
+**Belum:** CI belum dicek. Tes owner belum dilakukan. Kasus yang ditolak sulit direproduksi di perangkat (jeda sangat singkat). Tes realistis hanya pembayaran normal dan split bill (`payPartialOpenOrderAtomic` tidak diubah).
+**Berkas:**
+- `lib/core/local_db/local_db_transactions_pay.dart` (diubah): helper `_itemKey` dan `_sameOrderItems`, validasi di awal transaksi `payOpenOrderAtomic`.
+- `BUG_TRACKER.md` (diubah): P2-09 PERLU VERIFIKASI.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini.
+2. Tes owner: pembayaran penuh normal berhasil, transaksi tercatat, order hilang dari daftar.
+3. Tes owner: split bill tetap berhasil.
+4. Setelah itu, P2 tersisa: P2-01, P2-06 (menunggu keputusan), dan verifikasi P2-03.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).

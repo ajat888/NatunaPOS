@@ -158,7 +158,7 @@
 - Keterbatasan yang tersisa: probe tetap bukan operasi atomik. Penjagaan akhirnya ada di unique index server. Transaksi lama dengan `nota_no` NULL belum tercakup.
 
 **P2-09 — `payOpenOrderAtomic` menghapus seluruh item order, bukan hanya item yang dicatat**
-- Status: TERKONFIRMASI (kode). Risiko kecil pada alur modal saat ini.
+- Status: PERLU VERIFIKASI. Kode diubah: di dalam transaksi database, item order yang ada sekarang dibandingkan dengan item yang dibayar. Kalau berbeda, pembayaran ditolak dengan pesan "Pesanan berubah sejak pembayaran dibuka" dan tidak ada yang ditulis. Pembayaran normal tidak terpengaruh karena item dibaca dari sumber yang sama. Tes owner belum dilakukan.
 - File/fungsi: `lib/core/local_db/local_db_transactions_pay.dart` → `payOpenOrderAtomic`
 - Langkah perbaikan minimal: validasi item order di dalam transaksi sebelum menghapus.
 
