@@ -697,3 +697,10 @@
 - Kirim ulang transaksi mengembalikan `is_synced = 0`, sehingga transaksi juga masuk jalur push transaksi biasa (`getUnsyncedTransactions`). Bagaimana jalur itu menangani transaksi yang sudah ada di server belum diverifikasi. Kalau tes langkah 4 gagal di sini, itu sebabnya.
 - `pushDeleted*` (deaktivasi kategori, item, dan pengeluaran) masih menghitung error sebagai failure. Penolakan permanen di sana bisa memblokir sync. Belum disentuh karena di luar scope yang disetujui.
 - Dialog "Data Ditolak Server" lama ikut menampilkan semua tabel, tapi tidak punya tombol kirim ulang. Tombol ada di layar baru.
+
+## P2-11 SELESAI — 2026-12-15 16:33
+
+**Putusan:** Owner konfirmasi CI hijau dan tiga tes lolos: (1) void dengan baris server hilang muncul di Data Ditolak dengan alasan, (2) sync ulang tidak menghapus baris ditolak, (3) setelah baris dipulihkan di Supabase, Kirim ulang membuat void tersinkron.
+**Berkas:** `BUG_TRACKER.md` (diubah): P2-11 jadi SELESAI.
+**Belum:** `pushDeleted*` pengeluaran masih menghitung error sebagai failure (catatan di P2-11, belum dijadwalkan). Pembersihan pesan "push produk" yang menyesatkan juga belum dijadwalkan.
+**Langkah berikutnya:** Pilih bug P2 berikutnya sesuai urutan prioritas (P2-07 atau P2-01), lalu ajukan scope-nya dulu.

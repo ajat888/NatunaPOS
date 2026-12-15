@@ -165,7 +165,7 @@
 - Langkah perbaikan minimal: buat dan insert nota dalam satu transaksi SQLite; tambahkan unique `(user_id, nota_no)` di server.
 
 **P2-11 — Penolakan permanen menandai data synced tanpa daftar yang bisa dilihat pengguna**
-- Status: PERLU VERIFIKASI (kode). Belum dites owner dan CI belum dicek.
+- Status: SELESAI. CI hijau, owner lolos tes void-hilang, pull ulang, dan kirim ulang (16:33).
 - File/fungsi: `lib/core/local_db/local_db_rejections.dart` (baru: migrasi v29, `markRejectedRow`, `resetRejectedRow`, `listRejectedRows`, `countRejectedSync`); `markTransactionRejected`, `markProductRejected`, `markCategoryRejected`, `markVoidedOpenOrderRejected` (sekarang menyimpan `rejected_reason`); `lib/services/sync_runner_expenses_push.dart` (`_rejectPermanently`, klasifikasi permanen untuk pengeluaran); `replaceAllProducts`, `replaceAllCategories`, `replaceAllExpenseCategories`, `replaceAllExpenseItems` dan `markMissing*AsDeleted` (baris ditolak tidak lagi dihapus atau ditimpa pull); `lib/screens/settings/rejected_data_screen.dart` (baru); `lib/screens/settings/settings_about_section.dart` (tombol Lihat Data Ditolak).
 - Perbaikan yang ikut: sebelumnya pull menghapus semua baris `is_synced = 1`, sehingga baris yang ditolak hilang di pull berikutnya. Itu bertentangan dengan janji "data tetap tersimpan di HP ini".
 - Tes owner yang diperlukan: (1) Void transaksi uji, hapus baris servernya, sync. Harapan: muncul di Data Ditolak dengan alasan. (2) Sync lagi. Harapan: baris ditolak tetap ada. (3) Pulihkan baris di Supabase, tekan Kirim ulang. Harapan: void tersinkron.
