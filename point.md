@@ -580,3 +580,10 @@
 
 **Bukti:** CI `c33e608` hijau. Tes manual (void offline, hapus baris server, sync) menunjukkan sync gagal dan void tetap belum sinkron.
 **Langkah berikutnya:** Scope P2-06 (satu transaksi gagal menahan sync dan closing).
+
+## P2-06 analisis — 2026-12-15 16:05
+
+**Temuan:** `run()` di `sync_runner.dart`: jika ada kegagalan di fase push mana pun (transaksi, void, produk, kategori, pengeluaran, order terbuka, diskon otomatis), `if (failures > 0) return` melewati pull dan closing. Permanent rejection tidak dihitung sebagai failure, jadi yang memblokir hanya kegagalan non-permanen yang berulang.
+**Koreksi:** Tracker meminta kegagalan transaksi tidak boleh memblokir push closing. Itu berisiko: closing dikirim saat transaksinya belum di server, laporan closing jadi tidak lengkap. Gate ini sebaiknya dipertahankan untuk closing.
+**Belum:** Belum ada bukti bahwa kegagalan non-permanen berulang pernah terjadi di perangkat ini. P2-06 masih berupa kemungkinan dari kode.
+**Pilihan yang diajukan:** (A) Verifikasi dulu: cek status sync di aplikasi dan closing terakhir di Supabase. (B) Jika terbukti, tambah batas percobaan: baris yang gagal non-permanen N kali ditandai ditolak, supaya tidak memblokir selamanya. Dampaknya: kegagalan berulang tersembunyi sampai P2-11. (C) Lepas gate untuk pull saja; manfaatnya kecil di satu perangkat.
