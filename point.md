@@ -704,3 +704,10 @@
 **Berkas:** `BUG_TRACKER.md` (diubah): P2-11 jadi SELESAI.
 **Belum:** `pushDeleted*` pengeluaran masih menghitung error sebagai failure (catatan di P2-11, belum dijadwalkan). Pembersihan pesan "push produk" yang menyesatkan juga belum dijadwalkan.
 **Langkah berikutnya:** Pilih bug P2 berikutnya sesuai urutan prioritas (P2-07 atau P2-01), lalu ajukan scope-nya dulu.
+
+## Tabel ringkasan BUG_TRACKER diperbarui — 2026-12-15 16:40
+
+**Sebab:** Tabel ringkasan tidak ikut diperbarui setiap kali status bug berubah, jadi angkanya salah (menulis P2 "0 selesai" padahal empat sudah selesai).
+**Perubahan:** P1: 10 tertutup (9 SELESAI, 1 DITUTUP). P2: 7 belum, 4 selesai (P2-02, 04, 10, 11). P3: 5 belum. Catatan sesi yang menyarankan P1-03 dan P1-04 dihapus karena sudah tidak relevan.
+**Berkas:** `BUG_TRACKER.md` (diubah).
+**Langkah berikutnya:** Setiap kali status bug berubah, perbarui tabel ringkasan di commit yang sama.

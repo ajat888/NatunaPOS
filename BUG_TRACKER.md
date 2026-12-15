@@ -196,10 +196,10 @@
 
 ## Ringkasan status
 
-| Prioritas | Jumlah | Belum diperbaiki | Selesai |
+| Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
-| P1 | 10 | 3 | 7 |
-| P2 | 11 | 11 | 0 |
+| P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
+| P2 | 11 | 7 (P2-01, 03, 05, 06, 07, 08, 09) | 4 (P2-02, 04, 10, 11) |
 | P3 | 5 | 5 | 0 |
 
 ## Catatan untuk sesi berikutnya
@@ -207,6 +207,6 @@
 - Ikuti `AGENTS.md` dan `AI_RULES.md` sebelum mengubah kode apa pun.
 - Jangan ubah status menjadi SELESAI tanpa bukti (commit hash, hasil tes, atau hasil query).
 - Kerjakan satu bug per permintaan kecuali user meminta lebih banyak.
-- Perbaikan P1-03 dan P1-04 disarankan lebih dulu karena dampaknya paling besar.
+- Semua P1 sudah tertutup. Lanjutkan P2 yang belum selesai sesuai urutan prioritas di `point.md`.
 - Setiap perubahan pada `lib/models` wajib memperbarui file tes di `test/`.
 - Untuk bug yang belum diketahui caller atau jalurnya (P1-06, P1-08, P3-05), minta user mengirim kode terkait sebelum memperbaiki.
