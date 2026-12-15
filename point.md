@@ -861,3 +861,16 @@
 **Risiko yang harus dibatasi:** Kegagalan jaringan (internet mati) tidak boleh dihitung sebagai percobaan rusak. Kalau dihitung, data yang benar bisa ditolak hanya karena offline 5 kali. Usulan: hanya kesalahan dari server yang dihitung, kesalahan jaringan tidak.
 **Berkas:** belum disentuh.
 **Langkah berikutnya:** Owner setujui scope rinci (tabel `sync_attempts`, helper tunggal, pengecualian kesalahan jaringan). Setelah itu kerjakan dalam dua commit: helper + tabel dulu, lalu pemakaian di setiap titik.
+
+## P2-06: scope dihentikan sementara, perlu keputusan ulang — 2026-12-15 21:20
+
+**Temuan sebelum edit:**
+- Insiden 15 Des (void uji, baris server hilang) sudah tertutup di kode oleh P2-02: `_pushVoidedTransactions` menandai baris ditolak langsung saat update tidak mengenai baris server (`sync_runner_voids.dart`). Jadi pemicu nyata sudah tidak lagi memblokir pull dan closing.
+- Penghitung percobaan per baris (usulan 28 titik di lima berkas) hanya menutup kasus lain: error server non-permanen yang berulang. Frekuensinya belum terbukti terjadi di perangkat ini.
+- Penghitung juga berisiko: error 42* (RLS atau skema) dan 23503 (FK) harus dikecualikan. Kalau tidak, masalah konfigurasi menolak data yang benar. Kesalahan jaringan dan respons gateway tanpa kode juga harus dikecualikan.
+- Error dari kode lokal (bukan dari server) tidak dicakup oleh penghitung mana pun.
+
+**Putusan:** Belum ada perubahan kode P2-06. Keputusan (A) yang disetujui owner 21:08 dan scope 21:12 didasarkan pada anggapan bahwa pemicunya belum tertangani. Anggapan itu salah untuk pemicu utama.
+**Belum:** Owner memilih: (1) tutup P2-06 sebagai sebagian selesai, penghitung ditunda sampai ada bukti kejadian berulang; atau (2) tetap kerjakan penghitung penuh dengan pengecualian di atas.
+**Berkas:** tidak ada yang disentuh.
+**Langkah berikutnya:** Tunggu pilihan owner.
