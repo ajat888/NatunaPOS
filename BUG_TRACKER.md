@@ -152,9 +152,10 @@
 - Langkah perbaikan minimal: hitung sebagai kegagalan dan tampilkan di status sync.
 
 **P2-08 — Probe idempotensi transaksi lemah, server tanpa unique constraint**
-- Status: TERKONFIRMASI (kode dan skema). Data server: 0 duplikat saat ini.
-- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions` (probe `user_id + created_at_local + total`, `limit 5`, lalu `update` menimpa baris server)
-- Langkah perbaikan minimal: kirim `local_id` (UUID) dan buat unique constraint di server.
+- Status: PERLU VERIFIKASI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. CI dan tes owner belum dilakukan.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`
+- Penyimpangan dari saran awal: tracker menyarankan UUID dan unique `(user_id, created_at_local, total)`. Unique itu ditolak karena dua penjualan sah dengan milidetik dan total sama bisa ditolak server dan hilang. Keputusan owner: probe lewat `nota_no`.
+- Keterbatasan yang tersisa: probe tetap bukan operasi atomik. Penjagaan akhirnya ada di unique index server. Transaksi lama dengan `nota_no` NULL belum tercakup.
 
 **P2-09 — `payOpenOrderAtomic` menghapus seluruh item order, bukan hanya item yang dicatat**
 - Status: TERKONFIRMASI (kode). Risiko kecil pada alur modal saat ini.

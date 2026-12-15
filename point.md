@@ -793,3 +793,18 @@
 3. Tes manual: penjualan normal dan void tersinkron tanpa baris ganda di server.
 
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## P2-08 kode ditulis (probe lewat nota_no) — 2026-12-15 21:00
+
+**Putusan:** Owner menyetujui rekomendasi (probe lewat `nota_no`, bukan UUID dan bukan unique `(user_id, created_at_local, total)`). Alasan unique ditolak: dua penjualan sah dengan milidetik dan total sama bisa ditolak server dan hilang.
+**Belum:** CI belum dicek. Tes manual belum dilakukan. Transaksi lama dengan `nota_no` NULL masih memakai probe lama (sudah tersinkron semua, risiko rendah).
+**Berkas:**
+- `lib/services/sync_runner_push.dart` (diubah, `_pushTransactions`, 457 baris): probe `nota_no` bila ada; fallback ke probe lama bila NULL.
+- `BUG_TRACKER.md` (diubah): P2-08 jadi PERLU VERIFIKASI.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini.
+2. Tes manual: jual satu transaksi normal, sync, cek server: satu baris, `nota_no` cocok.
+3. Tes manual: void transaksi, sync, cek server: `is_voided` true, tidak ada baris ganda.
+4. Cek server: `select user_id, nota_no, count(*) from transactions where nota_no is not null group by 1,2 having count(*)>1;` harus kosong.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).

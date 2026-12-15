@@ -401,13 +401,22 @@ class _SyncPusher {
         }
 
         int? existingId;
-        final probe = await _client
-            .from('transactions')
-            .select('id, total')
-            .eq('user_id', userId)
-            .eq('created_at_local', localCreatedMs)
-            .limit(5);
+        final notaNo = tx.notaNo;
+        final probe = await (notaNo != null
+            ? _client
+                .from('transactions')
+                .select('id, total')
+                .eq('user_id', userId)
+                .eq('nota_no', notaNo)
+                .limit(1)
+            : _client
+                .from('transactions')
+                .select('id, total')
+                .eq('user_id', userId)
+                .eq('created_at_local', localCreatedMs)
+                .limit(5));
         final matches = (probe as List).where((e) {
+          if (notaNo != null) return true;
           final t = ((e as Map)['total'] as num?)?.toInt();
           return t == tx.total;
         }).toList();
