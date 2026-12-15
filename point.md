@@ -808,3 +808,18 @@
 3. Tes manual: void transaksi, sync, cek server: `is_voided` true, tidak ada baris ganda.
 4. Cek server: `select user_id, nota_no, count(*) from transactions where nota_no is not null group by 1,2 having count(*)>1;` harus kosong.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## P2-03 kode ditulis (kategori) — 2026-12-15 21:15
+
+**Putusan:** Owner menyetujui scope P2-03, P2-07, dan P2-09. Dikerjakan satu per satu, satu commit per bug.
+**Temuan:** Jalur update produk sudah mengirim `is_active: true` sebelum perubahan ini, jadi produk aman. Hanya jalur update kategori yang tidak mengirim `is_active`, sehingga kategori yang direstore tetap nonaktif di server.
+**Belum:** CI belum dicek. Tes owner belum dilakukan (ditunda sampai seluruh P2 selesai, sesuai permintaan owner).
+**Berkas:**
+- `lib/services/sync_runner_push.dart` (diubah): payload update kategori ditambah `'is_active': true`.
+- `BUG_TRACKER.md` (diubah): P2-03 PERLU VERIFIKASI dengan temuan di atas.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit ini.
+2. Tes owner: nonaktifkan satu kategori, sync, lalu restore, sync, cek server `is_active` harus true. Produk ID 26: restore, sync, cek server.
+3. Lanjut P2-07.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).

@@ -124,7 +124,7 @@
 - Langkah perbaikan minimal: tambahkan `.select()` dan perlakukan hasil kosong sebagai kegagalan.
 
 **P2-03 — Restore produk dan kategori tidak mengirim `is_active = true`**
-- Status: PERLU VERIFIKASI. Data server: 2 produk nonaktif (ID 26 dan 74), belum ada bukti restore.
+- Status: PERLU VERIFIKASI. Kode diubah: jalur update kategori sekarang mengirim `is_active: true` (commit ini). Jalur update produk sudah mengirim `is_active: true` sebelum perubahan ini, jadi produk tidak perlu diubah. Data server: 2 produk nonaktif (ID 26 dan 74), belum ada bukti restore. Tes owner belum dilakukan.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories` (payload update tanpa `is_active`); `lib/core/local_db/local_db_products.dart` → `restoreProduct`; `lib/core/local_db/local_db_categories.dart` → `restoreCategory`
 - Cara verifikasi: restore produk ID 26 di aplikasi, sinkronkan, lalu cek apakah ID 26 masih muncul sebagai nonaktif di server.
 - Langkah perbaikan minimal: sertakan `is_active: true` pada payload restore.

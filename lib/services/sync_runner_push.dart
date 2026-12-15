@@ -134,6 +134,7 @@ class _SyncPusher {
         } else {
           final payload = <String, dynamic>{
             'name': c.name,
+            'is_active': true,
           };
           final res = await _client
               .from('categories')
