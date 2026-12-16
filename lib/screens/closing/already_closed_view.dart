@@ -4,11 +4,13 @@ class _AlreadyClosedView extends StatelessWidget {
   final DailyClosing closing;
   final NumberFormat formatter;
   final VoidCallback onReprint;
+  final VoidCallback onReprintPdf;
 
   const _AlreadyClosedView({
     required this.closing,
     required this.formatter,
     required this.onReprint,
+    required this.onReprintPdf,
   });
 
   @override
@@ -126,6 +128,12 @@ class _AlreadyClosedView extends StatelessWidget {
             onPressed: onReprint,
             icon: const Icon(Icons.print_outlined),
             label: const Text('CETAK ULANG STRUK'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: onReprintPdf,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('CETAK ULANG PDF'),
           ),
           const SizedBox(height: 100),
         ],

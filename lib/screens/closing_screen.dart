@@ -7,6 +7,7 @@ import '../models/daily_closing.dart';
 import '../core/fixed_cost_math.dart';
 import '../core/fixed_cost_settings.dart';
 import '../services/app_settings.dart';
+import '../services/closing_pdf_service.dart';
 import '../services/printer_service.dart';
 import '../services/report_service.dart';
 import '../services/supabase_service.dart';
@@ -97,6 +98,35 @@ class _ClosingScreenState extends State<ClosingScreen> {
     return FixedCostMath.share(monthly: monthly, from: day, to: day);
   }
 
+  Future<void> _savePdf(
+    DailyClosing closing,
+    ScaffoldMessengerState messenger,
+  ) async {
+    try {
+      final path = await ClosingPdfService.instance
+          .generate(closing, target: _targetFor(closing));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('PDF closing tersimpan di: $path'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('PDF closing gagal dibuat. Closing tetap tersimpan.'),
+          backgroundColor: AppTheme.dangerColor,
+        ),
+      );
+    }
+  }
+
+  Future<void> _reprintPdf() async {
+    final closing = _existingClosing;
+    if (closing == null) return;
+    await _savePdf(closing, ScaffoldMessenger.of(context));
+  }
+
   Future<void> _reprintClosing() async {
     final closing = _existingClosing;
     if (closing == null) return;
@@ -172,6 +202,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
 
     await LocalDb.instance.insertDailyClosing(closing);
     await _printClosing(closing, messenger);
+    await _savePdf(closing, messenger);
 AutoSyncScheduler.instance
     .scheduleSync(delay: const Duration(seconds: 1));
 
@@ -250,6 +281,7 @@ if (_logoutAfter) {
                   closing: _existingClosing!,
                   formatter: _formatter,
                   onReprint: _reprintClosing,
+                  onReprintPdf: _reprintPdf,
                 )
               : _buildForm()),
     );

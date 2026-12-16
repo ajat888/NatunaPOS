@@ -110,7 +110,7 @@ Future<Map<String, int>> getSalesSummaryBetween(
   }
 
   Future<List<Transaction>> getTransactionsBetween(
-      DateTime from, DateTime to) async {
+      DateTime from, DateTime to, {int? limit = 200}) async {
     final db = await database;
     final txMaps = await db.query(
       'transactions',
@@ -120,7 +120,7 @@ Future<Map<String, int>> getSalesSummaryBetween(
         to.toUtc().millisecondsSinceEpoch,
       ],
       orderBy: 'created_at DESC',
-      limit: 200,
+      limit: limit,
     );
     if (txMaps.isEmpty) return [];
     final txIds = txMaps.map((m) => m['id'] as int).toList();
@@ -142,7 +142,7 @@ Future<Map<String, int>> getSalesSummaryBetween(
   }
 
   Future<List<Expense>> getExpensesBetween(
-      DateTime from, DateTime to) async {
+      DateTime from, DateTime to, {int? limit = 200}) async {
     final db = await database;
     final maps = await db.query(
       'expenses',
@@ -152,7 +152,7 @@ Future<Map<String, int>> getSalesSummaryBetween(
         to.toUtc().millisecondsSinceEpoch,
       ],
       orderBy: 'created_at DESC',
-      limit: 200,
+      limit: limit,
     );
     return maps.map((m) => Expense.fromDb(m)).toList();
   }
