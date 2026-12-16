@@ -184,7 +184,7 @@ class ClosingPdfService {
   pw.Widget _salesTable(List<Transaction> txs) {
     final fmt = NumberFormat.decimalPattern('id');
     final timeFmt = DateFormat('HH:mm');
-    return pw.Table.fromTextArray(
+    return pw.TableHelper.fromTextArray(
       headers: const ['Jam', 'Nota', 'Metode', 'Item', 'Total', 'Status'],
       cellStyle: const pw.TextStyle(fontSize: 8),
       headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
@@ -210,7 +210,7 @@ class ClosingPdfService {
   pw.Widget _expenseTable(List<Expense> exps) {
     final fmt = NumberFormat.decimalPattern('id');
     final timeFmt = DateFormat('HH:mm');
-    return pw.Table.fromTextArray(
+    return pw.TableHelper.fromTextArray(
       headers: const ['Jam', 'Nama', 'Kategori', 'Jumlah'],
       cellStyle: const pw.TextStyle(fontSize: 8),
       headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
