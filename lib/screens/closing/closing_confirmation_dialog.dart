@@ -78,7 +78,7 @@ class _ClosingConfirmationDialog extends StatelessWidget {
                 fontSize: 12, color: AppTheme.textLightColor)),
         Text(
           value,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppTheme.textColor,

@@ -12,7 +12,6 @@ import '../services/report_service.dart';
 import '../services/supabase_service.dart';
 import '../services/auto_sync_scheduler.dart';
 import '../services/sync_status_service.dart';
-import '../widgets/common/thousand_formatter.dart';
 import '../widgets/common/rejected_sync_dialog.dart';
 import 'login_screen.dart';
 
