@@ -7,7 +7,7 @@ class _ReportsSummaryCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = NumberFormat.decimalPattern('id');
-    final totalOut = summary.totalExpenses;
+    final totalOut = summary.totalHpp + summary.totalExpenses;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -23,11 +23,11 @@ class _ReportsSummaryCards extends StatelessWidget {
           children: [
             Expanded(
               child: _summaryCard(
-                'Uang Keluar',
+                'Modal & Belanja',
                 '- Rp ${fmt.format(totalOut)}',
                 Icons.money_off,
                 danger: totalOut > 0,
-                subtitle: 'Belanja & biaya lain',
+                subtitle: 'Modal bahan & belanja',
               ),
             ),
             const SizedBox(width: 8),

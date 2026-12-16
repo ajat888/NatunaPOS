@@ -16,6 +16,7 @@ import '../services/ai_report_service.dart';
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_summary_cards.dart';
 part 'reports/reports_details_card.dart';
+part 'reports/reports_target_rows.dart';
 part 'reports/reports_row.dart';
 part 'reports/reports_lists.dart';
 part 'reports/reports_ai_view.dart';

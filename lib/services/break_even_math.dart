@@ -1,3 +1,4 @@
+import '../core/fixed_cost_math.dart';
 import 'report_service.dart';
 
 class BreakEvenMath {
@@ -9,7 +10,7 @@ class BreakEvenMath {
   }) {
     final days = summary.to.difference(summary.from).inDays + 1;
     final daysInMonth = DateTime(summary.to.year, summary.to.month + 1, 0).day;
-    final target = (monthly * days / daysInMonth).round();
+    final target = FixedCostMath.share(monthly: monthly, from: summary.from, to: summary.to);
     final contribution = summary.grossProfit - summary.totalExpenses;
     return <String, dynamic>{
       'hari_periode': days,

@@ -53,9 +53,9 @@ class _ReportsFilterCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _chip('Hari Ini', ReportPreset.today),
+              _chip('Hari ini', ReportPreset.today),
               _chip('Kemarin', ReportPreset.yesterday),
-              _chip('Bulan Ini', ReportPreset.thisMonth),
+              _chip('Bulan ini', ReportPreset.thisMonth),
             ],
           ),
           const SizedBox(height: 12),
