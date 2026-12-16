@@ -48,11 +48,15 @@ mixin LocalDbTransactions {
     await db.execute('CREATE INDEX idx_tx_created ON transactions(created_at)');
   }
 
-  /// Nomor nota: NTN-<installId>-NNNN. Nomor urut naik terus per instalasi
-  /// (tanpa tanggal), jadi tidak bentrok antar hari.
+  /// Nomor nota: NTN-DDMMYY-N. Reset setiap hari, tanpa padding.
+  /// DDMMYY diambil dari waktu lokal saat fungsi dipanggil.
   Future<String> nextNotaNo(String installId) async {
     final db = await database;
-    final prefix = 'NTN-$installId-';
+    final now = DateTime.now();
+    final dd = now.day.toString().padLeft(2, '0');
+    final mm = now.month.toString().padLeft(2, '0');
+    final yy = (now.year % 100).toString().padLeft(2, '0');
+    final prefix = 'NTN-$dd$mm$yy-';
     final rows = await db.rawQuery(
       'SELECT nota_no FROM transactions WHERE nota_no LIKE ?',
       ['$prefix%'],
@@ -60,10 +64,11 @@ mixin LocalDbTransactions {
     int maxSeq = 0;
     for (final r in rows) {
       final raw = (r['nota_no'] as String?) ?? '';
-      final seq = int.tryParse(raw.substring(prefix.length)) ?? 0;
+      final afterPrefix = raw.substring(prefix.length);
+      final seq = int.tryParse(afterPrefix) ?? 0;
       if (seq > maxSeq) maxSeq = seq;
     }
-    return '$prefix${(maxSeq + 1).toString().padLeft(4, '0')}';
+    return '$prefix${maxSeq + 1}';
   }
 
   Future<List<Transaction>> getTransactions({

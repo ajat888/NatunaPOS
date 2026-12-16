@@ -899,3 +899,10 @@
 **Putusan:** `showDateRangePicker` satu tombol "dd/MM/yyyy — dd/MM/yyyy"; baris header tanggal dihapus karena duplikat. Chip preset tetap.
 **Berkas:** `lib/screens/reports_screen.dart` (diubah), `lib/screens/reports/reports_filter_card.dart` (diubah)
 **Langkah berikutnya:** Verifikasi lewat GitHub Actions.
+
+## Nomor nota harian NTN-DDMMYY-N — 2026-12-16 21:18
+
+**Tujuan:** Ganti format nota dari `NTN-<installId>-NNNN` jadi `NTN-DDMMYY-N`, reset harian, tanpa padding.
+**Putusan:** Diambil dari waktu lokal saat fungsi dipanggil; installId tetap di parameter agar pemanggil tidak berubah; nota lama berformat berbeda tidak bentrok karena prefix tanggal.
+**Berkas:** `lib/core/local_db/local_db_transactions.dart` (diubah)
+**Langkah berikutnya:** Verifikasi lewat GitHub Actions.
