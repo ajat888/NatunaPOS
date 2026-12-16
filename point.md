@@ -874,3 +874,12 @@
 **Belum:** Owner memilih: (1) tutup P2-06 sebagai sebagian selesai, penghitung ditunda sampai ada bukti kejadian berulang; atau (2) tetap kerjakan penghitung penuh dengan pengecualian di atas.
 **Berkas:** tidak ada yang disentuh.
 **Langkah berikutnya:** Tunggu pilihan owner.
+
+## PDF closing otomatis + cetak ulang — 2026-12-16 00:00
+
+**Tujuan:** Owner punya salinan closing (PDF) kalau struk gagal atau printer rusak. Isi PDF berbeda dari struk: atas seperti Laporan (Uang Masuk, Modal & Belanja, Sisa Uang sebelum biaya tetap, Rincian Uang), bawah tabel penjualan per transaksi dan tabel pengeluaran.
+**Putusan:** PDF dibuat otomatis setelah tutup buku dan bisa dicetak ulang lewat tombol "CETAK ULANG PDF". Disimpan di folder aplikasi `<penyimpanan eksternal>/Closing/closing_YYYY-MM-DD.pdf`, menimpa jika dicetak ulang. Data cetak ulang diambil ulang dari data hari itu. Pengiriman: hanya simpan di HP (tanpa kirim otomatis). Ditolak: kirim ke Download publik (butuh izin storage, menyentuh area Android yang dilarang §2).
+**Belum:** (1) CI belum terverifikasi: `pdf` transitive dependency (archive/bidi/xml) kompatibel Dart 3.5 atau tidak, dan API `pw.Table.fromTextArray` / `pw.BorderRadius` / `const` pada widget pw. (2) pubspec.lock belum diregenerasi. (3) Owner mungkin tidak bisa menemukan PDF di folder aplikasi tanpa file manager khusus; dan file hilang bila app di-uninstall.
+**Berkas:** `pubspec.yaml` (diubah, +pdf ^3.11.1), `lib/services/closing_pdf_service.dart` (dibuat, 228 baris), `lib/screens/closing_screen.dart` (diubah, `_savePdf`/`_reprintPdf`), `lib/screens/closing/already_closed_view.dart` (diubah, tombol CETAK ULANG PDF), `lib/core/local_db/local_db_reports.dart` (diubah, parameter `limit` opsional). Commit `ab2e49c`, sudah push ke main.
+**Langkah berikutnya:** (1) Lihat hasil CI (analyze lalu test). (2) Jika gagal di resolusi `pdf`, turunkan versi atau pilih paket lain. (3) Jika API pw salah, perbaiki di closing_pdf_service.dart. (4) Di HP, cek PDF muncul di folder Closing dan bisa dibuka. (5) Putuskan lokasi file untuk owner (folder yang terlihat di file manager atau tetap di folder aplikasi).
+**Catatan:** Belum ada compile lokal (§14). Cetak ulang PDF memakai data terkini, jadi void setelah closing bisa mengubah angka PDF dibanding struk asli. Dashboard "Uang Keluar" masih hanya belanja (§16.6a belum dipenuhi, di luar cakupan).
