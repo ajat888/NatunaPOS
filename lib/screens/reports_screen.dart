@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../core/auto_discount_math.dart';
+import '../core/fixed_cost_math.dart';
 import '../core/fixed_cost_settings.dart';
 import '../core/theme.dart';
 import '../models/transaction.dart';
@@ -15,6 +16,7 @@ import '../services/ai_report_service.dart';
 part 'reports/reports_filter_card.dart';
 part 'reports/reports_summary_cards.dart';
 part 'reports/reports_details_card.dart';
+part 'reports/reports_row.dart';
 part 'reports/reports_lists.dart';
 part 'reports/reports_ai_view.dart';
 part 'reports/reports_top_products.dart';
@@ -241,7 +243,10 @@ Future<void> _openAIAnalysis() async {
                           summary: _summary!,
                         ),
                     const SizedBox(height: 16),
-                    _ReportsDetailsCard(summary: _summary!),
+                    _ReportsDetailsCard(
+                      summary: _summary!,
+                      isMonthlyPeriod: _preset == ReportPreset.thisMonth,
+                    ),
                     const SizedBox(height: 16),
                     _ReportsTopProducts(topProducts: _summary!.topProducts),
                     const SizedBox(height: 16),

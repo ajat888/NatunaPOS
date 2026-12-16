@@ -2,7 +2,11 @@ part of '../reports_screen.dart';
 
 class _ReportsDetailsCard extends StatelessWidget {
   final ReportSummary summary;
-  const _ReportsDetailsCard({required this.summary});
+  final bool isMonthlyPeriod;
+  const _ReportsDetailsCard({
+    required this.summary,
+    this.isMonthlyPeriod = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -152,17 +156,34 @@ class _ReportsDetailsCard extends StatelessWidget {
             ],
           ),
           const Divider(height: 16, color: Color(0xFFE2E8F0)),
-          _row(
-            'Sisa Uang (sebelum biaya tetap)',
-            'Rp ${fmt.format(summary.netProfit)}',
-            bold: true,
-            danger: summary.netProfit < 0,
-            positive: summary.netProfit >= 0,
-          ),
-          const SizedBox(height: 6),
           ValueListenableBuilder<int>(
             valueListenable: FixedCostSettings.instance.monthly,
-            builder: (context, monthly, _) => _targetRows(fmt, monthly),
+            builder: (context, monthly, _) {
+              final target = monthly > 0
+                  ? BreakEvenMath.periodView(
+                      monthly: monthly, summary: summary)['target_periode'] as int
+                  : 0;
+              final sisaColor = summary.netProfit < 0
+                  ? AppTheme.dangerColor
+                  : (target > 0 && summary.netProfit < target
+                      ? Colors.orange.shade800
+                      : (target > 0
+                          ? Colors.green.shade700
+                          : AppTheme.textColor));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _row(
+                    'Sisa Uang (sebelum biaya tetap)',
+                    'Rp ${fmt.format(summary.netProfit)}',
+                    bold: true,
+                    color: sisaColor,
+                  ),
+                  const SizedBox(height: 6),
+                  _targetRows(fmt, monthly),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           const Divider(height: 20, color: Color(0xFFE2E8F0)),
@@ -274,11 +295,38 @@ class _ReportsDetailsCard extends StatelessWidget {
     final result = summary.netProfit - target;
     final isLoss = result < 0;
     final isThin = !isLoss && result < target * 0.2;
-    final conclusion = isLoss
-        ? 'Penjualan belum menutup biaya tetap. Setelah modal bahan, belanja, dan target gaji serta sewa dihitung, kekurangannya Rp ${fmt.format(-result)} dari target $days hari.'
-        : isThin
-            ? 'Penjualan terlihat besar, tapi setelah modal bahan, belanja, dan target gaji serta sewa dihitung, hasil akhirnya hanya Rp ${fmt.format(result)} untuk $days hari. Hasil setipis ini bisa berubah jadi rugi kalau satu pesanan batal atau belum lunas.'
-            : 'Setelah modal bahan, belanja, dan target gaji serta sewa dihitung, masih ada Rp ${fmt.format(result)} di atas target biaya tetap $days hari.';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final isToday = summary.from == today && summary.to == today;
+    final isYesterday = summary.from == yesterday && summary.to == yesterday;
+    final periodLabel = isMonthlyPeriod
+        ? 'Bulan ini'
+        : (isToday ? 'Hari ini' : (isYesterday ? 'Kemarin' : 'Periode ini'));
+    final periodSuffix = isMonthlyPeriod
+        ? 'per bulan'
+        : (days == 1 ? 'per hari' : 'untuk $days hari');
+    final impasTarget = isMonthlyPeriod ? monthly : target;
+    final impasSales = FixedCostMath.revenueToCloseGap(
+      gap: summary.totalExpenses + impasTarget,
+      grossProfit: summary.grossProfit,
+      sales: summary.totalSales,
+    );
+    final String conclusion;
+    if (impasSales == null) {
+      conclusion = summary.totalSales <= 0
+          ? '$periodLabel belum ada penjualan. Penjualan impas belum bisa dihitung.'
+          : '$periodLabel penjualan Rp ${fmt.format(summary.totalSales)}. Penjualan impas belum bisa dihitung karena sisa setelah bahan belum positif.';
+    } else if (summary.totalSales < impasSales) {
+      conclusion =
+          '$periodLabel penjualan Rp ${fmt.format(summary.totalSales)}. Agar impas, perlu sekitar ${_formatJuta(fmt, impasSales)} $periodSuffix.';
+    } else if (isToday) {
+      conclusion =
+          'Hari ini penjualan Rp ${fmt.format(summary.totalSales)}. Biaya tetap hari ini sudah tertutup; penjualan impas sekitar ${_formatJuta(fmt, impasSales)} per hari sudah tercapai.';
+    } else {
+      conclusion =
+          '$periodLabel penjualan Rp ${fmt.format(summary.totalSales)}. Penjualan impas sekitar ${_formatJuta(fmt, impasSales)} $periodSuffix sudah tercapai.';
+    }
     final conclusionColor = isLoss
         ? AppTheme.dangerColor
         : isThin
@@ -297,7 +345,7 @@ class _ReportsDetailsCard extends StatelessWidget {
         ),
         const Divider(height: 16, color: Color(0xFFE2E8F0)),
         _row(
-          'Hasil Akhir',
+          'Selisih setelah biaya tetap',
           '${isLoss ? '- ' : ''}Rp ${fmt.format(result.abs())}',
           bold: true,
           color: conclusionColor,
@@ -307,6 +355,33 @@ class _ReportsDetailsCard extends StatelessWidget {
           conclusion,
           style: TextStyle(fontSize: 12, color: conclusionColor),
         ),
+        const SizedBox(height: 8),
+        if (impasSales == null)
+          _row(
+            'Penjualan impas',
+            'Belum bisa dihitung',
+            color: Colors.orange.shade800,
+          )
+        else ...[
+          _row(
+            'Penjualan impas',
+            'Sekitar ${_formatJuta(fmt, impasSales)}',
+            bold: true,
+          ),
+          const SizedBox(height: 2),
+          if (summary.totalSales < impasSales)
+            Text(
+              'Perkiraan uang masuk tambahan yang dibutuhkan: Rp ${fmt.format(impasSales - summary.totalSales)}.',
+              style: const TextStyle(
+                  fontSize: 11, color: AppTheme.textLightColor),
+            )
+          else
+            Text(
+              'Penjualan sudah Rp ${fmt.format(summary.totalSales - impasSales)} di atas penjualan impas.',
+              style: const TextStyle(
+                  fontSize: 11, color: AppTheme.textLightColor),
+            ),
+        ],
         if (!isLoss) ...[
           const SizedBox(height: 4),
           const Text(
@@ -422,39 +497,4 @@ class _ReportsDetailsCard extends StatelessWidget {
     );
   }
 
-  Widget _row(
-    String label,
-    String value, {
-    bool danger = false,
-    bool bold = false,
-    bool positive = false,
-    Color? color,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
-              color: danger ? AppTheme.dangerColor : AppTheme.textLightColor,
-            ),
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-            color: color ??
-                (danger
-                    ? AppTheme.dangerColor
-                    : (positive ? Colors.green.shade700 : AppTheme.textColor)),
-          ),
-        ),
-      ],
-    );
-  }
 }
