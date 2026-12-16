@@ -8,8 +8,9 @@ class _ClosingCashSection extends StatelessWidget {
   final bool logoutAfter;
   final ValueChanged<bool> onLogoutChanged;
   final VoidCallback onCashChanged;
-  final VoidCallback onSubmit;
+  final VoidCallback? onSubmit;
   final bool isSaving;
+  final bool cashFilled;
 
   const _ClosingCashSection({
     required this.cashController,
@@ -21,21 +22,25 @@ class _ClosingCashSection extends StatelessWidget {
     required this.onCashChanged,
     required this.onSubmit,
     required this.isSaving,
+    required this.cashFilled,
   });
 
   Color _diffColor() {
+    if (!cashFilled) return AppTheme.textLightColor;
     if (cashDifference == 0) return Colors.green.shade700;
     if (cashDifference < 0) return AppTheme.dangerColor;
     return Colors.orange.shade800;
   }
 
   Color _diffBg() {
+    if (!cashFilled) return AppTheme.backgroundColor;
     if (cashDifference == 0) return Colors.green.shade50;
     if (cashDifference < 0) return AppTheme.dangerColor.withOpacity(0.08);
     return Colors.orange.shade50;
   }
 
   Color _diffBorder() {
+    if (!cashFilled) return const Color(0xFFE2E8F0);
     if (cashDifference == 0) return Colors.green.shade300;
     if (cashDifference < 0) return AppTheme.dangerColor.withOpacity(0.4);
     return Colors.orange.shade300;
@@ -87,9 +92,11 @@ class _ClosingCashSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  cashDifference == 0
-                      ? 'Cocok'
-                      : (cashDifference > 0 ? 'Lebih' : 'Kurang'),
+                  !cashFilled
+                      ? 'Belum diisi'
+                      : cashDifference == 0
+                          ? 'Cocok'
+                          : (cashDifference > 0 ? 'Lebih' : 'Kurang'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -97,7 +104,7 @@ class _ClosingCashSection extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Rp ${fmt.format(cashDifference.abs())}',
+                  cashFilled ? 'Rp ${fmt.format(cashDifference.abs())}' : '—',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

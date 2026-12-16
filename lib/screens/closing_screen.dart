@@ -62,6 +62,8 @@ class _ClosingScreenState extends State<ClosingScreen> {
   int get _cashDifference =>
       _todaySummary == null ? 0 : _cashActual - _todaySummary!.cashExpected;
 
+  bool get _cashFilled => _cashController.text.trim().isNotEmpty;
+
   Future<void> _load() async {
     if (mounted) {
       setState(() {
@@ -88,7 +90,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
       await SyncStatusService.instance.refreshPendingCount();
       final pending = SyncStatusService.instance.pendingCount.value;
       if (!mounted) return;
-      _cashController.text = _formatter.format(summary.cashExpected);
+      _cashController.clear();
       setState(() {
         _todaySummary = summary;
         _pendingSync = pending;
@@ -279,10 +281,11 @@ if (_logoutAfter) {
             noteController: _noteController,
             cashExpected: summary.cashExpected,
             cashDifference: _cashDifference,
+            cashFilled: _cashFilled,
             logoutAfter: _logoutAfter,
             onLogoutChanged: (v) => setState(() => _logoutAfter = v),
             onCashChanged: () => setState(() {}),
-            onSubmit: _submit,
+            onSubmit: _cashFilled ? _submit : null,
             isSaving: _isSaving,
           ),
         ],

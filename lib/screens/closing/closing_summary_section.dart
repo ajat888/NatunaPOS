@@ -74,21 +74,14 @@ class _ClosingSummarySection extends StatelessWidget {
     final items = <Widget>[
       _stat('Uang Masuk', 'Rp ${fmt.format(summary.totalSales)}',
           primary: true),
-      _stat('Jumlah Transaksi', '${summary.totalTransactions}'),
-      _stat('Modal bahan', 'Rp ${fmt.format(summary.totalHpp)}'),
-      _stat('Sisa setelah bahan', 'Rp ${fmt.format(summary.grossProfit)}'),
       _stat('Belanja & biaya lain', '- Rp ${fmt.format(summary.totalExpenses)}',
           danger: summary.totalExpenses > 0),
-      _stat('Sisa Uang (sebelum biaya tetap)',
-          'Rp ${fmt.format(summary.netProfit)}',
-          danger: summary.netProfit < 0,
-          positive: summary.netProfit >= 0),
-      _stat(
-        'Void',
-        '${summary.totalVoidCount} • Rp ${fmt.format(summary.totalVoidAmount + summary.totalVoidOpenOrderAmount)}',
-        danger: summary.totalVoidCount > 0,
-      ),
       _stat('Cash Seharusnya', 'Rp ${fmt.format(summary.cashExpected)}'),
+      _stat('Pembayaran QRIS', 'Rp ${fmt.format(summary.qrisTotal)}'),
+      _stat(
+        'Total',
+        'Rp ${fmt.format(summary.cashExpected + summary.qrisTotal + summary.unknownPaymentTotal)}',
+      ),
     ];
     return Column(
       children: [
