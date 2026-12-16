@@ -102,35 +102,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     unawaited(_load());
   }
 
-  Future<void> _pickFrom() async {
-    final picked = await showDatePicker(
+  Future<void> _pickRange() async {
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: _from,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-    );
-    if (picked == null) return;
-    final newFrom = DateTime(picked.year, picked.month, picked.day);
-    var newTo = _to;
-    if (newFrom.isAfter(newTo)) newTo = newFrom;
-    setState(() {
-      _from = newFrom;
-      _to = newTo;
-      _preset = ReportPreset.custom;
-    });
-    await _load();
-  }
-
-  Future<void> _pickTo() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _to,
-      firstDate: _from,
-      lastDate: DateTime.now(),
+      initialDateRange: DateTimeRange(start: _from, end: _to),
     );
     if (picked == null) return;
     setState(() {
-      _to = DateTime(picked.year, picked.month, picked.day);
+      _from = DateTime(picked.start.year, picked.start.month, picked.start.day);
+      _to = DateTime(picked.end.year, picked.end.month, picked.end.day);
       _preset = ReportPreset.custom;
     });
     await _load();
@@ -220,8 +202,7 @@ Future<void> _openAIAnalysis() async {
                     to: _to,
                     preset: _preset,
                     onPreset: _applyPreset,
-                    onPickFrom: _pickFrom,
-                    onPickTo: _pickTo,
+                    onPickRange: _pickRange,
                   ),
                   const SizedBox(height: 16),
                   if (_isLoading)

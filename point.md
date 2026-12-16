@@ -892,3 +892,10 @@
 **Berkas:** `android/app/src/main/AndroidManifest.xml` (diubah, +1 permission), `pubspec.yaml` (diubah, +permission_handler ^11.3.1), `lib/services/closing_pdf_service.dart` (diubah, path baru + permission, import path_provider dihapus).
 **Langkah berikutnya:** (1) CI hijau. (2) Di HP, tekan CETAK ULANG PDF, izinkan akses semua file, cek file ada di Download/NatunaPOS/Laporan.
 **Catatan:** Jika izin ditolak, PDF gagal dan Closing tetap tersimpan (pesan generik). Bukan masalah Play Store karena aplikasi pribadi.
+
+## Laporan: satu pemilih rentang tanggal — 2026-12-16 19:25
+
+**Tujuan:** Ganti dua tombol tanggal (dari–sampai) di kartu filter Laporan jadi satu pilihan periode.
+**Putusan:** `showDateRangePicker` satu tombol "dd/MM/yyyy — dd/MM/yyyy"; baris header tanggal dihapus karena duplikat. Chip preset tetap.
+**Berkas:** `lib/screens/reports_screen.dart` (diubah), `lib/screens/reports/reports_filter_card.dart` (diubah)
+**Langkah berikutnya:** Verifikasi lewat GitHub Actions.

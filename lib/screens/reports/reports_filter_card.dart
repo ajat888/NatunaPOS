@@ -5,16 +5,14 @@ class _ReportsFilterCard extends StatelessWidget {
   final DateTime to;
   final ReportPreset preset;
   final void Function(ReportPreset) onPreset;
-  final VoidCallback onPickFrom;
-  final VoidCallback onPickTo;
+  final VoidCallback onPickRange;
 
   const _ReportsFilterCard({
     required this.from,
     required this.to,
     required this.preset,
     required this.onPreset,
-    required this.onPickFrom,
-    required this.onPickTo,
+    required this.onPickRange,
   });
 
   String _fmt(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
@@ -31,24 +29,6 @@ class _ReportsFilterCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.date_range,
-                  size: 18, color: AppTheme.primaryColor),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_fmt(from)} — ${_fmt(to)}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -59,36 +39,16 @@ class _ReportsFilterCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onPickFrom,
-                  icon: const Icon(Icons.calendar_today, size: 14),
-                  label: Text(
-                    _fmt(from),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onPickTo,
-                  icon: const Icon(Icons.calendar_today, size: 14),
-                  label: Text(
-                    _fmt(to),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                ),
-              ),
-            ],
+          OutlinedButton.icon(
+            onPressed: onPickRange,
+            icon: const Icon(Icons.date_range, size: 16),
+            label: Text(
+              '${_fmt(from)} — ${_fmt(to)}',
+              style: const TextStyle(fontSize: 12),
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
           ),
         ],
       ),
