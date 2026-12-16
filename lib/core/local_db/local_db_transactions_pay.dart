@@ -1,9 +1,20 @@
+import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart' hide Transaction;
 import '../../models/transaction.dart';
 import '../../services/write_notifier.dart';
 
 mixin LocalDbTransactionsPay {
   Future<Database> get database;
+
+  Future<void> _ensureDayOpen(DatabaseExecutor txn, DateTime at) async {
+    final key = DateFormat('yyyy-MM-dd').format(at);
+    final closed = await txn.query('daily_closings',
+        columns: ['id'], where: 'closing_date = ?', whereArgs: [key], limit: 1);
+    if (closed.isNotEmpty) {
+      throw Exception(
+          'Hari ini sudah ditutup. Penjualan baru tidak bisa dicatat.');
+    }
+  }
 
   String _itemKey(int? productId, String name, int price, int hpp, int qty) {
     return '$productId|$name|$price|$hpp|$qty';
@@ -55,6 +66,7 @@ mixin LocalDbTransactionsPay {
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      await _ensureDayOpen(txn, createdAt);
       final currentRows = await txn.query('open_order_items',
           where: 'order_key = ?', whereArgs: [orderKey]);
       if (!_sameOrderItems(currentRows, lines)) {
@@ -137,6 +149,7 @@ mixin LocalDbTransactionsPay {
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      await _ensureDayOpen(txn, createdAt);
       await txn.insert('transactions', {
         'id': transactionId,
         'total': total,

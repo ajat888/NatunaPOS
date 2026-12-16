@@ -4,9 +4,9 @@ import 'package:intl/intl.dart';
 import '../core/theme.dart';
 import '../core/local_db.dart';
 import '../models/daily_closing.dart';
+import '../core/fixed_cost_math.dart';
 import '../core/fixed_cost_settings.dart';
 import '../services/app_settings.dart';
-import '../services/break_even_math.dart';
 import '../services/printer_service.dart';
 import '../services/report_service.dart';
 import '../services/supabase_service.dart';
@@ -30,8 +30,7 @@ class ClosingScreen extends StatefulWidget {
 
 class _ClosingScreenState extends State<ClosingScreen> {
   final _formatter = NumberFormat.decimalPattern('id');
-  final _cashController = TextEditingController();
-  final _noteController = TextEditingController();
+  bool _cashChecked = false;
   bool _logoutAfter = true;
   bool _isSaving = false;
   bool _isLoading = true;
@@ -45,30 +44,14 @@ class _ClosingScreenState extends State<ClosingScreen> {
     _load();
   }
 
-  @override
-  void dispose() {
-    _cashController.dispose();
-    _noteController.dispose();
-    super.dispose();
-  }
-
   String _todayKey() => DateFormat('yyyy-MM-dd').format(DateTime.now());
-
-  int get _cashActual {
-    final clean = _cashController.text.replaceAll('.', '').trim();
-    return int.tryParse(clean) ?? 0;
-  }
-
-  int get _cashDifference =>
-      _todaySummary == null ? 0 : _cashActual - _todaySummary!.cashExpected;
-
-  bool get _cashFilled => _cashController.text.trim().isNotEmpty;
 
   Future<void> _load() async {
     if (mounted) {
       setState(() {
         _isLoading = true;
         _isSaving = false;
+        _cashChecked = false;
       });
     }
     try {
@@ -90,7 +73,6 @@ class _ClosingScreenState extends State<ClosingScreen> {
       await SyncStatusService.instance.refreshPendingCount();
       final pending = SyncStatusService.instance.pendingCount.value;
       if (!mounted) return;
-      _cashController.clear();
       setState(() {
         _todaySummary = summary;
         _pendingSync = pending;
@@ -109,19 +91,34 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
   }
 
+  int? _targetFor(DailyClosing closing) {
+    final monthly = FixedCostSettings.instance.currentMonthly;
+    if (monthly <= 0) return null;
+    final day = DateTime.parse(closing.closingDate);
+    return FixedCostMath.share(monthly: monthly, from: day, to: day);
+  }
+
+  Future<void> _reprintClosing() async {
+    final closing = _existingClosing;
+    if (closing == null) return;
+    await _printClosing(closing, ScaffoldMessenger.of(context));
+  }
+
   Future<void> _printClosing(
     DailyClosing closing,
-    ReportSummary summary,
     ScaffoldMessengerState messenger,
   ) async {
-    if ((AppSettings.instance.printerMac.value ?? '').isEmpty) return;
-    final monthly = FixedCostSettings.instance.currentMonthly;
-    final int? target = monthly > 0
-        ? BreakEvenMath.periodView(monthly: monthly, summary: summary)[
-            'target_periode'] as int
-        : null;
+    if ((AppSettings.instance.printerMac.value ?? '').isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Printer belum dipasang. Struk tidak dicetak.'),
+          backgroundColor: AppTheme.dangerColor,
+        ),
+      );
+      return;
+    }
     final printed = await PrinterService.instance
-        .printClosing(closing, target: target)
+        .printClosing(closing, target: _targetFor(closing))
         .timeout(const Duration(seconds: 15), onTimeout: () => false);
     if (!printed) {
       messenger.showSnackBar(
@@ -143,8 +140,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
     barrierDismissible: false,
     builder: (_) => _ClosingConfirmationDialog(
       totalSales: summary.totalSales,
-      cashActual: _cashActual,
-      cashDifference: _cashDifference,
+      cashExpected: summary.cashExpected,
     ),
   );
   if (confirmed != true) return;
@@ -168,17 +164,15 @@ class _ClosingScreenState extends State<ClosingScreen> {
           summary.totalVoidAmount + summary.totalVoidOpenOrderAmount,
       voidCount: summary.totalVoidCount,
       cashExpected: summary.cashExpected,
-      cashActual: _cashActual,
-      cashDifference: _cashDifference,
-      closingNote: _noteController.text.trim().isEmpty
-          ? null
-          : _noteController.text.trim(),
+      cashActual: summary.cashExpected,
+      cashDifference: 0,
+      closingNote: null,
       closedBy: closedBy,
       closedAt: DateTime.now(),
     );
 
     await LocalDb.instance.insertDailyClosing(closing);
-    await _printClosing(closing, summary, messenger);
+    await _printClosing(closing, messenger);
 AutoSyncScheduler.instance
     .scheduleSync(delay: const Duration(seconds: 1));
 
@@ -256,6 +250,7 @@ if (_logoutAfter) {
               ? _AlreadyClosedView(
                   closing: _existingClosing!,
                   formatter: _formatter,
+                  onReprint: _reprintClosing,
                 )
               : _buildForm()),
     );
@@ -277,15 +272,11 @@ if (_logoutAfter) {
           _ClosingSummarySection(summary: summary, pendingSync: _pendingSync),
           const SizedBox(height: 16),
           _ClosingCashSection(
-            cashController: _cashController,
-            noteController: _noteController,
-            cashExpected: summary.cashExpected,
-            cashDifference: _cashDifference,
-            cashFilled: _cashFilled,
+            cashChecked: _cashChecked,
+            onCheckedChanged: (v) => setState(() => _cashChecked = v),
             logoutAfter: _logoutAfter,
             onLogoutChanged: (v) => setState(() => _logoutAfter = v),
-            onCashChanged: () => setState(() {}),
-            onSubmit: _cashFilled ? _submit : null,
+            onSubmit: _cashChecked ? _submit : null,
             isSaving: _isSaving,
           ),
         ],

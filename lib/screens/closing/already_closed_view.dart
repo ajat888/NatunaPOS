@@ -3,10 +3,12 @@ part of '../closing_screen.dart';
 class _AlreadyClosedView extends StatelessWidget {
   final DailyClosing closing;
   final NumberFormat formatter;
+  final VoidCallback onReprint;
 
   const _AlreadyClosedView({
     required this.closing,
     required this.formatter,
+    required this.onReprint,
   });
 
   @override
@@ -119,6 +121,11 @@ class _AlreadyClosedView extends StatelessWidget {
                 _row('Waktu', dateFmt.format(closing.closedAt)),
               ],
             ),
+          ),
+          OutlinedButton.icon(
+            onPressed: onReprint,
+            icon: const Icon(Icons.print_outlined),
+            label: const Text('CETAK ULANG STRUK'),
           ),
           const SizedBox(height: 100),
         ],
