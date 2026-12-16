@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../core/fixed_cost_math.dart';
@@ -10,6 +10,9 @@ import '../models/expense.dart';
 import '../models/transaction.dart';
 import 'app_settings.dart';
 import 'report_service.dart';
+
+const String _folderPath =
+    '/storage/emulated/0/Download/NatunaPOS/Laporan';
 
 class ClosingPdfService {
   ClosingPdfService._();
@@ -57,11 +60,13 @@ class ClosingPdfService {
       ),
     );
 
-    final dir = await getExternalStorageDirectory() ??
-        await getApplicationDocumentsDirectory();
-    final folder = Directory('${dir.path}/Closing');
+    final status = await Permission.manageExternalStorage.request();
+    if (!status.isGranted) {
+      throw Exception('Izin akses semua file belum diberikan.');
+    }
+    final folder = Directory(_folderPath);
     if (!folder.existsSync()) folder.createSync(recursive: true);
-    final file = File('${folder.path}/closing_${closing.closingDate}.pdf');
+    final file = File('${folder.path}/${closing.closingDate}.pdf');
     await file.writeAsBytes(await doc.save());
     return file.path;
   }

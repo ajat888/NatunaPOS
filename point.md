@@ -883,3 +883,12 @@
 **Berkas:** `pubspec.yaml` (diubah, +pdf ^3.11.1), `lib/services/closing_pdf_service.dart` (dibuat, 228 baris), `lib/screens/closing_screen.dart` (diubah, `_savePdf`/`_reprintPdf`), `lib/screens/closing/already_closed_view.dart` (diubah, tombol CETAK ULANG PDF), `lib/core/local_db/local_db_reports.dart` (diubah, parameter `limit` opsional). Commit `ab2e49c`, sudah push ke main.
 **Langkah berikutnya:** (1) Lihat hasil CI (analyze lalu test). (2) Jika gagal di resolusi `pdf`, turunkan versi atau pilih paket lain. (3) Jika API pw salah, perbaiki di closing_pdf_service.dart. (4) Di HP, cek PDF muncul di folder Closing dan bisa dibuka. (5) Putuskan lokasi file untuk owner (folder yang terlihat di file manager atau tetap di folder aplikasi).
 **Catatan:** Belum ada compile lokal (§14). Cetak ulang PDF memakai data terkini, jadi void setelah closing bisa mengubah angka PDF dibanding struk asli. Dashboard "Uang Keluar" masih hanya belanja (§16.6a belum dipenuhi, di luar cakupan).
+
+## Lokasi PDF closing pindah ke Download — 2026-12-16 18:50
+
+**Tujuan:** Owner bisa menemukan PDF closing dari file manager dan file tetap ada walau aplikasi di-uninstall.
+**Putusan:** PDF disimpan di `/storage/emulated/0/Download/NatunaPOS/Laporan/<yyyy-MM-dd>.pdf`. Memakai izin `MANAGE_EXTERNAL_STORAGE` (akses semua file) lewat paket `permission_handler`. Disetujui user. Ditolak: MediaStore lewat Kotlin (lebih banyak kode di `android/`) dan share sheet (lokasi tidak tetap).
+**Belum:** Belum dikompilasi dan belum diuji di HP. Belum tahu apakah dialog izin muncul otomatis saat tombol ditekan.
+**Berkas:** `android/app/src/main/AndroidManifest.xml` (diubah, +1 permission), `pubspec.yaml` (diubah, +permission_handler ^11.3.1), `lib/services/closing_pdf_service.dart` (diubah, path baru + permission, import path_provider dihapus).
+**Langkah berikutnya:** (1) CI hijau. (2) Di HP, tekan CETAK ULANG PDF, izinkan akses semua file, cek file ada di Download/NatunaPOS/Laporan.
+**Catatan:** Jika izin ditolak, PDF gagal dan Closing tetap tersimpan (pesan generik). Bukan masalah Play Store karena aplikasi pribadi.
