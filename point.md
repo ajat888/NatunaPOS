@@ -961,3 +961,16 @@
 **Belum:** P2-01, P2-06 (bukti pull dan closing tetap jalan saat push gagal belum lengkap), P2-07, P2-08 (ditahan, jangan reinstall di perangkat kasir), P3-01, P3-04, P3-05. Keterbatasan (a) yang masih ada: body macet setelah header dan hang non-HTTP belum tercakup. Hanya dicatat, belum ada kejadian nyata.
 **Berkas:** `lib/main.dart` (diubah di `392737f`), `BUG_TRACKER.md` (diubah: P2-13 SELESAI, ringkasan P2 4 belum / 9 selesai), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Owner menentukan prioritas P2-06 (tes pull dan closing saat push gagal) atau P2-08 (perbaikan probe nota). (2) P2-08 tetap prioritas tinggi karena risiko overwrite saat reinstall.
+
+## Aturan owner, tes outage, tes PDF, dan keputusan P2-08 — 2026-12-18 19:05
+
+**Tujuan:** Catat aturan operasi dan hasil tes terbaru, serta pilihan yang belum diputuskan untuk P2-08 dan cadangan.
+**Putusan:** (1) Owner menetapkan aturan: perangkat kasir tidak boleh reinstall dan tidak boleh hapus data. Berlaku sampai P2-08 selesai. (2) Tes outage 30 menit lulus. (3) Tes cetak PDF tutup buku lulus.
+**Belum:** (4) P2-08, opsi yang tersedia:
+  - A: nota dianggap sama hanya jika nomor, waktu, dan total sama. Kalau tidak cocok, penjualan ditolak dan muncul di Data Ditolak, bukan menimpa. Biaya: perubahan kecil di `_pushTransactions`. Direkomendasikan.
+  - B: ID unik per transaksi (UUID) di server dan HP. Biaya: ubah skema Supabase, naikkan versi database lokal, dan kode. Lebih aman tapi lebih berisiko. Ditunda sampai A tidak cukup.
+  - C: kembali ke format nota lama yang memakai ID instalasi. Biaya: kode kecil, tapi owner harus menerima format lama lagi.
+  Cadangan: owner belum memutuskan apakah mau ekspor harian manual ke folder Download (izin storage sudah ada) sebelum tutup buku.
+**Berkas:** `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner memilih A, B, atau C untuk P2-08, dan ya atau tidak untuk ekspor harian manual.
+**Catatan:** Tutup buku sebaiknya dilakukan setelah "Menunggu Sinkron" sudah 0.
