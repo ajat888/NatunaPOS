@@ -185,7 +185,7 @@
 - Langkah perbaikan minimal: hapus key pending di setiap jalur yang menghapus order.
 
 **P2-13 — Sinkron bisa macet tanpa batas waktu; status berjalan tidak pernah dibersihkan**
-- Status: BELUM. Ditemukan dari tes owner 2026-12-18 (Tentang Aplikasi: `inFlight=true queued=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup dan dibuka. Yang terbukti dari kode:
+- Status: PERLU VERIFIKASI. Opsi (a) owner: batas waktu 15 detik per request lewat `httpClient` di `lib/main.dart` (`_TimeoutHttpClient`). Belum dicompile dan belum diuji di perangkat. Ditemukan dari tes owner 2026-12-18 (Tentang Aplikasi: `inFlight=true queued=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup dan dibuka. Yang terbukti dari kode:
   - `_performSync` menunggu `runner.run()` tanpa batas waktu. Peringatan 3 menit hanya mengubah teks status dan tidak menghentikan apa pun.
   - `syncData` memakai ulang `_activeSync` jika sudah ada. Jika satu run menggantung, setiap pemanggilan berikutnya ikut menunggu future yang sama, dan `_activeSync` tidak pernah dikosongkan.
   - `AutoSyncScheduler._runSync` membersihkan `_inFlight` dan menjadwalkan retry hanya di `finally`. Selama `syncData` belum kembali, tidak ada retry otomatis, dan `_tick` langsung keluar.

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sqflite/sqflite.dart'; // Wajib ditambah untuk databaseFactory
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:http/http.dart' as http;
 
 import 'core/theme.dart';
 import 'core/tax_settings.dart';
@@ -45,6 +46,7 @@ if (kIsWeb) {
       url: supabaseUrl,
       // ignore: deprecated_member_use
       anonKey: supabaseAnonKey,
+      httpClient: _TimeoutHttpClient(),
     );
   } catch (e) {
     runApp(MaterialApp(
@@ -102,5 +104,14 @@ Widget build(BuildContext context) {
                 isLoggedIn ? const MainLayout() : const LoginScreen(),
        ),
     );
+  }
+}
+
+class _TimeoutHttpClient extends http.BaseClient {
+  final http.Client _inner = http.Client();
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    return _inner.send(request).timeout(const Duration(seconds: 15));
   }
 }

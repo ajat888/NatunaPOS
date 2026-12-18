@@ -944,3 +944,12 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: P2-13 ditambahkan, ringkasan P2: 5 belum, 8 selesai), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Owner memilih opsi (a) dan/atau (b). (2) Reproduksi dengan jaringan tidak stabil, catat apakah status sync menggantung dan berapa lama. (3) Setelah pilihan jelas, cek API `supabase_flutter` untuk timeout, baru ubah kode.
 **Catatan:** Selama P2-13 belum selesai, jika sinkron macet, restart app adalah satu-satunya cara memulihkan. Data lokal tetap aman selama app tidak dihapus.
+
+## P2-13 opsi (a): batas waktu 15 detik per request — 2026-12-18 18:55
+
+**Tujuan:** Sinkron yang menggantung di satu request jaringan harus gagal dan selesai, supaya `_activeSync` dan `_inFlight` dibersihkan dan retry otomatis berjalan.
+**Putusan:** Owner memilih (a) dengan batas 15 detik. Diterapkan lewat `httpClient` di `Supabase.initialize` (`lib/main.dart`), class `_TimeoutHttpClient` membungkus `send` dengan `.timeout(15 detik)`. Alternatif yang ditolak: (b) batas waktu per siklus di scheduler, karena bisa membuat dua run berjalan bersamaan. Tidak membuat file baru (AI_RULES §15). Pengecekan API: `Supabase.initialize` menerima `httpClient` (dokumentasi pub.dev).
+**Belum:** (1) Belum dicompile, CI belum dicek. (2) Belum diuji di perangkat. (3) Batas 15 detik juga berlaku untuk upload gambar produk dan pull halaman besar. Kalau jaringan lambat, upload bisa gagal lalu diulang. (4) Timeout hanya menutup tahap sampai header respons. Body yang menggantung belum tercakup. (5) Hang non-HTTP (misalnya lock sqflite) belum tercakup.
+**Berkas:** `lib/main.dart` (diubah: impor http, argumen httpClient, class `_TimeoutHttpClient`), `BUG_TRACKER.md` (diubah: P2-13 PERLU VERIFIKASI), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Cek CI untuk commit ini (analyze dan test). (2) Owner tes: jaringan tidak stabil saat sync, pastikan status tidak menggantung lebih dari 15 detik per request dan retry berjalan. (3) Tes upload gambar produk dengan jaringan lambat, pastikan tidak macet. (4) Kalau body macet masih terjadi, pertimbangkan batas waktu per body atau (b) dengan penjaga run aktif.
+**Catatan:** Commit ini tidak mengubah `_activeSync` atau scheduler. Kalau sinkron masih macet setelah ini, kemungkinan penyebabnya non-HTTP.
