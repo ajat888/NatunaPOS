@@ -184,6 +184,20 @@
 - Dampak: sebelum P2-05 diperbaiki, key yatim tidak terlihat. Setelah P2-05 (hitungan join), key yatim tidak lagi memengaruhi angka, tetapi tabel tetap menumpuk. Tanpa P2-12, tabel tidak pernah dibersihkan.
 - Langkah perbaikan minimal: hapus key pending di setiap jalur yang menghapus order.
 
+**P2-13 — Sinkron bisa macet tanpa batas waktu; status berjalan tidak pernah dibersihkan**
+- Status: BELUM. Ditemukan dari tes owner 2026-12-18 (Tentang Aplikasi: `inFlight=true queued=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup dan dibuka. Yang terbukti dari kode:
+  - `_performSync` menunggu `runner.run()` tanpa batas waktu. Peringatan 3 menit hanya mengubah teks status dan tidak menghentikan apa pun.
+  - `syncData` memakai ulang `_activeSync` jika sudah ada. Jika satu run menggantung, setiap pemanggilan berikutnya ikut menunggu future yang sama, dan `_activeSync` tidak pernah dikosongkan.
+  - `AutoSyncScheduler._runSync` membersihkan `_inFlight` dan menjadwalkan retry hanya di `finally`. Selama `syncData` belum kembali, tidak ada retry otomatis, dan `_tick` langsung keluar.
+  - Akibatnya sync berhenti diam-diam sampai app di-restart, dan tidak ada status gagal yang muncul karena run belum selesai.
+- Penyebab spesifik (await mana yang menggantung di `SyncRunner.run()`) belum diketahui. Supabase diinisialisasi tanpa batas waktu di `lib/main.dart`.
+- File/fungsi: `lib/services/supabase_service.dart` → `syncData`, `_performSync`; `lib/services/auto_sync_scheduler.dart` → `_runSync`, `_tick`; `lib/services/sync_runner.dart` → `run()`.
+- Dampak: data pending tidak terkirim sampai restart. Jika perangkat hilang atau rusak sebelum itu, penjualan yang belum sinkron ikut hilang.
+- Langkah perbaikan (usulan, belum disetujui owner):
+  - (a) Batas waktu per panggilan jaringan supaya request gagal dan run selesai sebagai kegagalan. Perlu dicek dulu apakah `supabase_flutter ^2.5.6` menerima klien HTTP dengan timeout. Belum diverifikasi.
+  - (b) Batas waktu keseluruhan per siklus di scheduler yang juga mengosongkan `_activeSync` dan `_inFlight`. Hanya (b) saja berisiko dua run berjalan bersamaan dan menimbulkan duplikat, jadi harus disertai penjaga run aktif.
+- Belum diketahui: await mana yang menggantung. Perlu reproduksi dengan jaringan tidak stabil, atau log tambahan di `SyncRunner.run()`.
+
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
@@ -211,7 +225,7 @@
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 12 | 4 (P2-01, 06, 07, 08) | 8 (P2-02, 03, 04, 05, 09, 10, 11, 12) |
+| P2 | 13 | 5 (P2-01, 06, 07, 08, 13) | 8 (P2-02, 03, 04, 05, 09, 10, 11, 12) |
 | P3 | 5 | 5 | 0 |
 
 ## Catatan untuk sesi berikutnya

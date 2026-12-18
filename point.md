@@ -934,3 +934,13 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: P2-09 SELESAI, P2-06 catatan tes, ringkasan P2: 4 belum, 8 selesai), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Owner memutuskan P2-13 (sinkron macet inFlight saat offline). (2) Kalau owner setuju, selidiki `inFlight` dan `queued` di scheduler sebelum mengubah kode. (3) Untuk P2-06, uji ulang dengan pesan sukses dan pastikan pull dan closing jalan.
 **Catatan:** Screenshot "Tentang Aplikasi": Sinkron Terakhir 10 menit lalu, Menunggu Sinkron 9 perubahan, Data Ditolak 0, `started=true inFlight=true queued=true`, Baris Dilewati "Sinkronisasi masih berjalan lebih dari 3 menit". Pulih setelah aplikasi ditutup dan dibuka.
+
+## P2-13: sinkron macet tanpa batas waktu — 2026-12-18 18:40
+
+**Tujuan:** Selidiki temuan dari tes P2-06 (status "inFlight=true", sync tidak pulih sampai app di-restart).
+**Putusan:** Belum ada perubahan kode. Temuan dicatat sebagai P2-13 (BELUM) di `BUG_TRACKER.md`.
+**Temuan dari kode:** `_performSync` menunggu `runner.run()` tanpa batas waktu. Peringatan 3 menit hanya teks status. `syncData` memakai ulang `_activeSync` yang menggantung, sehingga semua pemanggilan berikutnya ikut menunggu dan tidak ada retry otomatis (karena `_runSync` hanya menjadwalkan retry di `finally`).
+**Belum:** (1) Await mana di `SyncRunner.run()` yang menggantung: belum diketahui. (2) Perbaikan (a) batas waktu per request, perlu dicek apakah `supabase_flutter ^2.5.6` menerima klien HTTP dengan timeout. (3) Perbaikan (b) batas waktu per siklus di scheduler harus disertai penjaga run aktif, karena tanpa itu dua run bisa berjalan bersamaan. Keputusan owner: (a), (b), atau keduanya, dan apakah reproduksi dilakukan dengan jaringan tidak stabil.
+**Berkas:** `BUG_TRACKER.md` (diubah: P2-13 ditambahkan, ringkasan P2: 5 belum, 8 selesai), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Owner memilih opsi (a) dan/atau (b). (2) Reproduksi dengan jaringan tidak stabil, catat apakah status sync menggantung dan berapa lama. (3) Setelah pilihan jelas, cek API `supabase_flutter` untuk timeout, baru ubah kode.
+**Catatan:** Selama P2-13 belum selesai, jika sinkron macet, restart app adalah satu-satunya cara memulihkan. Data lokal tetap aman selama app tidak dihapus.
