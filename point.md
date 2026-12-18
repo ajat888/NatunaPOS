@@ -974,3 +974,12 @@
 **Berkas:** `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner memilih A, B, atau C untuk P2-08, dan ya atau tidak untuk ekspor harian manual.
 **Catatan:** Tutup buku sebaiknya dilakukan setelah "Menunggu Sinkron" sudah 0.
+
+## Hapus fitur tanda belanja bahan — 2026-12-18 19:30
+
+**Tujuan:** Hapus fitur "tandai sebagai belanja bahan" dari kode. Semua kategori di server sudah `is_stock=false` (diverifikasi owner).
+**Putusan:** Owner memilih hapus fitur (bukan sekadar matikan). Kolom `is_stock` di Supabase dihapus setelah commit ini dipasang dan lolos CI, bukan sebelumnya. Kolom `is_stock` di SQLite perangkat dibiarkan (tidak dihapus, hanya tidak dipakai) karena tidak ada migrasi penghapusan kolom. Semua pengeluaran sekarang mengurangi untung bersih.
+**Belum:** (1) Kolom `is_stock` di Supabase belum dihapus. Jangan dihapus sebelum CI hijau dan HP sudah sinkron dengan kode baru. Kalau commit ini di-revert, kolom harus ditambah lagi karena kode lama mengirim `is_stock`. (2) Risiko penghitungan ganda: belanja bahan yang dicatat sebagai pengeluaran dan juga sudah masuk HPP menu akan dihitung dua kali. Operasional: jangan catat belanja bahan sebagai pengeluaran. (3) Angka untung di laporan bisa turun karena pengeluaran bahan kini ikut mengurangi.
+**Berkas:** `lib/core/local_db/local_db_expense_categories.dart` (diubah), `lib/core/local_db/local_db_reports.dart` (diubah), `lib/models/expense_category.dart` (diubah), `lib/screens/kelola/expense_categories_tab.dart` (diubah: dialog, subtitle, toggle dihapus), `lib/screens/reports/reports_details_card.dart` (diubah: teks info "Belanja & biaya lain"), `lib/services/ai_report_service.dart` (diubah: `total_stock_purchases` dihapus), `lib/services/expense_service.dart` (diubah), `lib/services/report_service.dart` (diubah), `lib/services/sync_runner_expenses_push.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** (1) CI hijau untuk commit ini. (2) Tes di HP: buka Kelola Data > Pengeluaran, pastikan tidak ada toggle, dan kategori bisa dibuat, diubah, dinonaktifkan. (3) Tes laporan: angka Belanja & biaya lain sesuai pengeluaran. (4) Setelah lolos, owner menjalankan di Supabase: `alter table expense_categories drop column is_stock;`
+**Catatan:** Label berubah: dialog "Tandai sebagai belanja bahan?" dan tooltip "Tandai belanja bahan mentah" dihapus. Subtitle "Belanja bahan: biayanya lewat modal per menu" dihapus. Teks info "Belanja & biaya lain" diubah.

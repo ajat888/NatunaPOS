@@ -133,14 +133,14 @@ if (c.id < 0) {
     newId = existingId;
     await _client
         .from('expense_categories')
-        .update({'is_active': true, 'is_stock': c.isStock})
+        .update({'is_active': true})
         .eq('id', newId);
-    response = {'id': newId, 'name': c.name, 'is_active': true, 'is_stock': c.isStock};
+    response = {'id': newId, 'name': c.name, 'is_active': true};
   } else {
     try {
       response = await _client
           .from('expense_categories')
-          .insert({'user_id': userId, 'client_uuid': uuid, 'name': c.name, 'is_active': true, 'is_stock': c.isStock})
+          .insert({'user_id': userId, 'client_uuid': uuid, 'name': c.name, 'is_active': true})
           .select()
           .single();
       newId = (response['id'] as num).toInt();
@@ -164,9 +164,9 @@ if (c.id < 0) {
         newId = recoveredId;
         await _client
             .from('expense_categories')
-            .update({'is_active': true, 'is_stock': c.isStock})
+            .update({'is_active': true})
             .eq('id', newId);
-        response = {'id': newId, 'name': c.name, 'is_active': true, 'is_stock': c.isStock};
+        response = {'id': newId, 'name': c.name, 'is_active': true};
       } else {
         if (await _rejectPermanently('expense_categories', c.id, insertErr)) continue;
         debugPrint('Push expense category ${c.id} insert failed: $insertErr');
@@ -178,7 +178,7 @@ if (c.id < 0) {
   map[c.id] = newId;
   await _localDb.replaceExpenseCategoryAndCarry(oldId: c.id, snapshot: c, newCategory: ExpenseCategory.fromJson(response).copyWith(clientUuid: uuid), skipSync: true);
 } else {
-          final payload = <String, dynamic>{'name': c.name, 'is_stock': c.isStock};
+          final payload = <String, dynamic>{'name': c.name};
           final res = await _client
               .from('expense_categories')
               .update(payload)

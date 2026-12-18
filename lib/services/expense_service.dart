@@ -16,14 +16,8 @@ class ExpenseService {
   }
 
   Future<void> updateExpenseCategory({required int id, required String name}) async {
-    final categories = await _localDb.getExpenseCategories();
-    final isStock = categories.any((c) => c.id == id && c.isStock);
-    await _localDb.upsertExpenseCategory(ExpenseCategory(
-        id: id, name: name.trim(), isSynced: false, isStock: isStock));
-  }
-
-  Future<void> setExpenseCategoryStock(int id, bool isStock) async {
-    await _localDb.setExpenseCategoryStock(id, isStock);
+    await _localDb.upsertExpenseCategory(
+        ExpenseCategory(id: id, name: name.trim(), isSynced: false));
   }
 
   Future<void> deleteExpenseCategory(int id) async {

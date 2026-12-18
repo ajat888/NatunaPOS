@@ -3,7 +3,6 @@ class ExpenseCategory {
   final String name;
   final bool isSynced;
   final bool isDeleted;
-  final bool isStock;
   final String? clientUuid;
 
   ExpenseCategory({
@@ -11,7 +10,6 @@ class ExpenseCategory {
     required this.name,
     this.isSynced = true,
     this.isDeleted = false,
-    this.isStock = false,
     this.clientUuid,
   });
 
@@ -22,7 +20,6 @@ class ExpenseCategory {
       name: json['name'] as String? ?? '',
       isSynced: true,
       isDeleted: !active,
-      isStock: json['is_stock'] as bool? ?? false,
     );
   }
 
@@ -32,7 +29,6 @@ class ExpenseCategory {
       name: map['name'] as String,
       isSynced: (map['is_synced'] as int? ?? 1) == 1,
       isDeleted: (map['is_deleted'] as int? ?? 0) == 1,
-      isStock: (map['is_stock'] as int? ?? 0) == 1,
       clientUuid: map['client_uuid'] as String?,
     );
   }
@@ -43,7 +39,6 @@ class ExpenseCategory {
       'name': name,
       'is_synced': isSynced ? 1 : 0,
       'is_deleted': isDeleted ? 1 : 0,
-      'is_stock': isStock ? 1 : 0,
       'client_uuid': clientUuid,
     };
   }
@@ -55,7 +50,6 @@ class ExpenseCategory {
     Object? name = _sentinel,
     Object? isSynced = _sentinel,
     Object? isDeleted = _sentinel,
-    Object? isStock = _sentinel,
     Object? clientUuid = _sentinel,
   }) {
     return ExpenseCategory(
@@ -63,7 +57,6 @@ class ExpenseCategory {
       name: identical(name, _sentinel) ? this.name : name as String,
       isSynced: identical(isSynced, _sentinel) ? this.isSynced : isSynced as bool,
       isDeleted: identical(isDeleted, _sentinel) ? this.isDeleted : isDeleted as bool,
-      isStock: identical(isStock, _sentinel) ? this.isStock : isStock as bool,
       clientUuid: identical(clientUuid, _sentinel) ? this.clientUuid : clientUuid as String?,
     );
   }

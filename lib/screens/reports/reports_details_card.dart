@@ -137,7 +137,7 @@ class _ReportsDetailsCard extends StatelessWidget {
                       onTap: () => _showSpecificInfo(
                         context,
                         'Belanja & biaya lain',
-                        'Biaya di luar bahan baku, gaji, dan sewa, seperti listrik dan gas dapur. Bahan baku dicatat sebagai stok dan tidak dihitung di sini; modalnya sudah masuk Modal bahan.',
+                        'Semua pengeluaran yang dicatat, seperti listrik, gas dapur, dan belanja lain. Setiap pengeluaran mengurangi untung bersih.',
                       ),
                       child: const Icon(Icons.info_outline,
                           size: 14, color: AppTheme.textLightColor),
