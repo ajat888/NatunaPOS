@@ -262,6 +262,11 @@ extension SupabaseServiceData on SupabaseService {
     );
   }
 
-  Future<List<VoidedOpenOrder>> getLocalVoidedOpenOrders({int limit = 200}) =>
-      _localDb.getVoidedOpenOrders(limit: limit);
+  Future<List<VoidedOpenOrder>> getTodayVoidedOpenOrders() {
+    final now = DateTime.now();
+    return _localDb.getVoidedOpenOrdersBetween(
+      DateTime(now.year, now.month, now.day),
+      DateTime(now.year, now.month, now.day + 1),
+    );
+  }
 }

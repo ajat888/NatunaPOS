@@ -31,7 +31,7 @@ class _VoidedOpenOrdersScreenState extends State<VoidedOpenOrdersScreen> {
       });
     }
     try {
-      final list = await _service.getLocalVoidedOpenOrders();
+      final list = await _service.getTodayVoidedOpenOrders();
       if (!mounted) return;
       setState(() {
         _items = list;
@@ -81,7 +81,7 @@ class _VoidedOpenOrdersScreenState extends State<VoidedOpenOrdersScreen> {
                 )
               : _items.isEmpty
                   ? const Center(
-                      child: Text('Belum ada pesanan yang di-void.',
+                      child: Text('Belum ada pesanan yang di-void hari ini.',
                           style: TextStyle(color: AppTheme.textLightColor)),
                     )
                   : _buildList(),

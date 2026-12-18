@@ -63,16 +63,6 @@ mixin LocalDbVoidedOpenOrders {
     await db.insert('voided_open_orders', voided.toDb());
   }
 
-  Future<List<VoidedOpenOrder>> getVoidedOpenOrders({int limit = 200}) async {
-    final db = await database;
-    final maps = await db.query(
-      'voided_open_orders',
-      orderBy: 'voided_at DESC',
-      limit: limit,
-    );
-    return maps.map((m) => VoidedOpenOrder.fromDb(m)).toList();
-  }
-
   Future<List<VoidedOpenOrder>> getVoidedOpenOrdersBetween(
       DateTime from, DateTime to) async {
     final db = await database;
