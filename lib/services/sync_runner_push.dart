@@ -302,6 +302,7 @@ class _SyncPusher {
             'hpp': p.hpp,
             'category_id': finalCategoryId,
             'image_url': finalImageUrl,
+            'is_active': true,
           };
           await _sendProductUpdate(userId, p.id, payload);
           serverConfirmed = true;
