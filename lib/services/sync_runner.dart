@@ -87,8 +87,8 @@ Future<int> run() async {
     _mark('push diskon otomatis', adPush);
   }
 
-  if (failures > 0) return failures;
-
+  // Push yang gagal tidak boleh menghentikan pull dan closing: data yang
+  // sudah benar di server tetap harus turun dan closing tetap tersinkron.
   int pullFailures = 0;
 
   final pullRes = await _SyncPuller(this).pullAll();
@@ -148,6 +148,6 @@ Future<int> run() async {
     }
   }
 
-  return pullFailures;
+  return failures + pullFailures;
 }
 }

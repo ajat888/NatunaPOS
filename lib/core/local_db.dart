@@ -45,8 +45,15 @@ class LocalDb with
 
   @override
   Future<Database> get database async {
-    _dbFuture ??= _initDB('natunapos.db');
-    return _dbFuture!;
+    final pending = _dbFuture ??= _initDB('natunapos.db');
+    try {
+      return await pending;
+    } catch (_) {
+      // Buka database yang gagal tidak boleh di-cache: tanpa ini, satu
+      // kegagalan sesaat mematikan seluruh akses DB sampai app di-restart.
+      if (identical(_dbFuture, pending)) _dbFuture = null;
+      rethrow;
+    }
   }
 
   Future<Database> _initDB(String filePath) async {
@@ -54,7 +61,7 @@ class LocalDb with
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 29,
+      version: 30,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -82,6 +89,7 @@ class LocalDb with
     await db.execute('ALTER TABLE products ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await db.execute('ALTER TABLE categories ADD COLUMN sync_rejected INTEGER DEFAULT 0');
     await LocalDbSyncSkips.createTableSyncSkips(db);
+    await LocalDbSyncSkips.createTableSkippedProducts(db);
     await addClientUuidColumns(db);
     await upgradeRejectionsV29(db);
   }
@@ -201,6 +209,7 @@ class LocalDb with
     }
     if (oldVersion < 25) {
       await LocalDbSyncSkips.createTableSyncSkips(db);
+    await LocalDbSyncSkips.createTableSkippedProducts(db);
     }
     if (oldVersion < 27) {
       await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV27(db);
@@ -210,6 +219,9 @@ class LocalDb with
     }
     if (oldVersion < 29) {
       await upgradeRejectionsV29(db);
+    }
+    if (oldVersion < 30) {
+      await LocalDbSyncSkips.createTableSkippedProducts(db);
     }
     if (oldVersion < 26) {
       try {

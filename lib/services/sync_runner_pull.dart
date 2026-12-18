@@ -142,6 +142,7 @@ Future<void> _cleanupOrphanProducts(String userId) async {
     try {
       final lastPull = AppSettings.instance.lastPullTime;
       final unsyncedIds = await _localDb.getPendingProductIds();
+      await _retrySkippedProducts(userId, unsyncedIds);
       String? maxUpdatedAt;
 
       int offset = 0;
@@ -168,8 +169,13 @@ Future<void> _cleanupOrphanProducts(String userId) async {
             await _localDb.upsertProductFromPull(p);
           } catch (e) {
             // Satu baris rusak tidak boleh menggagalkan seluruh halaman.
+            // Dicatat agar diulang di sync berikutnya, tidak dibuang diam-diam.
             _runner.skippedRows.add('produk ${rawMap['id']}: $e');
             debugPrint('Pull product row skipped (${rawMap['id']}): $e');
+            final id = (rawMap['id'] as num?)?.toInt();
+            if (id != null) {
+              await _localDb.markProductSkipped(id, e.toString());
+            }
           }
         }
         if (rawList.length < pageSize) break;
@@ -180,6 +186,43 @@ Future<void> _cleanupOrphanProducts(String userId) async {
     } catch (e) {
       debugPrint('Pull products failed: $e');
       return (failures: 1, maxUpdatedAt: null);
+    }
+  }
+
+  /// Mengulang produk yang sebelumnya gagal ditarik. Baris yang sudah tidak
+  /// ada di server ikut dibersihkan dari daftar. Produk yang masih punya
+  /// perubahan lokal belum tertimpa (tetap menunggu giliran push).
+  Future<void> _retrySkippedProducts(
+      String userId, Set<int> unsyncedIds) async {
+    final ids = await _localDb.getSkippedProductIds();
+    if (ids.isEmpty) return;
+
+    final response = await _client
+        .from('products')
+        .select()
+        .eq('user_id', userId)
+        .filter('id', 'in', '(${ids.join(',')})');
+    final list = (response as List).cast<Map<String, dynamic>>();
+
+    final returned = <int>{};
+    for (final m in list) {
+      final id = (m['id'] as num?)?.toInt();
+      if (id == null) continue;
+      returned.add(id);
+      if (unsyncedIds.contains(id)) continue;
+      try {
+        final p = Product.fromJson(m);
+        await _localDb.upsertProductFromPull(p);
+        await _localDb.clearProductSkipped(id);
+      } catch (e) {
+        _runner.skippedRows.add('produk $id (ulang): $e');
+        debugPrint('Retry pull product $id failed: $e');
+      }
+    }
+    for (final id in ids) {
+      if (!returned.contains(id)) {
+        await _localDb.clearProductSkipped(id);
+      }
     }
   }
 

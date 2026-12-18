@@ -906,3 +906,12 @@
 **Putusan:** Diambil dari waktu lokal saat fungsi dipanggil; installId tetap di parameter agar pemanggil tidak berubah; nota lama berformat berbeda tidak bentrok karena prefix tanggal.
 **Berkas:** `lib/core/local_db/local_db_transactions.dart` (diubah)
 **Langkah berikutnya:** Verifikasi lewat GitHub Actions.
+
+
+## Perbaikan P2-06, P2-01, P3-01 — 2026-12-18 17:05
+
+**Tujuan:** Perbaiki P2-06 (push gagal menghentikan pull/closing), P2-01 (produk parsing gagal hilang permanen karena watermark), P3-01 (cache future DB gagal).
+**Putusan:** P2-06: hapus early-return di `run()` dan `_SyncClosings.sync()`; total failures tetap dikembalikan agar status sync jujur. P2-01: tabel `sync_skipped_products` (migrasi v30) + retry per ID tiap pull (pola sama dengan `sync_skipped_transactions`); produk yang masih dirty lokal tidak ditimpa dan tetap di daftar. P3-01: future yang gagal di-null-kan sebelum rethrow.
+**Belum:** Tes owner belum dilakukan. P2-06 keputusan permanen baris hilang masih terbuka.
+**Berkas:** `lib/services/sync_runner.dart`, `lib/services/sync_runner_closings.dart`, `lib/services/sync_runner_pull.dart`, `lib/core/local_db.dart`, `lib/core/local_db/local_db_sync_skips.dart`, `BUG_TRACKER.md`, `point.md`.
+**Langkah berikutnya:** (1) CI hijau. (2) Tes owner: buat transaksi uji gagal push (mis. matikan jaringan saat push), pastikan pull dan closing tetap jalan, status tetap gagal. (3) Uji retry produk: rusak satu baris di server, sync, perbaiki, sync → produk muncul. (4) Uji P3-01: sulit di HP, cukup review kode.

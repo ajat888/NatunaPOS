@@ -18,7 +18,6 @@ class _SyncClosings {
     // Web hanya membaca; tidak boleh push closing dari salinan lokal.
     final pushRes = kIsWeb ? 0 : await pushClosings(userId);
     failures += pushRes;
-    if (failures > 0) return (failures: failures, maxUpdatedAt: null);
 
     final pullRes = await pullClosings(userId);
     failures += pullRes.failures;

@@ -114,7 +114,7 @@
 ### P2 — MEDIUM
 
 **P2-01 — Produk yang gagal parsing dilewati permanen karena watermark tetap maju**
-- Status: TERKONFIRMASI (kode)
+- Status: PERLU VERIFIKASI. Kode diubah: produk yang gagal ditarik dicatat ke tabel `sync_skipped_products` (migrasi v30) dan diulang tiap sync berikutnya sebelum tarik utama; baris yang sudah tidak ada di server dihapus dari daftar, baris yang masih punya perubahan lokal tidak ditimpa. Tes owner belum dilakukan.
 - File/fungsi: `lib/services/sync_runner_pull.dart` → `_pullProducts` (catch per baris hanya menambah `skippedRows`)
 - Langkah perbaikan minimal: simpan ID yang gagal ke tabel retry seperti transaksi, atau jangan majukan watermark jika ada baris dilewati.
 
@@ -142,7 +142,7 @@
 - Hipotesis yang belum diuji (T4): order pending milik akun A bisa terdorong ke server dengan `user_id` akun B jika login lintas akun diizinkan. Perbaikan ini menutup jalur itu, tetapi belum dibuktikan.
 
 **P2-06 — Satu transaksi gagal memblokir pull dan closing**
-- Status: TERKONFIRMASI (kode). Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris serveranya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen: baris server hilang diulang atau ditolak, belum diputuskan.
+- Status: PERLU VERIFIKASI. Kode diubah: push yang gagal tidak lagi menghentikan pull dan closing (baris `if (failures > 0) return failures` dihapus; push closing gagal juga tidak menghentikan pull closing); total kegagalan tetap dikembalikan agar status sync tetap menandai gagal. Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris servernya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen untuk baris server hilang: diulang atau ditolak, belum diputuskan. Tes owner belum dilakukan.
 - File/fungsi: `lib/services/sync_runner.dart` → `run()`; `lib/services/sync_runner_closings.dart` → `sync()`
 - Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
 
@@ -185,7 +185,7 @@
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
-- Status: TERKONFIRMASI (kode)
+- Status: PERLU VERIFIKASI. Kode diubah: future gagal dihapus dari cache sebelum error diteruskan, jadi percobaan berikutnya membuka ulang database. Tes owner belum dilakukan.
 - File/fungsi: `lib/core/local_db.dart` → `database` getter
 
 **P3-02 — Struk dicetak dari transaksi terbaru berdasarkan `created_at`**
