@@ -258,12 +258,11 @@ class HistoryScreenState extends State<HistoryScreen> {
         ),
         title: const Text('Riwayat'),
         actions: [
-          if (!kIsWeb)
-            IconButton(
-              icon: const Icon(Icons.block),
-              tooltip: 'Void Open Order',
-              onPressed: _openVoidedOpenOrders,
-            ),
+          IconButton(
+            icon: const Icon(Icons.block),
+            tooltip: 'Void Open Order',
+            onPressed: _openVoidedOpenOrders,
+          ),
           IconButton(
             icon: Icon(_showVoided ? Icons.visibility : Icons.visibility_off),
             tooltip: _showVoided ? 'Sembunyikan VOID' : 'Tampilkan VOID',
