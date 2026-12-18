@@ -209,7 +209,6 @@ class LocalDb with
     }
     if (oldVersion < 25) {
       await LocalDbSyncSkips.createTableSyncSkips(db);
-    await LocalDbSyncSkips.createTableSkippedProducts(db);
     }
     if (oldVersion < 27) {
       await LocalDbVoidedOpenOrders.upgradeVoidedOpenOrdersV27(db);
