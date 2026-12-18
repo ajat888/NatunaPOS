@@ -146,6 +146,7 @@
 - Status: PERLU VERIFIKASI. Kode diubah: push yang gagal tidak lagi menghentikan pull dan closing (baris `if (failures > 0) return failures` dihapus; push closing gagal juga tidak menghentikan pull closing); total kegagalan tetap dikembalikan agar status sync tetap menandai gagal. Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris servernya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen untuk baris server hilang: diulang atau ditolak, belum diputuskan. Tes owner belum dilakukan.
 - File/fungsi: `lib/services/sync_runner.dart` → `run()`; `lib/services/sync_runner_closings.dart` → `sync()`
 - Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
+- Status (2026-12-18): PERLU VERIFIKASI, belum SELESAI. Tes owner: sinkron saat offline macet di status berjalan (`inFlight=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup lalu dibuka dan sync berhasil. Ini belum membuktikan pull dan closing tetap jalan saat push gagal. Temuan baru: status sync bisa menggantung (inFlight tidak dibersihkan) saat jaringan bermasalah. Perlu diselidiki di AutoSyncScheduler dan status sync.
 
 **P2-07 — Pengeluaran dengan kategori negatif di-defer diam-diam**
 - Status: PERLU VERIFIKASI. Kode diubah: setiap penundaan dicatat ke daftar "Baris Dilewati" (`skippedRows`), dengan nama item/pengeluaran dan dependensi yang belum sinkron. Tidak dihitung sebagai kegagalan, karena penundaan yang tidak pernah selesai akan memblokir pull dan closing selamanya (lihat P2-06). Tes owner belum dilakukan.
@@ -159,7 +160,7 @@
 - Keterbatasan yang tersisa: probe tetap bukan operasi atomik. Penjagaan akhirnya ada di unique index server. Transaksi lama dengan `nota_no` NULL belum tercakup.
 
 **P2-09 — `payOpenOrderAtomic` menghapus seluruh item order, bukan hanya item yang dicatat**
-- Status: PERLU VERIFIKASI. Kode diubah: di dalam transaksi database, item order yang ada sekarang dibandingkan dengan item yang dibayar. Kalau berbeda, pembayaran ditolak dengan pesan "Pesanan berubah sejak pembayaran dibuka" dan tidak ada yang ditulis. Pembayaran normal tidak terpengaruh karena item dibaca dari sumber yang sama. Tes owner belum dilakukan.
+- Status: SELESAI. Kode diubah: di dalam transaksi database, item order yang ada sekarang dibandingkan dengan item yang dibayar. Kalau berbeda, pembayaran ditolak dengan pesan "Pesanan berubah sejak pembayaran dibuka" dan tidak ada yang ditulis. Bukti: tes owner 2026-12-18, pembayaran normal berhasil. Tes negatif (pesanan berubah saat dialog bayar terbuka) belum dilakukan karena jalurnya belum ditemukan di UI.
 - File/fungsi: `lib/core/local_db/local_db_transactions_pay.dart` → `payOpenOrderAtomic`
 - Langkah perbaikan minimal: validasi item order di dalam transaksi sebelum menghapus.
 
@@ -210,7 +211,7 @@
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 12 | 5 (P2-01, 06, 07, 08, 09) | 7 (P2-02, 03, 04, 05, 10, 11, 12) |
+| P2 | 12 | 4 (P2-01, 06, 07, 08) | 8 (P2-02, 03, 04, 05, 09, 10, 11, 12) |
 | P3 | 5 | 5 | 0 |
 
 ## Catatan untuk sesi berikutnya
