@@ -915,3 +915,13 @@
 **Belum:** Tes owner belum dilakukan. P2-06 keputusan permanen baris hilang masih terbuka.
 **Berkas:** `lib/services/sync_runner.dart`, `lib/services/sync_runner_closings.dart`, `lib/services/sync_runner_pull.dart`, `lib/core/local_db.dart`, `lib/core/local_db/local_db_sync_skips.dart`, `BUG_TRACKER.md`, `point.md`.
 **Langkah berikutnya:** (1) CI hijau. (2) Tes owner: buat transaksi uji gagal push (mis. matikan jaringan saat push), pastikan pull dan closing tetap jalan, status tetap gagal. (3) Uji retry produk: rusak satu baris di server, sync, perbaiki, sync → produk muncul. (4) Uji P3-01: sulit di HP, cukup review kode.
+
+## P2-03 produk selesai, perbaikan is_active di push update — 2026-12-18 18:08
+
+**Tujuan:** Tutup P2-03 bagian produk: restore produk yang dinonaktifkan harus kembali aktif di server.
+**Putusan:** Ditambahkan `'is_active': true` ke payload update produk ber-ID positif di `_pushProducts` (`lib/services/sync_runner_push.dart`). Alternatif yang ditolak: mengubah `restoreProduct` lokal atau menambah kolom baru. Keduanya tidak perlu, karena jalur update kategori dan fallback insert sudah mengirim `is_active`. Pemeriksaan: `getUnsyncedProducts` hanya mengambil `is_deleted = 0`, sehingga produk yang dihapus lokal tidak ikut terdorong dan tidak aktif lagi.
+**Belum:** P2-08 (probe nota) masih ditahan, lihat catatan. P2-06, P2-01, P2-07, P2-08, P2-09, P3-01 belum diuji owner.
+**Berkas:** `lib/services/sync_runner_push.dart` (diubah, +1 baris, 462 baris total), `BUG_TRACKER.md` (diubah: P2-03 SELESAI dengan bukti; ringkasan P2 jadi 5 belum / 7 selesai), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Owner menguji tes lanjutan P2-06 (penjualan offline lalu sync) dan P2-09 (bayar penuh, split, diskon otomatis). (2) Jangan reinstall atau hapus data di perangkat kasir sampai probe nota P2-08 diperbaiki dan diputuskan.
+**Catatan:** Commit `44ee1cf` ada di main (dari `bee218c`). Push berhasil, tapi remote memberi peringatan "repository moved" ke `https://github.com/ajat888/NatunaPOS.git`. Tes owner 2026-12-18 lulus: restore produk 26 (`is_active` jadi `true`), produk muncul di kasir, edit harga tetap aktif, nonaktifkan tetap `false`, produk baru `true`. Bukti SQL untuk restore produk 26 ada di query `updated_at` 2026-12-18 10:29 UTC. Ringkasan lama di tracker sempat menyebut jalur produk sudah benar, dan itu keliru.
+**Risiko yang masih terbuka:** P2-08 nota. Format `NTN-DDMMYY-N` dengan probe `nota_no` bisa menimpa transaksi server lama. RPC `upsert_transaction_with_items` memakai `p_existing_id` dan menghapus item lama. Belum terjadi pada data hari ini, tapi bisa terjadi bila reinstall di tengah hari setelah ada penjualan yang sudah tersinkron.

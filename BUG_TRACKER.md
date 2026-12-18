@@ -1,6 +1,6 @@
 # BUG TRACKER — NatunaPOS
 
-**Terakhir diperbarui:** 2026-12-13
+**Terakhir diperbarui:** 2026-12-18
 **Sumber temuan:** Audit forensik data integrity (lihat riwayat diskusi).
 **Cara pakai di sesi berikutnya:** Baca file ini sebelum mengerjakan bug apa pun. Hanya kerjakan bug yang diminta user. Jangan menganggap bug sudah diperbaiki kecuali status diubah dengan bukti (commit, hasil tes, atau hasil query).
 
@@ -124,7 +124,8 @@
 - Langkah perbaikan minimal: tambahkan `.select()` dan perlakukan hasil kosong sebagai kegagalan.
 
 **P2-03 — Restore produk dan kategori tidak mengirim `is_active = true`**
-- Status: PERLU VERIFIKASI. Kode diubah: jalur update kategori sekarang mengirim `is_active: true` (commit ini). Jalur update produk sudah mengirim `is_active: true` sebelum perubahan ini, jadi produk tidak perlu diubah. Data server: 2 produk nonaktif (ID 26 dan 74), belum ada bukti restore. Tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `44ee1cf` (produk: `is_active: true` ditambahkan ke payload update di cabang `p.id > 0` `_pushProducts`); kategori sudah benar sejak sebelumnya. Restore produk ID 26 lalu sync: `is_active` berubah menjadi `true` di server (sebelumnya `false` dengan `updated_at` naik, bukti kode lama tidak mengirim field ini). Owner konfirmasi lulus: tes utama, tes kasir (produk muncul dan bisa dipilih), regresi edit, regresi nonaktifkan (tetap `false`), regresi produk baru (`true`). Tanggal konfirmasi owner: 2026-12-18.
+- Catatan: Ringkasan awal tracker menyebut jalur produk sudah benar, dan itu keliru. Ditemukan lewat query Supabase 2026-12-18 dan dikoreksi di commit `44ee1cf`.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushProducts`, `_pushCategories` (payload update tanpa `is_active`); `lib/core/local_db/local_db_products.dart` → `restoreProduct`; `lib/core/local_db/local_db_categories.dart` → `restoreCategory`
 - Cara verifikasi: restore produk ID 26 di aplikasi, sinkronkan, lalu cek apakah ID 26 masih muncul sebagai nonaktif di server.
 - Langkah perbaikan minimal: sertakan `is_active: true` pada payload restore.
@@ -209,7 +210,7 @@
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 12 | 6 (P2-01, 03, 06, 07, 08, 09) | 6 (P2-02, 04, 05, 10, 11, 12) |
+| P2 | 12 | 5 (P2-01, 06, 07, 08, 09) | 7 (P2-02, 03, 04, 05, 10, 11, 12) |
 | P3 | 5 | 5 | 0 |
 
 ## Catatan untuk sesi berikutnya
