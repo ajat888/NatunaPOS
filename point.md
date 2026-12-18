@@ -953,3 +953,11 @@
 **Berkas:** `lib/main.dart` (diubah: impor http, argumen httpClient, class `_TimeoutHttpClient`), `BUG_TRACKER.md` (diubah: P2-13 PERLU VERIFIKASI), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Cek CI untuk commit ini (analyze dan test). (2) Owner tes: jaringan tidak stabil saat sync, pastikan status tidak menggantung lebih dari 15 detik per request dan retry berjalan. (3) Tes upload gambar produk dengan jaringan lambat, pastikan tidak macet. (4) Kalau body macet masih terjadi, pertimbangkan batas waktu per body atau (b) dengan penjaga run aktif.
 **Catatan:** Commit ini tidak mengubah `_activeSync` atau scheduler. Kalau sinkron masih macet setelah ini, kemungkinan penyebabnya non-HTTP.
+
+## P2-13 selesai — 2026-12-18 18:52
+
+**Tujuan:** Tutup P2-13 (sinkron macet tanpa batas waktu).
+**Putusan:** Opsi (a) disetujui owner: batas 15 detik per request lewat `httpClient` (`lib/main.dart`). Hasil: CI hijau untuk commit `392737f`, tes sinkron jaringan tidak stabil lulus, tes upload gambar produk jaringan lambat lulus. Status P2-13 jadi SELESAI.
+**Belum:** P2-01, P2-06 (bukti pull dan closing tetap jalan saat push gagal belum lengkap), P2-07, P2-08 (ditahan, jangan reinstall di perangkat kasir), P3-01, P3-04, P3-05. Keterbatasan (a) yang masih ada: body macet setelah header dan hang non-HTTP belum tercakup. Hanya dicatat, belum ada kejadian nyata.
+**Berkas:** `lib/main.dart` (diubah di `392737f`), `BUG_TRACKER.md` (diubah: P2-13 SELESAI, ringkasan P2 4 belum / 9 selesai), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Owner menentukan prioritas P2-06 (tes pull dan closing saat push gagal) atau P2-08 (perbaikan probe nota). (2) P2-08 tetap prioritas tinggi karena risiko overwrite saat reinstall.
