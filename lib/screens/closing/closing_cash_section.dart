@@ -3,16 +3,12 @@ part of '../closing_screen.dart';
 class _ClosingCashSection extends StatelessWidget {
   final bool cashChecked;
   final ValueChanged<bool> onCheckedChanged;
-  final bool logoutAfter;
-  final ValueChanged<bool> onLogoutChanged;
   final VoidCallback? onSubmit;
   final bool isSaving;
 
   const _ClosingCashSection({
     required this.cashChecked,
     required this.onCheckedChanged,
-    required this.logoutAfter,
-    required this.onLogoutChanged,
     required this.onSubmit,
     required this.isSaving,
   });
@@ -50,27 +46,6 @@ class _ClosingCashSection extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: AppTheme.textColor,
               ),
-            ),
-            activeColor: AppTheme.primaryColor,
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-          const SizedBox(height: 8),
-          CheckboxListTile(
-            value: logoutAfter,
-            onChanged:
-                isSaving ? null : (v) => onLogoutChanged(v ?? false),
-            title: const Text(
-              'Logout setelah closing',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppTheme.textColor,
-              ),
-            ),
-            subtitle: const Text(
-              'Hari kerja selesai — user akan keluar dari aplikasi.',
-              style: TextStyle(fontSize: 11),
             ),
             activeColor: AppTheme.primaryColor,
             contentPadding: EdgeInsets.zero,

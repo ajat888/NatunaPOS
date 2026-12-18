@@ -31,7 +31,6 @@ class ClosingScreen extends StatefulWidget {
 class _ClosingScreenState extends State<ClosingScreen> {
   final _formatter = NumberFormat.decimalPattern('id');
   bool _cashChecked = false;
-  bool _logoutAfter = true;
   bool _isSaving = false;
   bool _isLoading = true;
   DailyClosing? _existingClosing;
@@ -206,42 +205,32 @@ class _ClosingScreenState extends State<ClosingScreen> {
 AutoSyncScheduler.instance
     .scheduleSync(delay: const Duration(seconds: 1));
 
-if (_logoutAfter) {
+if (!mounted) return;
+if (!await confirmRejectedLogout(context)) {
   if (!mounted) return;
-  if (!await confirmRejectedLogout(context)) {
-    if (!mounted) return;
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Closing berhasil disimpan. Logout dibatalkan.'),
-        backgroundColor: Colors.green,
-      ),
-    );
-    await _load();
-    return;
-  }
-      final pending = await SupabaseService().logout();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(pending > 0
-              ? 'Closing berhasil disimpan. Anda telah logout. $pending data menunggu sync, akan dikirim saat login berikutnya.'
-              : 'Closing berhasil disimpan. Anda telah logout.'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-      await navigator.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
-      );
-    } else {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Closing berhasil disimpan.'),
-          backgroundColor: Colors.green,
-        ),
-      );
-      await _load();
-    }
+  messenger.showSnackBar(
+    const SnackBar(
+      content: Text('Closing berhasil disimpan. Logout dibatalkan.'),
+      backgroundColor: Colors.green,
+    ),
+  );
+  await _load();
+  return;
+}
+final pending = await SupabaseService().logout();
+messenger.showSnackBar(
+  SnackBar(
+    content: Text(pending > 0
+        ? 'Closing berhasil disimpan. Anda telah logout. $pending data menunggu sync, akan dikirim saat login berikutnya.'
+        : 'Closing berhasil disimpan. Anda telah logout.'),
+    backgroundColor: Colors.green,
+    duration: const Duration(seconds: 3),
+  ),
+);
+await navigator.pushAndRemoveUntil(
+  MaterialPageRoute(builder: (_) => const LoginScreen()),
+  (route) => false,
+);
   } catch (e) {
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -305,8 +294,6 @@ if (_logoutAfter) {
           _ClosingCashSection(
             cashChecked: _cashChecked,
             onCheckedChanged: (v) => setState(() => _cashChecked = v),
-            logoutAfter: _logoutAfter,
-            onLogoutChanged: (v) => setState(() => _logoutAfter = v),
             onSubmit: _cashChecked ? _submit : null,
             isSaving: _isSaving,
           ),
