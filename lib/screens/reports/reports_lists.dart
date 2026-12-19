@@ -370,3 +370,4 @@ Widget _expensesCard(BuildContext context) {
     ),
   );
 }
+}
