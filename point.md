@@ -1010,3 +1010,12 @@
 **Berkas:** `lib/screens/reports/reports_lists.dart` (diubah: `_expensesCard` dikelompokkan per nama), `lib/services/report_service.dart` (diubah: urutan `topProducts` berdasarkan `revenue`), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Cek CI untuk commit kode. (2) Owner buka Laporan, pilih Bulan ini, pastikan Ayam dan Listrik dijumlahkan dan urutannya benar. (3) Owner cek Menu Terlaris, pastikan urutannya berdasarkan omzet.
 **Catatan:** Data Listrik bulan ini perlu dicek owner sebelum dipakai untuk keputusan. Pada 16/12/2026 ada dua entri Listrik (Rp 103.000 dan Rp 100.000), dan total bulan ini 6 entri Listrik. Kalau itu tagihan yang sama dicatat dua kali, total per nama akan membesar dan salah.
+
+## CI gagal lalu hijau: Laporan pengeluaran dan menu terlaris — 2026-12-19 17:25
+
+**Tujuan:** Catat hasil CI untuk perubahan Laporan dan perbaikan yang diperlukan.
+**Putusan:** Commit `4759957` gagal di `flutter analyze` dengan dua error: (1) penutup `class _ReportsLists` hilang di `reports_lists.dart` saat `_expensesCard` ditulis ulang, (2) import `models/expense.dart` di `reports_screen.dart` menjadi yatim. Keduanya diperbaiki di `624ec70`. CI untuk `624ec70` hijau: `Flutter CI` success (1m7s, run 50474651688), `Build Flutter APK` success (5m1s, run 50474651712).
+**Belum:** Owner belum memverifikasi tampilan di HP. Data Listrik 16/12/2026 yang tercatat dua kali belum dicek.
+**Berkas:** `lib/screens/reports/reports_lists.dart` (diubah), `lib/screens/reports_screen.dart` (diubah), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Owner buka Laporan, pilih Bulan ini, cek total per nama. (2) Owner cek data Listrik untuk memastikan tidak ada entri ganda. (3) Owner cek urutan Menu Terlaris dan tabel margin, karena keduanya memakai urutan omzet yang sama.
+**Catatan:** Urutan `topProducts` berubah dari jumlah porsi ke omzet. Efeknya ada di tiga tempat: kartu Menu Terlaris, tabel margin (`_ReportsMarginTable`), dan laporan AI. Dashboard tidak terpengaruh karena punya pengurutan sendiri.
