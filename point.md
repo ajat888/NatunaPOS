@@ -1080,3 +1080,29 @@
 **Catatan:**
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
 - `unit_price` tetap gross (harga daftar), sehingga layar yang menampilkan harga per menu tidak berubah. Hanya omzet, untung, dan laba per item yang berubah.
+
+## Diskon tampil di Riwayat dan Rincian Uang; kartu margin ikut omzet bersih — 2026-12-19 19:35
+
+**Tujuan:** Diskon manual dan otomatis tampil di tiap transaksi (Riwayat) dan per periode (Rincian Uang). Kartu Keuntungan per Menu ikut memakai omzet bersih, sama dengan Menu Terlaris. Menu Terlaris tetap diurutkan berdasarkan qty.
+**Putusan:** Owner memilih tampilkan di dua tempat (Riwayat dan Rincian Uang). Owner menegaskan diskon harus terlihat karena nominalnya berbeda tiap periode. Menu Terlaris tetap urut qty.
+**Belum:**
+- CI belum dicek. Tes owner belum dilakukan.
+- Tes owner: di Riwayat, transaksi yang ada diskon menampilkan baris "Diskon manual" atau "Diskon <nama>" dengan nilai negatif, di atas baris pembayaran. Di Rincian Uang, periode yang punya diskon menampilkan baris diskon di bawah Uang Masuk. Diskon transaksi void tidak ikut dihitung.
+- Tes owner untuk kartu Keuntungan per Menu: Ayam Goreng Lalapan di data tes (harga Rp 35.000, diskon Rp 5.000) harus tampil Rp 30.000 dan untung Rp 4.000 (13%), sama dengan Menu Terlaris.
+- Label Rincian Uang memakai "(sudah dipotong)", karena Uang Masuk sudah setelah diskon.
+**Berkas:**
+- `lib/services/report_service.dart` (diubah): import `auto_discount_math`, field `totalBillDiscount` dan `autoDiscountByName` di `ReportSummary` (default 0 dan kosong), dihitung di `buildReport` dari transaksi non-void.
+- `lib/screens/reports/reports_details_card.dart` (diubah): baris diskon di bawah Uang Masuk.
+- `lib/screens/history_screen.dart` (diubah): import `auto_discount_math`.
+- `lib/screens/history/history_list_tile.dart` (diubah): helper `_discountLine`, baris diskon sebelum pembayaran.
+- `lib/screens/reports/reports_margin_table.dart` (diubah): `_netUnitPrice`, dipakai untuk harga dan persentase margin.
+- `BUG_TRACKER.md` (diubah): catatan P2-14 diperbarui.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit kode.
+2. Owner tes di HP sesuai daftar di atas.
+3. Jika lolos, P2-14 dan P2-15 bisa ditutup SELESAI dengan bukti commit dan tes.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+- Sebelumnya saya keliru: di catatan P2-14 saya menulis bahwa kartu margin tidak terpengaruh. Yang benar, kartu itu menghitung margin dari `unit_price` (harga daftar), sehingga harus diubah juga. Ini sudah diperbaiki di commit ini.
+- `unit_price` di data laporan tetap harga daftar. Kartu margin sekarang memakai `revenue / qty_sold` untuk harga bersihnya.
