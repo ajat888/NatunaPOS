@@ -1046,3 +1046,12 @@
 **Berkas:** `lib/screens/history_screen.dart` (diubah), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner buka Riwayat di HP dan pastikan hanya ada chip Penjualan dan Pengeluaran, dengan Penjualan terpilih.
 **Catatan:** Tidak ada file lain yang memakai `HistoryFilter` (sudah dicek lewat grep).
+
+## Tiga bug laporan dicatat ke BUG_TRACKER — 2026-12-19 18:40
+
+**Tujuan:** Catat temuan tinjauan laporan ke BUG_TRACKER supaya tidak hilang.
+**Putusan:** P2-14 (diskon tidak masuk omzet per menu) dan P2-15 (batas 200 baris pengeluaran) dicatat sebagai TERKONFIRMASI (kode). P3-06 (menu terpecah karena nama berubah) dicatat sebagai PERLU VERIFIKASI. Tidak ada kode yang diubah. Perbaikan belum disetujui owner.
+**Belum:** Besar dampak P2-14 belum diukur. Owner perlu menjalankan SQL di BUG_TRACKER (bagian P2-14) untuk membandingkan angka.
+**Berkas:** `BUG_TRACKER.md` (diubah: tiga entri baru, ringkasan P2 dan P3 diperbarui), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner memutuskan apakah P2-14 dan P2-15 diperbaiki. Untuk P2-14, perbaikan mengubah cara omzet per menu dihitung dan perlu disepakati lebih dulu.
+**Catatan:** Bug ini belum diperbaiki. Jangan ubah status ke SELESAI tanpa bukti commit atau hasil query.
