@@ -1001,3 +1001,12 @@
 **Berkas:** `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Tidak ada untuk penghapusan ini. Pembahasan kode mati selesai.
 **Catatan:** Hasil run: `Flutter CI` success (1m1s, run 50470492724), `Build Flutter APK` success (4m52s, run 50470492716). `Flutter CI` mencakup `flutter analyze` dan `flutter test`. Commit kode: `0ea02f3`. Commit point.md: `b3c83fa`. Remote memberi peringatan "repository moved" ke `https://github.com/ajat888/NatunaPOS.git`, seperti pada push sebelumnya. Remote itu belum diubah.
+
+## Laporan: pengeluaran per nama, menu terlaris urut rupiah — 2026-12-19 17:20
+
+**Tujuan:** Owner melihat total per jenis pengeluaran untuk periode yang dipilih, diurutkan dari yang terbesar. Penjualan juga diurutkan berdasarkan nominal.
+**Putusan:** Periode default tetap Hari ini (pilihan owner). Pengeluaran dijumlahkan per nama saja, tidak dipisah per kategori (pilihan owner). Menu Terlaris diurutkan berdasarkan omzet rupiah, bukan jumlah porsi (pilihan owner). Judul kartu Pengeluaran tetap menghitung jumlah transaksi, bukan jumlah kelompok (keputusan default, tidak diminta owner).
+**Belum:** Hasil CI belum dicek. Owner belum mengonfirmasi tampilan di HP.
+**Berkas:** `lib/screens/reports/reports_lists.dart` (diubah: `_expensesCard` dikelompokkan per nama), `lib/services/report_service.dart` (diubah: urutan `topProducts` berdasarkan `revenue`), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** (1) Cek CI untuk commit kode. (2) Owner buka Laporan, pilih Bulan ini, pastikan Ayam dan Listrik dijumlahkan dan urutannya benar. (3) Owner cek Menu Terlaris, pastikan urutannya berdasarkan omzet.
+**Catatan:** Data Listrik bulan ini perlu dicek owner sebelum dipakai untuk keputusan. Pada 16/12/2026 ada dua entri Listrik (Rp 103.000 dan Rp 100.000), dan total bulan ini 6 entri Listrik. Kalau itu tagihan yang sama dicatat dua kali, total per nama akan membesar dan salah.
