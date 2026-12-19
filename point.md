@@ -1019,3 +1019,12 @@
 **Berkas:** `lib/screens/reports/reports_lists.dart` (diubah), `lib/screens/reports_screen.dart` (diubah), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** (1) Owner buka Laporan, pilih Bulan ini, cek total per nama. (2) Owner cek data Listrik untuk memastikan tidak ada entri ganda. (3) Owner cek urutan Menu Terlaris dan tabel margin, karena keduanya memakai urutan omzet yang sama.
 **Catatan:** Urutan `topProducts` berubah dari jumlah porsi ke omzet. Efeknya ada di tiga tempat: kartu Menu Terlaris, tabel margin (`_ReportsMarginTable`), dan laporan AI. Dashboard tidak terpengaruh karena punya pengurutan sendiri.
+
+## Menu terlaris urut porsi, kartu Transaksi dihapus — 2026-12-19 17:40
+
+**Tujuan:** Sesuaikan Laporan dengan permintaan owner: menu terlaris berdasarkan porsi tanpa batas, ikon dibuang, kartu Transaksi dihilangkan.
+**Putusan:** Menu Terlaris diurutkan berdasarkan porsi (`qty_sold`), menampilkan semua menu, tanpa ikon bintang. Kartu Transaksi dihapus dari Laporan beserta fungsi `_transactionsCard` dan `_transactionTile`. Pengurutan omzet dibatalkan (diganti kembali ke porsi). Owner meminta tidak menunggu CI.
+**Belum:** Hasil CI untuk commit ini belum dicek (atas permintaan owner, itu tugasnya). Owner belum memverifikasi tampilan di HP.
+**Berkas:** `lib/screens/reports/reports_lists.dart` (diubah: kartu Transaksi dihapus), `lib/screens/reports/reports_top_products.dart` (diubah: ikon dihapus, batas 10 dihapus), `lib/screens/reports_screen.dart` (diubah: import transaction.dart dihapus), `lib/services/report_service.dart` (diubah: urut porsi), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner cek CI dan buka Laporan di HP untuk memastikan kartu Transaksi sudah hilang dan Menu Terlaris menampilkan semua menu.
+**Catatan:** Kartu Transaksi juga menjadi sumber daftar yang dipakai `_ReportsLists` untuk pesan kosong. Pesan "Tidak ada transaksi di rentang ini" tetap muncul bila tidak ada transaksi dan tidak ada pengeluaran, sehingga perilaku itu tidak berubah.
