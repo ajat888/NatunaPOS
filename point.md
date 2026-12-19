@@ -1055,3 +1055,28 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: tiga entri baru, ringkasan P2 dan P3 diperbarui), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner memutuskan apakah P2-14 dan P2-15 diperbaiki. Untuk P2-14, perbaikan mengubah cara omzet per menu dihitung dan perlu disepakati lebih dulu.
 **Catatan:** Bug ini belum diperbaiki. Jangan ubah status ke SELESAI tanpa bukti commit atau hasil query.
+
+## P2-14 dan P2-15 dikerjakan (kode) — 2026-12-19 19:05
+
+**Tujuan:** Laporan per menu memakai omzet bersih diskon (P2-14, opsi A). Kartu Pengeluaran dan daftar transaksi di laporan tidak lagi terpotong 200 baris (P2-15).
+**Putusan:** Owner menyetujui P2-15 dan memilih opsi A untuk P2-14: diskon transaksi (manual dan otomatis) dibagi proporsional ke tiap item. Sisa pembulatan masuk ke item terakhir yang bernilai. `unit_price` tetap harga daftar. Ditolak: opsi B (baris diskon terpisah), karena angka per menu tetap kotor.
+**Belum:**
+- CI belum dicek. Tes owner belum dilakukan. Kedua bug berstatus PERLU VERIFIKASI.
+- Tes owner untuk P2-14: buka Laporan, periode Hari ini, bandingkan total omzet per menu dengan "Uang Masuk" dikurangi PPN. Selisihnya harus nol atau mendekati nol.
+- Tes SQL ulang setelah transaksi diskon baru: jalankan query pengecekan P2-14 yang sama. Hasil awal: selisih 0 (133 transaksi).
+- Belum diperiksa: `reports_top_products.dart` dan `reports_margin_table.dart`. Karena kedua layar membaca data dari sumber yang sama, angka di layar itu juga ikut berubah. Perlu dicek di HP.
+- `report_service.dart` masih mengurutkan Menu Terlaris berdasarkan `qty_sold`, bukan omzet (sesuai catatan 19 Des 17:20 di atas, yang belum sinkron dengan kode).
+- Pemakai `summary.transactions` belum diperiksa.
+**Berkas:**
+- `lib/core/local_db/local_db_reports.dart` (diubah): `getProductPerformanceBetween` menghitung omzet bersih, helper `_allocateDiscount` ditambahkan di bagian bawah file. Panjang file 300 baris.
+- `lib/services/report_service.dart` (diubah): `getTransactionsBetween` dan `getExpensesBetween` dipanggil dengan `limit: null`.
+- `BUG_TRACKER.md` (diubah): P2-14 dan P2-15 jadi PERLU VERIFIKASI.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Cek CI untuk commit kode.
+2. Owner tes P2-14 dan P2-15 di HP seperti di bagian Belum.
+3. Jika lolos, owner atau Claude mengubah status keduanya menjadi SELESAI dengan bukti commit dan hasil tes.
+4. Putuskan apakah Menu Terlaris diurutkan berdasarkan omzet (catatan 19 Des 17:20), dan perbaiki `report_service.dart` jika memang diminta.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+- `unit_price` tetap gross (harga daftar), sehingga layar yang menampilkan harga per menu tidak berubah. Hanya omzet, untung, dan laba per item yang berubah.
