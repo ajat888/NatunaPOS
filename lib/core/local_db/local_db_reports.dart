@@ -158,39 +158,77 @@ Future<Map<String, int>> getSalesSummaryBetween(
     final db = await database;
     final rows = await db.rawQuery('''
       SELECT
+        t.id AS tx_id,
+        t.bill_discount AS bill_discount,
+        t.auto_discount AS auto_discount,
         ti.product_id AS product_id,
         ti.product_name AS product_name,
-        SUM(ti.qty) AS qty_sold,
-        SUM(ti.price * ti.qty) AS revenue,
-        SUM(ti.hpp * ti.qty) AS total_hpp
+        ti.price AS price,
+        ti.hpp AS hpp,
+        ti.qty AS qty
       FROM transaction_items ti
       INNER JOIN transactions t ON ti.transaction_id = t.id
       WHERE t.is_deleted = 0 AND t.is_voided = 0
         AND t.created_at >= ? AND t.created_at < ?
-      GROUP BY ti.product_id, ti.product_name
-      ORDER BY SUM(ti.price * ti.qty) DESC
+      ORDER BY t.id, ti.id
     ''', [
       from.toUtc().millisecondsSinceEpoch,
       to.toUtc().millisecondsSinceEpoch,
     ]);
-    return rows.map((r) {
-      final qty = (r['qty_sold'] as num?)?.toInt() ?? 0;
-      final revenue = (r['revenue'] as num?)?.toInt() ?? 0;
-      final totalHpp = (r['total_hpp'] as num?)?.toInt() ?? 0;
-      final unitPrice = qty > 0 ? revenue ~/ qty : 0;
+    final linesByTx = <int, List<Map<String, Object?>>>{};
+    final discountByTx = <int, int>{};
+    for (final r in rows) {
+      final txId = (r['tx_id'] as num).toInt();
+      linesByTx.putIfAbsent(txId, () => []).add(r);
+      discountByTx[txId] = ((r['bill_discount'] as num?)?.toInt() ?? 0) +
+          ((r['auto_discount'] as num?)?.toInt() ?? 0);
+    }
+    final agg = <(int?, String), List<int>>{};
+    for (final entry in linesByTx.entries) {
+      final lines = entry.value;
+      final amounts = [
+        for (final l in lines)
+          ((l['price'] as num?)?.toInt() ?? 0) *
+              ((l['qty'] as num?)?.toInt() ?? 0),
+      ];
+      final shares = _allocateDiscount(amounts, discountByTx[entry.key] ?? 0);
+      for (var i = 0; i < lines.length; i++) {
+        final l = lines[i];
+        final qty = (l['qty'] as num?)?.toInt() ?? 0;
+        final gross = amounts[i];
+        final hpp = ((l['hpp'] as num?)?.toInt() ?? 0) * qty;
+        final key = (
+          (l['product_id'] as num?)?.toInt(),
+          (l['product_name'] as String?) ?? '',
+        );
+        final a = agg.putIfAbsent(key, () => [0, 0, 0, 0]);
+        a[0] += qty;
+        a[1] += gross;
+        a[2] += gross - shares[i];
+        a[3] += hpp;
+      }
+    }
+    return agg.entries.map((e) {
+      final qty = e.value[0];
+      final gross = e.value[1];
+      final revenue = e.value[2];
+      final totalHpp = e.value[3];
+      final unitPrice = qty > 0 ? gross ~/ qty : 0;
       final unitHpp = qty > 0 ? totalHpp ~/ qty : 0;
       return <String, dynamic>{
-        'product_id': (r['product_id'] as num?)?.toInt(),
-        'name': (r['product_name'] as String?) ?? '',
+        'product_id': e.key.$1,
+        'name': e.key.$2,
         'unit_price': unitPrice,
         'unit_hpp': unitHpp,
-        'unit_profit': qty > 0 ? (revenue - totalHpp) ~/ qty : unitPrice - unitHpp,
+        'unit_profit':
+            qty > 0 ? (revenue - totalHpp) ~/ qty : unitPrice - unitHpp,
         'qty_sold': qty,
         'revenue': revenue,
         'total_hpp': totalHpp,
         'profit': revenue - totalHpp,
       };
-    }).toList();
+    }).toList()
+      ..sort((a, b) => (b['revenue'] as int).compareTo(a['revenue'] as int));
   }
 
   Future<List<Map<String, dynamic>>> getDailySalesBreakdown(
@@ -243,4 +281,21 @@ Future<Map<String, int>> getSalesSummaryBetween(
           })
       .toList();
 }
+}
+
+List<int> _allocateDiscount(List<int> amounts, int discount) {
+  final sum = amounts.fold<int>(0, (s, v) => s + v);
+  if (sum <= 0 || discount <= 0) {
+    return List<int>.filled(amounts.length, 0);
+  }
+  final last = amounts.lastIndexWhere((v) => v > 0);
+  final shares = <int>[];
+  var allocated = 0;
+  for (var i = 0; i < amounts.length; i++) {
+    final share =
+        i == last ? discount - allocated : discount * amounts[i] ~/ sum;
+    shares.add(share);
+    allocated += share;
+  }
+  return shares;
 }

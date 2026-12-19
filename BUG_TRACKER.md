@@ -199,14 +199,14 @@
 - Belum diketahui: await mana yang menggantung. Perlu reproduksi dengan jaringan tidak stabil, atau log tambahan di `SyncRunner.run()`.
 
 **P2-14 — Omzet dan untung per menu tidak dikurangi diskon**
-- Status: TERKONFIRMASI (kode). Dampak besarnya belum diukur.
+- Status: PERLU VERIFIKASI. Kode diubah: omzet dan untung per menu memakai omzet bersih. Diskon transaksi (manual dan otomatis) dibagi proporsional ke tiap item dengan helper `_allocateDiscount`; sisa pembulatan masuk ke item terakhir yang bernilai. Nilai `unit_price` tetap harga daftar. Dampak di data server: Rp 20.000 dari Rp 31.270.000 (133 transaksi, 2026-12-19). Tes owner belum dilakukan.
 - Penyebab: `getProductPerformanceBetween` menghitung omzet dari `transaction_items.price * qty`, yaitu harga daftar. Diskon manual (`bill_discount`) dan diskon otomatis (`auto_discount`) hanya disimpan di level transaksi (`supabase_service_data.dart`, baris 112-115 dan 184-187), sehingga tidak ikut dikurangkan.
 - Dampak: omzet dan untung per menu terlalu besar. Margin tampak lebih sehat, sehingga menu yang tipis bisa lolos dari peringatan "Margin Rendah". Total per menu tidak akan cocok dengan "Uang Masuk". Menu Terlaris dan Keuntungan per Menu terdampak karena memakai sumber yang sama.
 - File/fungsi: `lib/core/local_db/local_db_reports.dart` → `getProductPerformanceBetween`; `lib/screens/reports/reports_top_products.dart`; `lib/screens/reports/reports_margin_table.dart`
 - Cara ukur (Supabase, sekali jalan): bandingkan `sum(ti.price * ti.qty)` dengan `sum(total)` dan `sum(bill_discount + auto_discount)` untuk periode yang sama.
 
 **P2-15 — Kartu Pengeluaran hanya membaca 200 baris pertama**
-- Status: TERKONFIRMASI (kode). Belum terpicu: bulan ini baru 27 pengeluaran.
+- Status: PERLU VERIFIKASI. Kode diubah: `buildReport` memanggil `getExpensesBetween` dan `getTransactionsBetween` dengan `limit: null`, sehingga tidak terpotong 200. Belum terpicu: bulan ini baru 27 pengeluaran. Tes owner belum dilakukan.
 - Penyebab: `report_service.dart` memanggil `getExpensesBetween(start, end)` tanpa `limit`, sehingga memakai default 200 (`local_db_reports.dart`).
 - Dampak: jika satu periode punya lebih dari 200 pengeluaran, kartu Pengeluaran dan jumlah per nama hanya menghitung 200 entri pertama, tanpa peringatan. Angka "Modal & Belanja" di ringkasan memakai SQL terpisah tanpa batas, sehingga keduanya bisa tidak cocok.
 - File/fungsi: `lib/services/report_service.dart` → `ReportService.build`; `lib/core/local_db/local_db_reports.dart` → `getExpensesBetween`; `lib/screens/reports/reports_lists.dart` → `_expensesCard`

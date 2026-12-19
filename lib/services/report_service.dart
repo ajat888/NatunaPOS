@@ -73,8 +73,8 @@ class ReportService {
     final nonCash = await db.getNonCashSummaryBetween(start, end);
     final voidTx = await db.getVoidTransactionsSummaryBetween(start, end);
     final expSum = await db.getExpenseSummaryBetween(start, end);
-    final transactions = await db.getTransactionsBetween(start, end);
-    final expenses = await db.getExpensesBetween(start, end);
+    final transactions = await db.getTransactionsBetween(start, end, limit: null);
+    final expenses = await db.getExpensesBetween(start, end, limit: null);
     final voidedOpenOrders = await db.getVoidedOpenOrdersBetween(start, end);
     
     final topProductsData = await db.getProductPerformanceBetween(start, end);
