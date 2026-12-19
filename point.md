@@ -992,3 +992,12 @@
 **Berkas:** `lib/core/local_db/local_db_categories.dart` (diubah), `local_db_products.dart` (diubah), `local_db_expense_categories.dart` (diubah), `local_db_expense_items.dart` (diubah), `local_db_voided_open_orders.dart` (diubah), `local_db_auth.dart` (diubah), `local_db_closings.dart` (diubah), `local_db_open_orders.dart` (diubah), `local_db_transactions.dart` (diubah), `lib/core/breakpoints.dart` (diubah), `lib/models/transaction.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** (1) Push commit `0ea02f3` ke `origin main`. (2) Baca hasil CI untuk commit itu. (3) Kalau hijau, tutup entri ini dan tandai keputusan `LocalDb.deleteCategory` di bagian Belum sebagai selesai.
 **Catatan:** Test di `test/` tidak mereferensikan `isSplit` maupun `isNarrow`, jadi tidak ada file tes yang perlu diperbarui (§9). Commit kode dan point.md dipisah sesuai CLAUDE.md.
+
+## CI hijau untuk penghapusan 15 simbol — 2026-12-19 16:45
+
+**Tujuan:** Tutup bagian Belum pada entri "Hapus 15 simbol kode mati".
+**Putusan:** Penghapusan dinyatakan aman: CI hijau pada push `b3c83fa` (commit kode `0ea02f3` ikut di dalam push yang sama).
+**Belum:** Tidak ada.
+**Berkas:** `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Tidak ada untuk penghapusan ini. Pembahasan kode mati selesai.
+**Catatan:** Hasil run: `Flutter CI` success (1m1s, run 50470492724), `Build Flutter APK` success (4m52s, run 50470492716). `Flutter CI` mencakup `flutter analyze` dan `flutter test`. Commit kode: `0ea02f3`. Commit point.md: `b3c83fa`. Remote memberi peringatan "repository moved" ke `https://github.com/ajat888/NatunaPOS.git`, seperti pada push sebelumnya. Remote itu belum diubah.
