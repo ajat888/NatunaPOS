@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../core/theme.dart';
@@ -41,6 +42,24 @@ class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
   final _connectivity = Connectivity();
 
   StreamSubscription<List<ConnectivityResult>>? _connSub;
+  DateTime? _lastBackPress;
+
+  Future<void> _onBackPressed(bool didPop) async {
+    if (didPop) return;
+    final now = DateTime.now();
+    final last = _lastBackPress;
+    if (last == null || now.difference(last) > const Duration(seconds: 2)) {
+      _lastBackPress = now;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+          content: Text('Tekan sekali lagi untuk keluar'),
+          duration: Duration(seconds: 2),
+        ));
+      return;
+    }
+    await SystemNavigator.pop();
+  }
 
   @override
   void initState() {
@@ -289,7 +308,10 @@ void _selectDestination(int drawerIndex) {
       const SettingsScreen(),
     ];
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) => _onBackPressed(didPop),
+      child: Scaffold(
       key: _scaffoldKey,
       drawer: _buildDrawer(),
       body: MainMenuScope(
@@ -299,6 +321,7 @@ void _selectDestination(int drawerIndex) {
           children: pages,
         ),
       ),
+    ),
     );
   }
 }
