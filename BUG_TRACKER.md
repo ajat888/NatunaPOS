@@ -1,6 +1,6 @@
 # BUG TRACKER — NatunaPOS
 
-**Terakhir diperbarui:** 2026-12-18
+**Terakhir diperbarui:** 2026-12-19
 **Sumber temuan:** Audit forensik data integrity (lihat riwayat diskusi).
 **Cara pakai di sesi berikutnya:** Baca file ini sebelum mengerjakan bug apa pun. Hanya kerjakan bug yang diminta user. Jangan menganggap bug sudah diperbaiki kecuali status diubah dengan bukti (commit, hasil tes, atau hasil query).
 
@@ -198,6 +198,19 @@
   - (b) Batas waktu keseluruhan per siklus di scheduler yang juga mengosongkan `_activeSync` dan `_inFlight`. Hanya (b) saja berisiko dua run berjalan bersamaan dan menimbulkan duplikat, jadi harus disertai penjaga run aktif.
 - Belum diketahui: await mana yang menggantung. Perlu reproduksi dengan jaringan tidak stabil, atau log tambahan di `SyncRunner.run()`.
 
+**P2-14 — Omzet dan untung per menu tidak dikurangi diskon**
+- Status: TERKONFIRMASI (kode). Dampak besarnya belum diukur.
+- Penyebab: `getProductPerformanceBetween` menghitung omzet dari `transaction_items.price * qty`, yaitu harga daftar. Diskon manual (`bill_discount`) dan diskon otomatis (`auto_discount`) hanya disimpan di level transaksi (`supabase_service_data.dart`, baris 112-115 dan 184-187), sehingga tidak ikut dikurangkan.
+- Dampak: omzet dan untung per menu terlalu besar. Margin tampak lebih sehat, sehingga menu yang tipis bisa lolos dari peringatan "Margin Rendah". Total per menu tidak akan cocok dengan "Uang Masuk". Menu Terlaris dan Keuntungan per Menu terdampak karena memakai sumber yang sama.
+- File/fungsi: `lib/core/local_db/local_db_reports.dart` → `getProductPerformanceBetween`; `lib/screens/reports/reports_top_products.dart`; `lib/screens/reports/reports_margin_table.dart`
+- Cara ukur (Supabase, sekali jalan): bandingkan `sum(ti.price * ti.qty)` dengan `sum(total)` dan `sum(bill_discount + auto_discount)` untuk periode yang sama.
+
+**P2-15 — Kartu Pengeluaran hanya membaca 200 baris pertama**
+- Status: TERKONFIRMASI (kode). Belum terpicu: bulan ini baru 27 pengeluaran.
+- Penyebab: `report_service.dart` memanggil `getExpensesBetween(start, end)` tanpa `limit`, sehingga memakai default 200 (`local_db_reports.dart`).
+- Dampak: jika satu periode punya lebih dari 200 pengeluaran, kartu Pengeluaran dan jumlah per nama hanya menghitung 200 entri pertama, tanpa peringatan. Angka "Modal & Belanja" di ringkasan memakai SQL terpisah tanpa batas, sehingga keduanya bisa tidak cocok.
+- File/fungsi: `lib/services/report_service.dart` → `ReportService.build`; `lib/core/local_db/local_db_reports.dart` → `getExpensesBetween`; `lib/screens/reports/reports_lists.dart` → `_expensesCard`
+
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
@@ -220,13 +233,19 @@
 - Status: PERLU VERIFIKASI (kemungkinan tidak dipakai)
 - File/fungsi: `lib/core/local_db/local_db_products.dart`, `lib/core/local_db/local_db_categories.dart`
 
+**P3-06 — Menu terlaris bisa terpecah jika nama produk pernah berubah**
+- Status: PERLU VERIFIKASI. Kemungkinan dampaknya kecil.
+- Penyebab: `getProductPerformanceBetween` mengelompokkan berdasarkan `product_id` dan `product_name`. Nama di item adalah salinan saat transaksi dibuat.
+- Dampak: jika nama produk pernah diganti, satu menu tampil sebagai dua baris di Menu Terlaris.
+- File/fungsi: `lib/core/local_db/local_db_reports.dart` → `getProductPerformanceBetween`
+
 ## Ringkasan status
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 13 | 4 (P2-01, 06, 07, 08) | 9 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13) |
-| P3 | 5 | 5 | 0 |
+| P2 | 15 | 6 (P2-01, 06, 07, 08, 14, 15) | 9 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13) |
+| P3 | 6 | 6 | 0 |
 
 ## Catatan untuk sesi berikutnya
 
