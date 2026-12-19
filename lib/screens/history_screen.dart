@@ -19,7 +19,7 @@ part 'history/history_summary_cards.dart';
 part 'history/history_expense_tile.dart';
 part 'history/history_type_label.dart';
 
-enum HistoryFilter { all, sales, expenses }
+enum HistoryFilter { sales, expenses }
 
 class HistoryScreen extends StatefulWidget {
   final Future<void> Function()? onDataChanged;
@@ -34,7 +34,7 @@ class HistoryScreenState extends State<HistoryScreen> {
   final _service = SupabaseService();
   final _expenseService = ExpenseService.instance;
   DateTime _selectedDate = _dateOnly(DateTime.now());
-  HistoryFilter _filter = HistoryFilter.all;
+  HistoryFilter _filter = HistoryFilter.sales;
   List<HistoryEntry> _entries = [];
   int _salesTotal = 0;
   int _salesCount = 0;
@@ -236,8 +236,6 @@ class HistoryScreenState extends State<HistoryScreen> {
 
   String _filterLabel(HistoryFilter filter) {
     switch (filter) {
-      case HistoryFilter.all:
-        return 'Semua';
       case HistoryFilter.sales:
         return 'Penjualan';
       case HistoryFilter.expenses:
