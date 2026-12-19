@@ -1122,3 +1122,20 @@
 1. Pilih bug P2 berikutnya dari daftar belum: P2-01, P2-06, P2-07, P2-08. P2-08 masih ditahan sampai owner memilih opsi A, B, atau C dari catatan 19 Des 19:05.
 2. Untuk P2-06, keputusan permanen baris hilang di server masih terbuka.
 **Catatan:** Verifikasi di sesi ini statis. Bukti final dari CI dan tes owner.
+
+## Tombol kembali: tekan dua kali untuk keluar — 2026-12-19 21:40
+
+**Tujuan:** Tombol kembali di layar utama tidak langsung menutup aplikasi. Tekan pertama menampilkan "Tekan sekali lagi untuk keluar". Tekan kedua dalam 2 detik menutup aplikasi.
+**Putusan:** Owner memilih peringatan berlaku di tab mana pun (bukan kembali ke Beranda dulu). Owner memilih peringatan biasa untuk semua kondisi, termasuk saat masih ada data menunggu sinkron.
+**Belum:** CI belum dicek. Tes owner belum dilakukan.
+- Tes owner: tekan kembali sekali di tab Beranda, POS, Riwayat, Pengeluaran, dan Pengaturan. Harapan: muncul SnackBar, aplikasi belum keluar. Tekan kembali kedua dalam 2 detik: aplikasi keluar.
+- Tes owner: tekan kembali setelah 2 detik: hanya muncul SnackBar lagi.
+- Tes owner: buka drawer lalu tekan kembali: drawer tertutup, aplikasi tidak keluar dan tidak muncul SnackBar.
+**Berkas:**
+- `lib/screens/main_layout.dart` (diubah): import `SystemNavigator`, field `_lastBackPress`, method `_onBackPressed`, `Scaffold` dibungkus `PopScope(canPop: false)`.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Cek CI, lalu tes owner sesuai daftar di atas.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+- Memakai `onPopInvokedWithResult`, bukan `onPopInvoked` yang sudah deprecated di Flutter 3.24.
+- Tidak ada bug ID di BUG_TRACKER.md untuk perubahan ini, jadi tracker tidak diubah.
