@@ -1028,3 +1028,12 @@
 **Berkas:** `lib/screens/reports/reports_lists.dart` (diubah: kartu Transaksi dihapus), `lib/screens/reports/reports_top_products.dart` (diubah: ikon dihapus, batas 10 dihapus), `lib/screens/reports_screen.dart` (diubah: import transaction.dart dihapus), `lib/services/report_service.dart` (diubah: urut porsi), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner cek CI dan buka Laporan di HP untuk memastikan kartu Transaksi sudah hilang dan Menu Terlaris menampilkan semua menu.
 **Catatan:** Kartu Transaksi juga menjadi sumber daftar yang dipakai `_ReportsLists` untuk pesan kosong. Pesan "Tidak ada transaksi di rentang ini" tetap muncul bila tidak ada transaksi dan tidak ada pengeluaran, sehingga perilaku itu tidak berubah.
+
+## Tampilan Menu Terlaris, Pengeluaran, Keuntungan per Menu — 2026-12-19 17:50
+
+**Tujuan:** Samakan tampilan tiga kartu Laporan dan susun ulang urutannya sesuai permintaan owner.
+**Putusan:** Judul Menu Terlaris menjadi "Menu Terlaris (N)" dengan warna hitam. Baris Menu Terlaris dan Keuntungan per Menu dibuat seperti tabel Pengeluaran. Urutan kartu: Menu Terlaris, Pengeluaran, Keuntungan per Menu. Nomor urut di Menu Terlaris tetap dipertahankan (tidak dihapus).
+**Belum:** Hasil CI belum dicek (atas permintaan owner). Owner belum memverifikasi tampilan di HP.
+**Berkas:** `lib/screens/reports/reports_top_products.dart` (diubah), `lib/screens/reports/reports_margin_table.dart` (diubah), `lib/screens/reports_screen.dart` (diubah: urutan kartu), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner buka Laporan di HP dan cek: judul Menu Terlaris hitam dengan jumlah, baris tabel rapi, urutan kartu sesuai.
+**Catatan:** Kalau yang dimaksud "teks tidak hitam" hanya nama menu, bilang saja; sekarang nama menu sudah memakai warna teks utama.
