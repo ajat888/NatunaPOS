@@ -289,79 +289,84 @@ class _ReportsLists extends StatelessWidget {
 
 Widget _expensesCard(BuildContext context) {
   final fmt = NumberFormat.decimalPattern('id');
-  final dateFmt = DateFormat('dd/MM/yyyy');
-  final sortedExpenses = List<Expense>.from(summary.expenses)
-    ..sort((a, b) => b.amount.compareTo(a.amount));
-  final items = sortedExpenses.take(100).toList();
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: Colors.transparent,
-        ),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          title: Text(
-            'Pengeluaran (${summary.expenses.length})',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textColor,
-            ),
-          ),
-          childrenPadding: const EdgeInsets.only(bottom: 8),
-          children: [
-            for (final e in items)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: Colors.grey.shade200)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.itemName,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textColor,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${e.categoryName} • ${dateFmt.format(e.createdAt)}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textLightColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '- Rp ${fmt.format(e.amount)}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.dangerColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
+  final groups = <String, ({int total, int count})>{};
+  for (final e in summary.expenses) {
+    final g = groups[e.itemName];
+    groups[e.itemName] = (
+      total: (g?.total ?? 0) + e.amount,
+      count: (g?.count ?? 0) + 1,
     );
   }
+  final sortedGroups = groups.entries.toList()
+    ..sort((a, b) => b.value.total.compareTo(a.value.total));
+  final items = sortedGroups.take(100).toList();
+  return Container(
+    decoration: BoxDecoration(
+      color: AppTheme.surfaceColor,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFFE2E8F0)),
+    ),
+    child: Theme(
+      data: Theme.of(context).copyWith(
+        dividerColor: Colors.transparent,
+        splashColor: Colors.transparent,
+      ),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        title: Text(
+          'Pengeluaran (${summary.expenses.length})',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textColor,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        children: [
+          for (final g in items)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Colors.grey.shade200)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          g.key,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${g.value.count} transaksi',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.textLightColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '- Rp ${fmt.format(g.value.total)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.dangerColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
