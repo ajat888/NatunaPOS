@@ -1,7 +1,12 @@
 part of '../reports_screen.dart';
 
+int _netUnitPrice(Map<String, dynamic> p) {
+  final qty = p['qty_sold'] as int;
+  return qty > 0 ? (p['revenue'] as int) ~/ qty : 0;
+}
+
 double _marginPct(Map<String, dynamic> p) {
-  final price = p['unit_price'] as int;
+  final price = _netUnitPrice(p);
   final hpp = p['unit_hpp'] as int;
   return price > 0 ? (price - hpp) / price * 100 : 0;
 }
@@ -50,7 +55,7 @@ class _ReportsMarginTable extends StatelessWidget {
   }
 
   Widget _marginRow(Map<String, dynamic> p, NumberFormat fmt) {
-    final price = p['unit_price'] as int;
+    final price = _netUnitPrice(p);
     final hpp = p['unit_hpp'] as int;
     final margin = price - hpp;
     final pct = _marginPct(p);

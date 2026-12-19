@@ -17,6 +17,26 @@ class _HistoryListTile extends StatelessWidget {
     required this.onVoid,
   });
 
+  Widget _discountLine(String label, int amount) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: const TextStyle(fontSize: 12, color: AppTheme.dangerColor)),
+          Text(
+            '-Rp ${formatCurrency.format(amount)}',
+            style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.dangerColor,
+                fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tx = transaction;
@@ -143,6 +163,11 @@ class _HistoryListTile extends StatelessWidget {
                 ),
               );
             }),
+            if (tx.billDiscount > 0)
+              _discountLine('Diskon manual', tx.billDiscount),
+            for (final ad
+                in AutoDiscountMath.decodeDetail(tx.autoDiscountName))
+              _discountLine('Diskon ${ad.title}', ad.amount),
             if (tx.cashReceived > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 4),

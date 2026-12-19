@@ -1,4 +1,5 @@
 // lib/services/report_service.dart
+import '../core/auto_discount_math.dart';
 import '../core/local_db.dart';
 import '../models/expense.dart';
 import '../models/transaction.dart';
@@ -25,6 +26,8 @@ class ReportSummary {
   final List<Map<String, dynamic>> topProducts;
   final List<Map<String, dynamic>> dailySales;
   final List<Map<String, dynamic>> hourlySales;
+  final int totalBillDiscount;
+  final Map<String, int> autoDiscountByName;
 
   ReportSummary({
     required this.from,
@@ -47,6 +50,8 @@ class ReportSummary {
     required this.topProducts,
     required this.dailySales,
     required this.hourlySales,
+    this.totalBillDiscount = 0,
+    this.autoDiscountByName = const {},
   });
 
   int get grossProfit => totalSales - totalHpp;
@@ -92,7 +97,19 @@ class ReportService {
     final voidOpenAmount =
         voidedOpenOrders.fold<int>(0, (s, v) => s + v.subtotal);
 
+    var billDiscountTotal = 0;
+    final autoByName = <String, int>{};
+    for (final tx in transactions) {
+      if (tx.isVoided) continue;
+      billDiscountTotal += tx.billDiscount;
+      for (final ad in AutoDiscountMath.decodeDetail(tx.autoDiscountName)) {
+        autoByName[ad.title] = (autoByName[ad.title] ?? 0) + ad.amount;
+      }
+    }
+
     return ReportSummary(
+      totalBillDiscount: billDiscountTotal,
+      autoDiscountByName: autoByName,
       from: from,
       to: to,
       totalSales: sales['total'] ?? 0,

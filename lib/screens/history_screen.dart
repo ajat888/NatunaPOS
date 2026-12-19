@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:intl/intl.dart';
+import '../core/auto_discount_math.dart';
 import '../core/breakpoints.dart';
 import '../core/theme.dart';
 import '../models/expense.dart';

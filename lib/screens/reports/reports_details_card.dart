@@ -79,6 +79,22 @@ class _ReportsDetailsCard extends StatelessWidget {
           _row('Uang Masuk', 'Rp ${fmt.format(summary.totalSales)}',
               bold: true),
           const SizedBox(height: 6),
+          if (summary.totalBillDiscount > 0) ...[
+            _row(
+              'Diskon manual (sudah dipotong)',
+              '-Rp ${fmt.format(summary.totalBillDiscount)}',
+              danger: true,
+            ),
+            const SizedBox(height: 6),
+          ],
+          for (final e in summary.autoDiscountByName.entries) ...[
+            _row(
+              'Diskon ${e.key} (sudah dipotong)',
+              '-Rp ${fmt.format(e.value)}',
+              danger: true,
+            ),
+            const SizedBox(height: 6),
+          ],
           if (summary.totalSales > 0) ...[
             _buildProgressBar(),
             const SizedBox(height: 12),
