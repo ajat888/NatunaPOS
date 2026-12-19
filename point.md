@@ -1106,3 +1106,19 @@
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
 - Sebelumnya saya keliru: di catatan P2-14 saya menulis bahwa kartu margin tidak terpengaruh. Yang benar, kartu itu menghitung margin dari `unit_price` (harga daftar), sehingga harus diubah juga. Ini sudah diperbaiki di commit ini.
 - `unit_price` di data laporan tetap harga daftar. Kartu margin sekarang memakai `revenue / qty_sold` untuk harga bersihnya.
+
+## Verifikasi P2-14 dan P2-15 selesai — 2026-12-19 20:34
+
+**Tujuan:** Mencatat hasil verifikasi untuk P2-14 dan P2-15.
+**Putusan:** Owner konfirmasi CI hijau dan tes lolos untuk commit `f38f59e` (kode laporan) dan `873c34e` (tampilan diskon dan kartu margin). P2-14 dan P2-15 ditandai SELESAI di BUG_TRACKER.md.
+**Belum:**
+- Daftar tes yang dijalankan owner tidak dicatat per nama. Jika butuh bukti terpisah, owner perlu menulis daftarnya.
+- Dua layar yang belum diperiksa di HP sejak perubahan: `reports_top_products.dart` (Menu Terlaris). Menu Terlaris tetap urut qty sesuai keputusan owner.
+- Pemakai `summary.transactions` selain Riwayat belum diperiksa.
+**Berkas:**
+- `BUG_TRACKER.md` (diubah): P2-14 dan P2-15 jadi SELESAI. Ringkasan P2: 4 belum, 11 selesai.
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Pilih bug P2 berikutnya dari daftar belum: P2-01, P2-06, P2-07, P2-08. P2-08 masih ditahan sampai owner memilih opsi A, B, atau C dari catatan 19 Des 19:05.
+2. Untuk P2-06, keputusan permanen baris hilang di server masih terbuka.
+**Catatan:** Verifikasi di sesi ini statis. Bukti final dari CI dan tes owner.
