@@ -7,7 +7,6 @@ import '../core/auto_discount_math.dart';
 import '../core/fixed_cost_math.dart';
 import '../core/fixed_cost_settings.dart';
 import '../core/theme.dart';
-import '../models/transaction.dart';
 import '../services/break_even_math.dart';
 import '../services/report_service.dart';
 import '../services/ai_report_service.dart';

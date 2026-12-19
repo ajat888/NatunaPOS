@@ -78,7 +78,7 @@ class ReportService {
     final voidedOpenOrders = await db.getVoidedOpenOrdersBetween(start, end);
     
     final topProductsData = await db.getProductPerformanceBetween(start, end);
-    topProductsData.sort((a, b) => (b['revenue'] as num).compareTo(a['revenue'] as num));
+    topProductsData.sort((a, b) => (b['qty_sold'] as int).compareTo(a['qty_sold'] as int));
     
     final dailySalesData = await db.getDailySalesBreakdown(start, end);
 

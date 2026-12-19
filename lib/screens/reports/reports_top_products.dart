@@ -17,7 +17,6 @@ class _ReportsTopProducts extends StatelessWidget {
     if (topProducts.isEmpty) return const SizedBox.shrink();
 
     final fmt = NumberFormat.decimalPattern('id');
-    final top10 = topProducts.take(10).toList();
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
@@ -32,23 +31,17 @@ class _ReportsTopProducts extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          title: const Row(
-            children: [
-              Icon(Icons.star, color: Colors.amber, size: 18),
-              SizedBox(width: 6),
-              Text(
-                'MENU TERLARIS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                  color: AppTheme.textLightColor,
-                ),
-              ),
-            ],
+          title: const Text(
+            'MENU TERLARIS',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+              color: AppTheme.textLightColor,
+            ),
           ),
           children: [
-            for (int i = 0; i < top10.length; i++) _productRow(top10[i], i, fmt),
+            for (int i = 0; i < topProducts.length; i++) _productRow(topProducts[i], i, fmt),
           ],
         ),
       ),
