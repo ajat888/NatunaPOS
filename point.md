@@ -1037,3 +1037,12 @@
 **Berkas:** `lib/screens/reports/reports_top_products.dart` (diubah), `lib/screens/reports/reports_margin_table.dart` (diubah), `lib/screens/reports_screen.dart` (diubah: urutan kartu), `point.md` (diubah, entri ini).
 **Langkah berikutnya:** Owner buka Laporan di HP dan cek: judul Menu Terlaris hitam dengan jumlah, baris tabel rapi, urutan kartu sesuai.
 **Catatan:** Kalau yang dimaksud "teks tidak hitam" hanya nama menu, bilang saja; sekarang nama menu sudah memakai warna teks utama.
+
+## Riwayat: hapus filter Semua, default Penjualan — 2026-12-19 17:55
+
+**Tujuan:** Permintaan owner: chip "Semua" di Riwayat dihilangkan, dan halaman langsung menampilkan Penjualan saat dibuka.
+**Putusan:** Nilai `all` dihapus dari enum `HistoryFilter` (tersisa `sales` dan `expenses`). Filter default diganti ke `sales`. Cabang label "Semua" dihapus.
+**Belum:** Hasil CI belum dicek (atas permintaan owner). Owner belum memverifikasi di HP.
+**Berkas:** `lib/screens/history_screen.dart` (diubah), `point.md` (diubah, entri ini).
+**Langkah berikutnya:** Owner buka Riwayat di HP dan pastikan hanya ada chip Penjualan dan Pengeluaran, dengan Penjualan terpilih.
+**Catatan:** Tidak ada file lain yang memakai `HistoryFilter` (sudah dicek lewat grep).
