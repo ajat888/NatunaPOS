@@ -30,8 +30,4 @@ mixin LocalDbAuth {
     return AuthCacheEntry.fromDb(maps.first);
   }
 
-  Future<void> deleteAuthCache(String email) async {
-    final db = await database;
-    await db.delete('auth_cache', where: 'email = ?', whereArgs: [email]);
-  }
 }

@@ -153,8 +153,6 @@ class Transaction {
 
   int get itemCount => items.fold(0, (s, e) => s + e.qty);
 
-  bool get isSplit => parentOrderKey != null;
-
   Transaction copyWith({
     int? id,
     int? total,

@@ -34,50 +34,6 @@ mixin LocalDbProducts {
     ''');
   }
 
-  Future<void> replaceAllProducts(List<Product> serverProducts, {bool skipSync = false}) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      final unsyncedMaps = await txn.query('products', where: 'is_synced = 0 OR sync_rejected = 1');
-      final unsyncedIds = unsyncedMaps.map((m) => m['id'] as int).toSet();
-
-      final deletedMaps = await txn.query('products',
-          where: 'is_deleted = 1 AND is_synced = 1');
-      final deletedIds = deletedMaps.map((m) => m['id'] as int).toSet();
-
-      final existingMaps = await txn.query(
-        'products',
-        columns: ['id', 'local_image_path', 'image_url'],
-        where: 'local_image_path IS NOT NULL',
-      );
-      final localCacheByPid = <int, ({String path, String? url})>{};
-      for (final m in existingMaps) {
-        final pid = m['id'] as int;
-        final path = m['local_image_path'] as String?;
-        final url = m['image_url'] as String?;
-        if (path != null && File(path).existsSync()) {
-          localCacheByPid[pid] = (path: path, url: url);
-        }
-      }
-
-      await txn.delete('products', where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
-
-      final batch = txn.batch();
-      for (final p in serverProducts) {
-        if (unsyncedIds.contains(p.id)) continue;
-        if (deletedIds.contains(p.id)) continue;
-        final dbMap = p.toDb();
-        final cache = localCacheByPid[p.id];
-        if (cache != null && p.imageUrl != null && p.imageUrl == cache.url) {
-          dbMap['local_image_path'] = cache.path;
-        }
-        batch.insert('products', dbMap,
-            conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-      await batch.commit(noResult: true);
-    });
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
   Future<List<Product>> getProducts() async {
     final db = await database;
     final maps =
@@ -261,13 +217,6 @@ mixin LocalDbProducts {
   }
 
   Future<void> markProductSyncedAndDeleted(int id, {bool skipSync = false}) async {
-    final db = await database;
-    await db.update('products', {'is_synced': 1},
-        where: 'id = ?', whereArgs: [id]);
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
-  Future<void> markProductSynced(int id, {bool skipSync = false}) async {
     final db = await database;
     await db.update('products', {'is_synced': 1},
         where: 'id = ?', whereArgs: [id]);

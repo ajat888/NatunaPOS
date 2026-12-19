@@ -26,30 +26,6 @@ mixin LocalDbExpenseItems {
         'CREATE INDEX IF NOT EXISTS idx_expense_items_category ON expense_items(category_id)');
   }
 
-  Future<void> replaceAllExpenseItems(List<ExpenseItem> items, {bool skipSync = false}) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      final unsyncedMaps = await txn.query('expense_items', where: 'is_synced = 0 OR sync_rejected = 1');
-      final unsyncedIds = unsyncedMaps.map((m) => m['id'] as int).toSet();
-
-      final deletedMaps = await txn.query('expense_items',
-          where: 'is_deleted = 1 AND is_synced = 1');
-      final deletedIds = deletedMaps.map((m) => m['id'] as int).toSet();
-
-      await txn.delete('expense_items', where: 'is_synced = 1 AND is_deleted = 0 AND sync_rejected = 0');
-
-      final batch = txn.batch();
-      for (final it in items) {
-        if (unsyncedIds.contains(it.id)) continue;
-        if (deletedIds.contains(it.id)) continue;
-        batch.insert('expense_items', it.toDb(),
-            conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-      await batch.commit(noResult: true);
-    });
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
   Future<List<ExpenseItem>> getExpenseItems() async {
     final db = await database;
     final maps = await db.query('expense_items',

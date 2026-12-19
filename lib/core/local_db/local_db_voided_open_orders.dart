@@ -58,11 +58,6 @@ mixin LocalDbVoidedOpenOrders {
         'CREATE UNIQUE INDEX IF NOT EXISTS idx_voided_open_orders_uuid ON voided_open_orders(client_uuid)');
   }
 
-  Future<void> archiveVoidedOpenOrder(VoidedOpenOrder voided) async {
-    final db = await database;
-    await db.insert('voided_open_orders', voided.toDb());
-  }
-
   Future<List<VoidedOpenOrder>> getVoidedOpenOrdersBetween(
       DateTime from, DateTime to) async {
     final db = await database;
@@ -76,13 +71,6 @@ mixin LocalDbVoidedOpenOrders {
       orderBy: 'voided_at DESC',
     );
     return maps.map((m) => VoidedOpenOrder.fromDb(m)).toList();
-  }
-
-  Future<int> countVoidedOpenOrders() async {
-    final db = await database;
-    final result =
-        await db.rawQuery('SELECT COUNT(*) AS c FROM voided_open_orders');
-    return (result.first['c'] as num?)?.toInt() ?? 0;
   }
 
   Future<List<VoidedOpenOrder>> getUnsyncedVoidedOpenOrders() async {

@@ -249,17 +249,6 @@ mixin LocalDbTransactions {
     return maps.map((m) => m['id'] as int).toSet();
   }
 
-  Future<void> remapTransactionItemProductId(int oldId, int newId, {bool skipSync = false}) async {
-    final db = await database;
-    await db.update(
-      'transaction_items',
-      {'product_id': newId},
-      where: 'product_id = ?',
-      whereArgs: [oldId],
-    );
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
   Future<void> markTransactionRejected(int id,
       {bool skipSync = false, String? reason}) async {
     final db = await database;

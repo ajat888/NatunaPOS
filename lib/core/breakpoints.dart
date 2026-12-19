@@ -25,5 +25,4 @@ extension ScreenSizeX on ScreenSize {
   bool get isCompact => this == ScreenSize.compact;
   bool get isMedium => this == ScreenSize.medium;
   bool get isExpanded => this == ScreenSize.expanded;
-  bool get isNarrow => this == ScreenSize.compact;
 }

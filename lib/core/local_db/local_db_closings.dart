@@ -64,16 +64,6 @@ static Future<void> upgradeDailyClosingsV16(Database db) async {
     return maps.map((m) => DailyClosing.fromDb(m)).toList();
   }
 
-  Future<bool> isDateClosed(String closingDate) async {
-    final db = await database;
-    final r = await db.query('daily_closings',
-        columns: ['id'],
-        where: 'closing_date = ?',
-        whereArgs: [closingDate],
-        limit: 1);
-    return r.isNotEmpty;
-  }
-
   Future<List<DailyClosing>> getUnsyncedClosings() async {
     final db = await database;
     final maps = await db.query('daily_closings',

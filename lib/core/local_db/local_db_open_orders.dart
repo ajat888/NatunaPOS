@@ -343,24 +343,6 @@ mixin LocalDbOpenOrders {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> remapOpenOrderItemProductId(int oldId, int newId, {bool skipSync = false}) async {
-    final db = await database;
-    if (!skipSync) {
-      final affected = await db.query('open_order_items',
-          columns: ['order_key'], where: 'product_id = ?', whereArgs: [oldId], distinct: true);
-      for (final r in affected) {
-        await markOpenOrderPending(db, r['order_key'] as String);
-      }
-    }
-    await db.update(
-      'open_order_items',
-      {'product_id': newId},
-      where: 'product_id = ?',
-      whereArgs: [oldId],
-    );
-    if (!skipSync) await WriteNotifier.notify();
-  }
-
   Future<String> nextTakeAwayKey() async {
     final db = await database;
     final fromOpen = await db.rawQuery(
