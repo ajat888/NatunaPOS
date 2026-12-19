@@ -1139,3 +1139,20 @@
 - Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
 - Memakai `onPopInvokedWithResult`, bukan `onPopInvoked` yang sudah deprecated di Flutter 3.24.
 - Tidak ada bug ID di BUG_TRACKER.md untuk perubahan ini, jadi tracker tidak diubah.
+
+## Tes tombol kembali lolos; cek multi-toko dan multi-akun — 2026-12-19 21:50
+
+**Tujuan:** Catat hasil tes tombol kembali. Menjawab pertanyaan owner: apakah satu perangkat atau satu akun bisa membuat lebih dari satu toko.
+**Putusan:** Owner konfirmasi CI hijau dan tes lolos untuk commit `34d7631` dan `2ea4478`.
+**Temuan (baca kode, belum diuji di HP):**
+- Satu akun hanya punya satu toko. Info toko disimpan di `store_settings` dengan satu baris per `user_id`. Pull mengambil `limit(1)`. Tidak ada entitas toko terpisah dan tidak ada layar untuk membuat toko kedua.
+- Server memisahkan data per akun lewat `user_id` dan RLS. Dua akun berbeda tidak saling melihat data di server.
+- Di perangkat yang sama, semua akun memakai satu database lokal `natunapos.db`. Tabel lokal tidak punya `user_id`. Logout hanya menghapus sesi dan password tersimpan, tidak menghapus data lokal.
+- Akibatnya, akun B yang login di perangkat yang pernah dipakai akun A akan melihat produk, transaksi, riwayat, dan pengeluaran milik A yang sudah tersinkron. Nomor nota melanjutkan dari data A. Info toko di `AppSettings` (SharedPreferences) juga global per perangkat.
+- Satu-satunya pengaman: login akun lain ditolak jika ada data belum tersinkron milik akun sebelumnya (`_ensureNoForeignPending`). Data yang sudah tersinkron tidak dilindungi.
+**Belum:**
+- Temuan di atas belum diuji di HP. Tes yang disarankan: login A, buat produk, sync, logout, login B, lalu cek apakah produk A muncul.
+- Keputusan owner: pemisahan per akun di perangkat, atau hapus data lokal saat ganti akun (dengan konfirmasi jika masih ada data belum sinkron).
+**Berkas:** `point.md` (diubah, entri ini). Tidak ada perubahan kode.
+**Langkah berikutnya:** Owner memutuskan apakah dua akun di satu perangkat didukung atau tidak. Setelah itu scope perbaikan diajukan dulu.
+**Catatan:** AI_RULES §17 menetapkan satu perangkat kasir per toko. Skenario akun ganti di perangkat yang sama bertentangan dengan model itu, jadi perlu keputusan owner, bukan perbaikan diam-diam.
