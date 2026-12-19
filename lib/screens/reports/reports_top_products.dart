@@ -29,19 +29,19 @@ class _ReportsTopProducts extends StatelessWidget {
           splashColor: Colors.transparent,
         ),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          title: const Text(
-            'MENU TERLARIS',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: AppTheme.textLightColor,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          title: Text(
+            'Menu Terlaris (${topProducts.length})',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textColor,
             ),
           ),
           children: [
-            for (int i = 0; i < topProducts.length; i++) _productRow(topProducts[i], i, fmt),
+            for (int i = 0; i < topProducts.length; i++)
+              _productRow(topProducts[i], i, fmt),
           ],
         ),
       ),
@@ -53,27 +53,36 @@ class _ReportsTopProducts extends StatelessWidget {
     final profit = _moneyOf(p, 'profit');
     final margin = _marginOf(p);
     final isLowMargin = margin < 20.0;
-    final pctColor =
-        isLowMargin ? AppTheme.dangerColor : AppTheme.textLightColor;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+      ),
       child: Row(
         children: [
-          Text('${index + 1}', style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
+          SizedBox(
+            width: 24,
+            child: Text(
+              '${index + 1}',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.textLightColor,
+              ),
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         p['name'] as String,
                         style: const TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: AppTheme.textColor,
                         ),
                         maxLines: 1,
@@ -107,55 +116,24 @@ class _ReportsTopProducts extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      'Omzet: Rp ${fmt.format(revenue)}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textLightColor,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Untung: Rp ${fmt.format(profit)}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: profit > 0
-                            ? Colors.green.shade700
-                            : AppTheme.dangerColor,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '(Margin ${margin.toStringAsFixed(0)}%)',
-                      style: TextStyle(fontSize: 10, color: pctColor),
-                    ),
-                  ],
+                Text(
+                  'Omzet Rp ${fmt.format(revenue)} • Untung Rp ${fmt.format(profit)} (Margin ${margin.toStringAsFixed(0)}%)',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.textLightColor,
+                  ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${p['qty_sold']}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-              const Text(
-                'porsi',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: AppTheme.textLightColor,
-                ),
-              ),
-            ],
+          const SizedBox(width: 8),
+          Text(
+            '${p['qty_sold']} porsi',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryColor,
+            ),
           ),
         ],
       ),

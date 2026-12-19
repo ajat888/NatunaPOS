@@ -29,8 +29,8 @@ class _ReportsMarginTable extends StatelessWidget {
           splashColor: Colors.transparent,
         ),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.only(bottom: 8),
           title: Text(
             'Keuntungan per Menu (${rows.length})',
             style: const TextStyle(
@@ -55,8 +55,11 @@ class _ReportsMarginTable extends StatelessWidget {
     final margin = price - hpp;
     final pct = _marginPct(p);
     final tipis = pct < 30;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -67,12 +70,13 @@ class _ReportsMarginTable extends StatelessWidget {
                   p['name'] as String,
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: AppTheme.textColor,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  'Harga ${fmt.format(price)} · Modal ${fmt.format(hpp)}',
+                  'Harga Rp ${fmt.format(price)} • Modal Rp ${fmt.format(hpp)}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppTheme.textLightColor,
@@ -82,10 +86,10 @@ class _ReportsMarginTable extends StatelessWidget {
             ),
           ),
           Text(
-            '${fmt.format(margin)} (${pct.toStringAsFixed(0)}%)',
+            'Rp ${fmt.format(margin)} (${pct.toStringAsFixed(0)}%)',
             style: TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.bold,
               color: tipis ? AppTheme.dangerColor : AppTheme.primaryColor,
             ),
           ),
