@@ -1222,3 +1222,14 @@
 **Berkas:** `lib/screens/splash_screen.dart` (diubah: transisi `PageRouteBuilder` pakai `ClipPath` dengan `_CircleRevealClipper`; helper `_farthestCornerDistance`; `GlobalKey` di logo; import `dart:math`).
 **Langkah berikutnya:** Cek CI. Owner tes di HP: buka aplikasi dari awal, lihat lingkaran dari logo dan pastikan teks splash tidak tampak di layar login.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## Logo splash disamakan dengan ikon HP — 2026-12-20 21:50
+
+**Tujuan:** Logo di splash harus sama dengan ikon yang tampil di HP.
+**Putusan:** `assets/images/natuna_logo.png` diganti salinan dari `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` (commit `8ef68d8`). Karena splash dan login memakai file yang sama, logo di login ikut berubah. Kode di `splash_screen.dart` dan `login_screen.dart` tidak diubah.
+**Belum:** Tes di HP belum dilakukan.
+**Berkas:**
+- `assets/images/natuna_logo.png` (diubah, salinan dari ikon xxxhdpi terbaru)
+- `point.md` (diubah, entri ini)
+**Langkah berikutnya:** Cek CI. Owner cek di HP bahwa logo splash sama dengan ikon launcher.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
