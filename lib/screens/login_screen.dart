@@ -150,13 +150,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildBranding() {
-    return const Column(
+    return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.account_balance_wallet_outlined,
-          size: 80,
-          color: AppTheme.primaryColor,
+        Image.asset(
+          'assets/images/natuna_logo.png',
+          width: 96,
+          height: 96,
         ),
         SizedBox(height: 32),
         Text(

@@ -12,8 +12,8 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _fadeLogo;
-  late final Animation<double> _scaleLogo;
+  late final Animation<double> _logoOpacity;
+  late final Animation<double> _logoScale;
   late final Animation<double> _fadeTitle;
   late final Animation<double> _fadeTagline;
   late final Animation<double> _fadeCredit;
@@ -26,16 +26,41 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 1500),
     );
 
-    _fadeLogo = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.30, curve: Curves.easeOut),
-    );
-    _scaleLogo = Tween<double>(begin: 0.85, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.30, curve: Curves.easeOutCubic),
+    _logoScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: const Tween<double>(begin: 0.0, end: 1.15)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 25,
       ),
-    );
+      TweenSequenceItem(
+        tween: const Tween<double>(begin: 1.15, end: 1.0),
+        weight: 10,
+      ),
+      TweenSequenceItem(
+        tween: const ConstantTween<double>(1.0),
+        weight: 25,
+      ),
+      TweenSequenceItem(
+        tween: const Tween<double>(begin: 1.0, end: 3.0)
+            .chain(CurveTween(curve: Curves.easeIn)),
+        weight: 30,
+      ),
+    ]).animate(_controller);
+    _logoOpacity = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: const Tween<double>(begin: 0.0, end: 1.0),
+        weight: 15,
+      ),
+      TweenSequenceItem(
+        tween: const ConstantTween<double>(1.0),
+        weight: 55,
+      ),
+      TweenSequenceItem(
+        tween: const Tween<double>(begin: 1.0, end: 0.0)
+            .chain(CurveTween(curve: Curves.easeIn)),
+        weight: 30,
+      ),
+    ]).animate(_controller);
     _fadeTitle = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.067, 0.333, curve: Curves.easeOut),
@@ -84,13 +109,13 @@ class _SplashScreenState extends State<SplashScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ScaleTransition(
-                scale: _scaleLogo,
+                scale: _logoScale,
                 child: FadeTransition(
-                  opacity: _fadeLogo,
-                  child: const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    size: 88,
-                    color: Colors.white,
+                  opacity: _logoOpacity,
+                  child: Image.asset(
+                    'assets/images/natuna_logo.png',
+                    width: 120,
+                    height: 120,
                   ),
                 ),
               ),
