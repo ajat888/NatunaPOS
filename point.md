@@ -1213,3 +1213,12 @@
 - `point.md` (diubah, entri ini, tidak di-commit)
 **Langkah berikutnya:** Cek CI untuk `dca1487`. Jika hijau, owner tes splash dan login di HP.
 **Catatan:** Kesalahan ini lolos karena verifikasi di sesi sebelumnya statis. Analyzer dijalankan hanya di GitHub Actions (AI_RULES §14).
+
+## Transisi splash: Circular Reveal dan perbaikan tumpang tindih — 2026-12-20 21:10
+
+**Tujuan:** Ganti transisi splash ke Circular Reveal. Perbaiki teks splash yang menempel di layar login (terlihat di rekaman Scale + Fade).
+**Putusan:** Owner memilih Circular Reveal. Lingkaran membesar dari pusat logo (diambil lewat GlobalKey) sampai menutupi layar, durasi 700 ms, kurva easeInOutCubic. Teks splash tertutup lingkaran saat transisi, sehingga tidak lagi tumpang tindih dengan form login. Logo, pop, dan zoom-away tidak diubah.
+**Belum:** CI dan tes owner di HP belum dilakukan. Kalau lingkaran terasa lambat di HP, durasi bisa dikurangi.
+**Berkas:** `lib/screens/splash_screen.dart` (diubah: transisi `PageRouteBuilder` pakai `ClipPath` dengan `_CircleRevealClipper`; helper `_farthestCornerDistance`; `GlobalKey` di logo; import `dart:math`).
+**Langkah berikutnya:** Cek CI. Owner tes di HP: buka aplikasi dari awal, lihat lingkaran dari logo dan pastikan teks splash tidak tampak di layar login.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
