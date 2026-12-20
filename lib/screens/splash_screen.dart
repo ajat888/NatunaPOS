@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
@@ -17,6 +19,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fadeTitle;
   late final Animation<double> _fadeTagline;
   late final Animation<double> _fadeCredit;
+  final GlobalKey _logoKey = GlobalKey();
 
   @override
   void initState() {
@@ -81,12 +84,26 @@ class _SplashScreenState extends State<SplashScreen>
   void _onStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
     if (!mounted) return;
+    final RenderBox? logoBox =
+        _logoKey.currentContext?.findRenderObject() as RenderBox?;
+    final Offset? logoCenter = logoBox == null
+        ? null
+        : logoBox.localToGlobal(logoBox.size.center(Offset.zero));
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 700),
         pageBuilder: (_, __, ___) => widget.onFinished(),
-        transitionsBuilder: (_, animation, __, child) {
-          return FadeTransition(opacity: animation, child: child);
+        transitionsBuilder: (ctx, animation, __, child) {
+          final Size size = MediaQuery.sizeOf(ctx);
+          final Offset origin = logoCenter ?? size.center(Offset.zero);
+          return ClipPath(
+            clipper: _CircleRevealClipper(
+              origin: origin,
+              progress: animation,
+              maxRadius: _farthestCornerDistance(origin, size),
+            ),
+            child: child,
+          );
         },
       ),
     );
@@ -114,6 +131,7 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _logoOpacity,
                   child: Image.asset(
                     'assets/images/natuna_logo.png',
+                    key: _logoKey,
                     width: 120,
                     height: 120,
                   ),
@@ -163,4 +181,40 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
   }
+}
+
+double _farthestCornerDistance(Offset origin, Size size) {
+  final List<Offset> corners = <Offset>[
+    Offset.zero,
+    Offset(size.width, 0),
+    Offset(0, size.height),
+    Offset(size.width, size.height),
+  ];
+  double maxDistance = 0;
+  for (final Offset corner in corners) {
+    maxDistance = math.max(maxDistance, (corner - origin).distance);
+  }
+  return maxDistance;
+}
+
+class _CircleRevealClipper extends CustomClipper<Path> {
+  final Offset origin;
+  final Animation<double> progress;
+  final double maxRadius;
+
+  _CircleRevealClipper({
+    required this.origin,
+    required this.progress,
+    required this.maxRadius,
+  }) : super(reclip: progress);
+
+  @override
+  Path getClip(Size size) {
+    final double eased = Curves.easeInOutCubic.transform(progress.value);
+    return Path()
+      ..addOval(Rect.fromCircle(center: origin, radius: maxRadius * eased));
+  }
+
+  @override
+  bool shouldReclip(covariant _CircleRevealClipper oldClipper) => false;
 }
