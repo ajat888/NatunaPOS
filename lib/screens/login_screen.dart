@@ -158,8 +158,8 @@ class _LoginScreenState extends State<LoginScreen> {
           width: 96,
           height: 96,
         ),
-        SizedBox(height: 32),
-        Text(
+        const SizedBox(height: 32),
+        const Text(
           'Selamat Datang',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -168,8 +168,8 @@ class _LoginScreenState extends State<LoginScreen> {
             color: AppTheme.textColor,
           ),
         ),
-        SizedBox(height: 12),
-        Text(
+        const SizedBox(height: 12),
+        const Text(
           'Silakan masuk untuk mengakses NatunaPOS',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 16, color: AppTheme.textLightColor),

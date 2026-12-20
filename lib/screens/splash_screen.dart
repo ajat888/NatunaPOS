@@ -28,35 +28,35 @@ class _SplashScreenState extends State<SplashScreen>
 
     _logoScale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: const Tween<double>(begin: 0.0, end: 1.15)
+        tween: Tween<double>(begin: 0.0, end: 1.15)
             .chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: const Tween<double>(begin: 1.15, end: 1.0),
+        tween: Tween<double>(begin: 1.15, end: 1.0),
         weight: 10,
       ),
       TweenSequenceItem(
-        tween: const ConstantTween<double>(1.0),
+        tween: ConstantTween<double>(1.0),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: const Tween<double>(begin: 1.0, end: 3.0)
+        tween: Tween<double>(begin: 1.0, end: 3.0)
             .chain(CurveTween(curve: Curves.easeIn)),
         weight: 30,
       ),
     ]).animate(_controller);
     _logoOpacity = TweenSequence<double>([
       TweenSequenceItem(
-        tween: const Tween<double>(begin: 0.0, end: 1.0),
+        tween: Tween<double>(begin: 0.0, end: 1.0),
         weight: 15,
       ),
       TweenSequenceItem(
-        tween: const ConstantTween<double>(1.0),
+        tween: ConstantTween<double>(1.0),
         weight: 55,
       ),
       TweenSequenceItem(
-        tween: const Tween<double>(begin: 1.0, end: 0.0)
+        tween: Tween<double>(begin: 1.0, end: 0.0)
             .chain(CurveTween(curve: Curves.easeIn)),
         weight: 30,
       ),
