@@ -1,6 +1,6 @@
 {
-  "latest_version": "1.0.3",
-  "download_url": "https://github.com/ajat888/NatunaPOS/releases/download/upgrade/app-release.apk",
-  "release_notes": "SYSTEM !!!",
+  "latest_version": "1.0.4",
+  "download_url": "https://github.com/ajat888/NatunaPOS/releases/latest/download/NatunaPOS.apk",
+  "release_notes": "Versi 1.0.4\n- Edit produk, kategori, dan pengeluaran tidak lagi hilang saat sinkronisasi berjalan bersamaan.\n- Pembatalan pesanan ikut tersinkron dan tetap ada setelah login ulang.\n- Data yang ditolak server tampil di menu Tentang Aplikasi (Data Ditolak Server) dan bisa dikirim ulang.\n- Sinkronisasi tidak lagi macet lama saat jaringan lambat: permintaan yang tidak merespons dibatalkan setelah 15 detik lalu dicoba lagi.\n- PDF tutup buku tersimpan di folder Download/NatunaPOS/Laporan.\n- Laporan: pemilihan periode dengan satu kalender, pengeluaran dijumlahkan per nama, dan menu terlaris diurutkan berdasarkan omzet.\n- Fitur \"tandai belanja bahan\" dihapus. Semua pengeluaran sekarang mengurangi untung bersih, jadi angka untung di Laporan bisa berubah dibanding sebelumnya.",
   "force_update": false
 }
