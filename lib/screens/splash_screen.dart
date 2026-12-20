@@ -86,9 +86,10 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     final RenderBox? logoBox =
         _logoKey.currentContext?.findRenderObject() as RenderBox?;
-    final Offset? logoCenter = logoBox == null
-        ? null
-        : logoBox.localToGlobal(logoBox.size.center(Offset.zero));
+    Offset? logoCenter;
+    if (logoBox != null) {
+      logoCenter = logoBox.localToGlobal(logoBox.size.center(Offset.zero));
+    }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 700),
