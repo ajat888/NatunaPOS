@@ -1156,3 +1156,26 @@
 **Berkas:** `point.md` (diubah, entri ini). Tidak ada perubahan kode.
 **Langkah berikutnya:** Owner memutuskan apakah dua akun di satu perangkat didukung atau tidak. Setelah itu scope perbaikan diajukan dulu.
 **Catatan:** AI_RULES §17 menetapkan satu perangkat kasir per toko. Skenario akun ganti di perangkat yang sama bertentangan dengan model itu, jadi perlu keputusan owner, bukan perbaikan diam-diam.
+
+## Listrik dan penomoran nota — 2026-12-20 17:50
+
+**Tujuan:** Menutup dugaan duplikat Listrik dan mencatat status P2-08.
+**Putusan:**
+- Listrik bukan duplikat. Pembelian token isi ulang, kadang lebih dari 3 kali sehari karena kWh. Tidak ada perubahan data. Total per nama di Laporan sudah benar.
+- Ekspor harian manual ke Download: tidak dikerjakan sekarang (pilihan owner).
+- Scope P2-08 opsi A (nota dianggap sama jika nomor, waktu, dan total cocok) disetujui owner secara prinsip, tetapi kode belum diubah.
+- Usulan owner: jika nomor sudah terpakai, server menulis nomor baru berdasarkan nomor terakhir. Bertentangan dengan AI_RULES §17.2 (penomoran dari server dilarang). Belum diputuskan.
+- Reset harian: asumsi sementara nomor reset per hari seperti format NTN-DDMMYY-N sekarang.
+**Belum:**
+- Keputusan §17.2: pertahankan atau cabut. Belum dijawab owner.
+- Struk offline: dilewati owner, belum dibahas.
+- SQL cek nota ganda di `transactions` belum dikirim owner.
+- Kode P2-08 belum diubah.
+**Berkas:**
+- `lib/services/sync_runner_push.dart` (belum disentuh; probe nota di `_pushTransactions`).
+- `point.md` (diubah, entri ini).
+**Langkah berikutnya:**
+1. Owner menjawab keputusan §17.2.
+2. Owner mengirim hasil SQL cek nota ganda.
+3. Setelah keduanya masuk, susun scope P2-08 dan minta persetujuan sebelum mengedit.
+**Catatan:** Catatan 19/12 yang menyebut 6 entri Listrik dan duplikat 16/12 keliru. Data menunjukkan 10 entri (2 di November, 8 di Desember). Kedua entri 16/12 adalah pembelian terpisah (id 51 dan 54), bukan duplikat.
