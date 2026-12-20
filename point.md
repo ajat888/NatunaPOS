@@ -1179,3 +1179,37 @@
 2. Owner mengirim hasil SQL cek nota ganda.
 3. Setelah keduanya masuk, susun scope P2-08 dan minta persetujuan sebelum mengedit.
 **Catatan:** Catatan 19/12 yang menyebut 6 entri Listrik dan duplikat 16/12 keliru. Data menunjukkan 10 entri (2 di November, 8 di Desember). Kedua entri 16/12 adalah pembelian terpisah (id 51 dan 54), bukan duplikat.
+
+## Logo NatunaPOS di splash dan login — 2026-12-20 20:40
+
+**Tujuan:** Ganti ikon dompet di splash dan layar login dengan logo dari folder `android/`. Animasi splash: logo muncul dengan pop, lalu zoom keluar sambil memudar (opsi 1A).
+**Putusan:**
+- Logo yang dipakai: `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` (192×192, satu-satunya logo di folder `android/`). Disalin ke `assets/images/natuna_logo.png`, file asli di `android/` tidak diubah.
+- Animasi splash: scale 0→1.15→1.0 (pop), tahan, lalu scale 1→3 sambil opacity 1→0. Teks judul, tagline, dan credit tetap seperti sebelumnya.
+- Layar login: logo 96 px menggantikan ikon dompet. Ikon dompet di drawer dan tempat lain tidak diubah.
+**Belum:**
+- Tes di HP: apakah pop dan zoom-away terlihat sesuai, dan apakah kotak tepi logo menyatu dengan latar navy (warna latar logo #0E4A80 vs tema #0F4C81, beda tipis).
+- Logo di splash pudar sebelum transisi ke login, sementara teks tetap terlihat. Jika owner ingin logo tetap, perlu keputusan.
+**Berkas:**
+- `assets/images/natuna_logo.png` (dibuat, salinan dari `android/.../mipmap-xxxhdpi/ic_launcher.png`)
+- `pubspec.yaml` (diubah: blok `assets:` di bawah `flutter:`)
+- `lib/screens/splash_screen.dart` (diubah: `_logoScale`, `_logoOpacity` menggantikan `_scaleLogo`, `_fadeLogo`; build memakai `Image.asset`)
+- `lib/screens/login_screen.dart` (diubah: `_buildBranding` memakai `Image.asset`, `const` dilepas dari Column)
+**Langkah berikutnya:**
+1. Cek CI hijau untuk commit ini.
+2. Owner tes di HP: buka aplikasi dari awal, lihat splash dan login.
+**Catatan:**
+- Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+- `android/` tidak disentuh (AI_RULES §2).
+
+## Perbaikan lint CI logo splash dan login — 2026-12-20 20:45
+
+**Tujuan:** CI `flutter analyze` gagal pada commit `f2e8cc1` dengan 13 issue.
+**Putusan:** Error `const_with_non_const` di `splash_screen.dart` (7 baris) disebabkan `Tween` dan `ConstantTween` yang diberi `const`. Keduanya tidak dipakai sebagai const di proyek ini, jadi `const` dihapus. Info `prefer_const_constructors` di `login_screen.dart` (6 baris) diperbaiki dengan menambah `const` pada `SizedBox` dan `Text` di `_buildBranding`.
+**Belum:** CI untuk commit `dca1487` belum dicek. Tes owner di HP belum dilakukan.
+**Berkas:**
+- `lib/screens/splash_screen.dart` (diubah: `const` dihapus dari Tween)
+- `lib/screens/login_screen.dart` (diubah: `const` ditambah)
+- `point.md` (diubah, entri ini, tidak di-commit)
+**Langkah berikutnya:** Cek CI untuk `dca1487`. Jika hijau, owner tes splash dan login di HP.
+**Catatan:** Kesalahan ini lolos karena verifikasi di sesi sebelumnya statis. Analyzer dijalankan hanya di GitHub Actions (AI_RULES §14).
