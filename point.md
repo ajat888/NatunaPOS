@@ -1233,3 +1233,25 @@
 - `point.md` (diubah, entri ini)
 **Langkah berikutnya:** Cek CI. Owner cek di HP bahwa logo splash sama dengan ikon launcher.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## Warna logo: launcher navy, login navy transparan, splash — 2026-12-21 13:50
+
+**Tujuan:** (1) Ikon launcher: glyph putih di atas latar navy. (2) Splash tetap putih. (3) Logo di halaman login: navy di atas latar transparan.
+**Putusan:**
+- Poin 1 dikerjakan: kelima `mipmap-*/ic_launcher.png` diberi latar navy `#0F4C81`, glyph putih tetap, ukuran per densitas tidak berubah. Ini menyentuh `android/`, yang biasanya dilarang (AI_RULES §2), tetapi owner meminta langsung perubahan ikon ini.
+- Poin 3 dikerjakan: dibuat `assets/images/natuna_logo_navy.png` (192 px), glyph dari logo putih dengan warna navy dan alpha yang sama. Login memakai file ini. `natuna_logo.png` (putih transparan) tetap dipakai splash.
+- Poin 2 belum diubah. Ada dua arti yang mungkin, dan keduanya berbeda: (a) splash native Android (`android/.../drawable/launch_background.xml`) sudah putih dan tidak diubah; (b) splash Flutter (`lib/screens/splash_screen.dart`) saat ini latar navy dengan teks putih. Owner harus memilih arti yang dimaksud.
+**Belum:**
+- Poin 2: owner perlu memilih (a) atau (b). Kalau (b), splash perlu latar putih, logo navy, dan teks navy. Circular Reveal dari putih ke login putih tidak akan terlihat, jadi transisinya perlu diubah juga.
+- Tes di HP untuk ikon launcher dan logo login belum dilakukan.
+**Berkas:**
+- `android/app/src/main/res/mipmap-{hdpi,mdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` (diubah, latar navy)
+- `assets/images/natuna_logo_navy.png` (dibuat)
+- `lib/screens/login_screen.dart` (diubah, memakai `natuna_logo_navy.png`)
+- `pubspec.yaml` (diubah, daftar asset baru)
+- `assets/images/natuna_logo.png`, `lib/screens/splash_screen.dart`, `launch_background.xml` (belum disentuh)
+**Langkah berikutnya:**
+1. Owner menjawab poin 2: (a) splash native tetap putih, atau (b) splash Flutter dibuat putih.
+2. Cek CI untuk commit kode ini.
+3. Owner tes di HP: ikon di launcher, logo navy di login.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14). Pekerjaan launcher ada di `android/` atas permintaan langsung owner.
