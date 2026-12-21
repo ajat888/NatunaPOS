@@ -13,6 +13,7 @@ import '../widgets/common/main_menu_scope.dart';
 
 part 'dashboard/dashboard_target_card.dart';
 part 'dashboard/dashboard_signal_cards.dart';
+part 'dashboard/dashboard_layout.dart';
 
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onStartTransaction;
@@ -166,26 +167,16 @@ class DashboardScreenState extends State<DashboardScreen> {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
-          child: Column(
+          child: size.isExpanded
+              ? _buildWideBody(
+                  kontribusi: kontribusi,
+                  formatCurrency: formatCurrency,
+                  marginRatio: marginRatio,
+                )
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Ringkasan Hari Ini',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textColor,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _headline(kontribusi),
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppTheme.textLightColor,
-                ),
-              ),
-              const SizedBox(height: 24),
+              _buildHeader(kontribusi),
               if (isCompact) ...[
                 _buildSummaryCard(
                   title: 'Uang Masuk',
@@ -220,49 +211,9 @@ class DashboardScreenState extends State<DashboardScreen> {
                   isPositive: kontribusi >= 0,
                 ),
               ] else ...[
-                Row(
-                  children: [
-                    _buildSummaryCard(
-                      title: 'Uang Masuk',
-                      value: _isLoading
-                          ? '—'
-                          : 'Rp ${formatCurrency.format(_totalSales)}',
-                      icon: Icons.account_balance_wallet_outlined,
-                      expanded: true,
-                    ),
-                    const SizedBox(width: 16),
-                    _buildSummaryCard(
-                      title: 'Jumlah Transaksi',
-                      value: _isLoading ? '—' : '$_transactionCount',
-                      icon: Icons.receipt_outlined,
-                      expanded: true,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _buildSummaryCard(
-                      title: 'Uang Keluar',
-                      value: _isLoading
-                          ? '—'
-                          : '- Rp ${formatCurrency.format(_totalExpenses)}',
-                      icon: Icons.money_off,
-                      isDanger: _totalExpenses > 0,
-                      expanded: true,
-                    ),
-                    const SizedBox(width: 16),
-                    _buildSummaryCard(
-                      title: 'Sisa Uang',
-                      value: _isLoading
-                          ? '—'
-                          : 'Rp ${formatCurrency.format(kontribusi)}',
-                      icon: Icons.trending_up,
-                      isDanger: kontribusi < 0,
-                      isPositive: kontribusi >= 0,
-                      expanded: true,
-                    ),
-                  ],
+                _buildSummaryGrid(
+                  kontribusi: kontribusi,
+                  formatCurrency: formatCurrency,
                 ),
               ],
               const SizedBox(height: 16),
