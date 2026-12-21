@@ -152,7 +152,7 @@ extension _MainLayoutDrawerExt on _MainLayoutState {
                   const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'NatunaPOS',
                         style: TextStyle(
                           fontSize: 18,
@@ -160,8 +160,8 @@ extension _MainLayoutDrawerExt on _MainLayoutState {
                           color: AppTheme.textColor,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
+                      SizedBox(height: 2),
+                      Text(
                         'Smart POS & Business Analytics',
                         style: TextStyle(
                           fontSize: 11,
