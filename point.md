@@ -1281,3 +1281,11 @@
 **Berkas:** `lib/screens/main_layout_drawer.dart` (diubah, 5 baris di header).
 **Langkah berikutnya:** Cek CI. Owner cek di HP: logo navy transparan di header drawer, teks NatunaPOS tampil seperti sebelumnya.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14). Ini kesalahan saya di commit `6b162a4`: saya tidak mencek analyzer sebelum push.
+
+## Koreksi lint drawer (putaran kedua) — 2026-12-21 14:05
+
+**Putusan:** Analyzer kedua melaporkan 3 `unnecessary_const` di `main_layout_drawer.dart` (baris 155, 163, 164). Ini karena `Column` sudah `const`, jadi `const` pada anaknya berlebihan. Ketiga `const` itu dihapus (commit `660f728`). `const` pada `SizedBox(width: 12)` dan `Column` tetap.
+**Belum:** Build APK untuk `660f728` masih berjalan. Tes di HP belum dilakukan.
+**Berkas:** `lib/screens/main_layout_drawer.dart` (diubah).
+**Langkah berikutnya:** Cek Build APK untuk `660f728`. Owner tes di HP.
+**Catatan:** Flutter CI untuk `660f728` hijau. Dua commit sebelumnya (`6b162a4` dan `f21d454`) gagal di analyzer karena saya tidak memverifikasi lint sebelum push.
