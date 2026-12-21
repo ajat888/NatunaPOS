@@ -139,11 +139,15 @@ extension _MainLayoutDrawerExt on _MainLayoutState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
               child: Row(
                 children: [
-                  Icon(Icons.storefront, color: AppTheme.primaryColor, size: 32),
+                  Image.asset(
+                    'assets/images/natuna_logo_navy.png',
+                    width: 32,
+                    height: 32,
+                  ),
                   SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
