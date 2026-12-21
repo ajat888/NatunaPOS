@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Image.asset(
-          'assets/images/natuna_logo.png',
+          'assets/images/natuna_logo_navy.png',
           width: 96,
           height: 96,
         ),
