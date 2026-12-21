@@ -1263,3 +1263,12 @@
 **Berkas:** `android/app/src/main/res/drawable/launch_background.xml`, `lib/screens/splash_screen.dart` (belum disentuh).
 **Langkah berikutnya:** Cek CI untuk commit `26bb5f8`. Owner tes ikon launcher dan logo login di HP.
 **Catatan:** Poin 2 di entri sebelumnya sudah diputuskan, jangan dibuka lagi kecuali owner meminta.
+
+## Logo toko di drawer samakan dengan login — 2026-12-21 13:55
+
+**Tujuan:** Ikon toko (`Icons.storefront`, biru) di header drawer diganti logo navy transparan, sama dengan halaman login.
+**Putusan:** Pakai `assets/images/natuna_logo_navy.png`, ukuran 32 px (sama dengan ukuran ikon sebelumnya). Padding di header drawer dibuat tidak `const` karena `Image.asset` tidak bisa const.
+**Belum:** Tes di HP belum dilakukan. CI belum dicek untuk commit ini.
+**Berkas:** `lib/screens/main_layout_drawer.dart` (diubah, baris ~145–150). Ikon `Icons.storefront_outlined` di `settings_screen.dart` belum disentuh; itu ikon menu, bukan logo.
+**Langkah berikutnya:** Cek CI. Owner cek di HP: logo di header drawer navy transparan, ukurannya pas dengan teks NatunaPOS.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
