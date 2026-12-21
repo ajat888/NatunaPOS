@@ -1272,3 +1272,12 @@
 **Berkas:** `lib/screens/main_layout_drawer.dart` (diubah, baris ~145–150). Ikon `Icons.storefront_outlined` di `settings_screen.dart` belum disentuh; itu ikon menu, bukan logo.
 **Langkah berikutnya:** Cek CI. Owner cek di HP: logo di header drawer navy transparan, ukurannya pas dengan teks NatunaPOS.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14).
+
+## Lint const di header drawer — 2026-12-21 14:00
+
+**Tujuan:** CI `6b162a4` gagal dengan 8 info `prefer_const_constructors` di `main_layout_drawer.dart` (baris 151–166).
+**Putusan:** Penyebabnya, `Row` header tidak bisa lagi `const` setelah `Image.asset` dipasang. Akibatnya `SizedBox`, `Column`, dan dua `Text` di dalamnya ikut kehilangan `const`. Saya tambahkan `const` pada `SizedBox(width: 12)`, `Column`, `Text` pertama dan kedua, dan `SizedBox(height: 2)`. `Padding` sudah `const` sejak sebelumnya, jadi tidak diubah.
+**Belum:** CI untuk commit ini belum dicek. Tes di HP belum dilakukan.
+**Berkas:** `lib/screens/main_layout_drawer.dart` (diubah, 5 baris di header).
+**Langkah berikutnya:** Cek CI. Owner cek di HP: logo navy transparan di header drawer, teks NatunaPOS tampil seperti sebelumnya.
+**Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14). Ini kesalahan saya di commit `6b162a4`: saya tidak mencek analyzer sebelum push.
