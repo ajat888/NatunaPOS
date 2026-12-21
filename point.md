@@ -1255,3 +1255,11 @@
 2. Cek CI untuk commit kode ini.
 3. Owner tes di HP: ikon di launcher, logo navy di login.
 **Catatan:** Verifikasi statis. Flutter tidak dijalankan (AI_RULES §14). Pekerjaan launcher ada di `android/` atas permintaan langsung owner.
+
+## Keputusan poin 2 (splash) — 2026-12-21 13:45
+
+**Putusan:** Owner memilih (a): splash native Android tetap putih, tidak ada yang diubah. Splash Flutter (`splash_screen.dart`, latar navy dengan teks putih) juga tidak diubah.
+**Belum:** Tidak ada.
+**Berkas:** `android/app/src/main/res/drawable/launch_background.xml`, `lib/screens/splash_screen.dart` (belum disentuh).
+**Langkah berikutnya:** Cek CI untuk commit `26bb5f8`. Owner tes ikon launcher dan logo login di HP.
+**Catatan:** Poin 2 di entri sebelumnya sudah diputuskan, jangan dibuka lagi kecuali owner meminta.
