@@ -5,14 +5,12 @@ class _DashboardTargetCard extends StatelessWidget {
   final int monthlyFixedCost;
   final int contribution;
   final double marginRatio;
-  final bool dense;
 
   const _DashboardTargetCard({
     required this.isLoading,
     required this.monthlyFixedCost,
     required this.contribution,
     required this.marginRatio,
-    this.dense = false,
   });
 
   @override
@@ -31,7 +29,7 @@ class _DashboardTargetCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(dense ? 14 : 24),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -60,7 +58,7 @@ class _DashboardTargetCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: dense ? 8 : 16),
+          const SizedBox(height: 16),
           if (isLoading)
             const Text(
               '—',
@@ -79,12 +77,12 @@ class _DashboardTargetCard extends StatelessWidget {
             Text(
               'Rp ${formatCurrency.format(contribution)} / Rp ${formatCurrency.format(target)}',
               style: TextStyle(
-                fontSize: dense ? 18 : 22,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: covered ? accent : AppTheme.textColor,
               ),
             ),
-            SizedBox(height: dense ? 8 : 12),
+            const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
@@ -104,7 +102,7 @@ class _DashboardTargetCard extends StatelessWidget {
                 color: covered ? accent : AppTheme.dangerColor,
               ),
             ),
-            if (!covered && marginRatio > 0 && !dense) ...[
+            if (!covered && marginRatio > 0) ...[
               const SizedBox(height: 4),
               Text(
                 'Perkiraan uang masuk tambahan yang dibutuhkan: Rp ${formatCurrency.format((remaining / marginRatio).round())}.',

@@ -136,7 +136,6 @@ extension _DashboardLayout on DashboardScreenState {
     required NumberFormat formatCurrency,
     required double marginRatio,
   }) {
-    final isShort = Breakpoints.isShortHeight(context);
     final sideCards = <Widget>[
       if (_openOrderCount > 0) ...[
         _DashboardOpenOrdersCard(
@@ -144,16 +143,15 @@ extension _DashboardLayout on DashboardScreenState {
           value: _openOrderValue,
           oldestMinutes: _oldestOrderMinutes,
           onTap: widget.onStartTransaction,
-          dense: isShort,
         ),
         const SizedBox(height: 16),
       ],
       if (_voidCount > 0) ...[
-        _DashboardVoidCard(count: _voidCount, total: _voidTotal, dense: isShort),
+        _DashboardVoidCard(count: _voidCount, total: _voidTotal),
         const SizedBox(height: 16),
       ],
       if (_topProducts.isNotEmpty) ...[
-        _DashboardTopProductsCard(products: _topProducts, dense: isShort),
+        _DashboardTopProductsCard(products: _topProducts),
         const SizedBox(height: 16),
       ],
       if (_transactionCount == 0)
@@ -180,10 +178,9 @@ extension _DashboardLayout on DashboardScreenState {
                     monthlyFixedCost: _monthlyFixedCost,
                     contribution: kontribusi,
                     marginRatio: marginRatio,
-                    dense: isShort,
                   ),
                   const SizedBox(height: 16),
-                  _DashboardSyncCard(dense: isShort),
+                  const _DashboardSyncCard(),
                 ],
               ),
             ),
