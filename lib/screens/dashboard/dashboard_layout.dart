@@ -161,16 +161,6 @@ extension _DashboardLayout on DashboardScreenState {
             dense: isShort,
           )
         : null;
-    final alertsCard = _openOrderCount > 0 || _voidCount > 0
-        ? _DashboardAlertsCard(
-            openOrderCount: _openOrderCount,
-            openOrderValue: _openOrderValue,
-            oldestMinutes: _oldestOrderMinutes,
-            voidCount: _voidCount,
-            voidTotal: _voidTotal,
-            onTap: widget.onStartTransaction,
-          )
-        : null;
     final productsCard = _topProducts.isNotEmpty
         ? _DashboardTopProductsCard(products: _topProducts, dense: isShort)
         : null;
@@ -179,9 +169,9 @@ extension _DashboardLayout on DashboardScreenState {
 
     final columns = <List<Widget>>[
       if (isShort) ...[
-        _stackCards([targetCard, syncCard]),
-        _stackCards([alertsCard]),
-        _stackCards([productsCard, ctaCard]),
+        _stackCards([targetCard]),
+        _stackCards([syncCard, openOrdersCard]),
+        _stackCards([voidCard, productsCard, ctaCard]),
       ] else ...[
         _stackCards([targetCard, syncCard]),
         _stackCards([openOrdersCard, voidCard, productsCard, ctaCard]),
