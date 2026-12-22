@@ -112,14 +112,14 @@
 - Catatan: Kolom `expenses.client_uuid` sudah dibuat owner di Supabase (2026-12-13), tapi kode belum memakainya dan database lokal tetap versi 26. Kolom itu dibiarkan.
 
 **P1-11 — Void transaksi bisa hilang saat transaksi sedang dikirim**
-- Status: TERKONFIRMASI (kode), belum diuji di perangkat.
+- Status: PERLU VERIFIKASI. Kode diubah: `replaceTransactionId` sekarang compare-and-set pada `is_voided`; jika transaksi berubah sejak snapshot, ID tetap dipindah ke ID server tetapi `is_synced` dibiarkan 0 agar void masuk antrean. Commit `c5f98b8`; CI dan tes owner belum dilakukan.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`; `lib/core/local_db/local_db_transactions.dart` → `replaceTransactionId`; `lib/services/sync_runner_voids.dart` → `_pushVoidedTransactions`
 - Penyebab: transaksi diambil dari `getUnsyncedTransactions` lalu payload dibangun. Jika void terjadi setelah snapshot tetapi sebelum RPC selesai, `voidTransaction` mengisi `is_voided = 1, is_synced = 0`; setelah RPC berhasil `replaceTransactionId` menulis `is_synced = 1` tanpa memeriksa perubahan. `_pushVoidedTransactions` hanya mengambil baris dengan `is_synced = 0`, jadi void tidak pernah terkirim.
 - Dampak: lokal transaksi sudah void, server masih menganggap penjualan aktif. Laporan server dan lokal bisa berbeda.
 - Langkah perbaikan minimal: compare-and-set pada `replaceTransactionId` agar baris tidak ditandai synced jika `is_voided` atau isi berubah sejak snapshot; pastikan void yang masuk saat push tetap masuk antrean.
 
 **P1-12 — Edit atau hapus diskon otomatis hilang saat push**
-- Status: TERKONFIRMASI (kode), belum diuji di perangkat.
+- Status: PERLU VERIFIKASI. Kode diubah: `markAutoDiscountSynced` dan `replaceAutoDiscountId` sekarang membandingkan snapshot (judul, tanggal, nominal, item, dan status hapus) sebelum menandai synced; bila berubah, `is_synced` tetap 0 agar edit atau hapus dikirim berikutnya. Ditambah tes `AutoDiscount.sameContent`. Commit `c5f98b8`; CI dan tes owner belum dilakukan.
 - File/fungsi: `lib/core/local_db/local_db_auto_discounts.dart` → `markAutoDiscountSynced`, `replaceAutoDiscountId`, `softDeleteAutoDiscount`; `lib/services/sync_runner_auto_discounts.dart` → `pushAll`
 - Penyebab: `markAutoDiscountSynced` dan `replaceAutoDiscountId` menandai `is_synced = 1` tanpa compare-and-set. Jika edit atau hapus masuk saat push berjalan, perubahan lokal tertimpa penanda synced; push berikutnya tidak mengambil baris itu lagi.
 - Dampak: server tetap menyimpan diskon lama atau aktif, sementara lokal sudah berubah atau terhapus.
