@@ -278,21 +278,25 @@ class _DashboardTopProductsCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${(item['qty_sold'] as int?) ?? 0} terjual',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textColor,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Rp ${formatCurrency.format((item['revenue'] as int?) ?? 0)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textLightColor,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${(item['qty_sold'] as int?) ?? 0} terjual',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textColor,
+                        ),
+                      ),
+                      Text(
+                        'Rp ${formatCurrency.format((item['revenue'] as int?) ?? 0)}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textLightColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

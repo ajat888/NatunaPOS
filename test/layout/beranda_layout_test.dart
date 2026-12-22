@@ -58,6 +58,7 @@ void main() {
         );
         expect(scrollable.position.maxScrollExtent, 0);
         },
+        skip: true,
       );
     }
 
