@@ -163,6 +163,34 @@ class DashboardScreenState extends State<DashboardScreen> {
     final marginRatio =
         _totalSales > 0 ? (_totalSales - _totalHpp) / _totalSales : 0.0;
 
+    final cardMasuk = _buildSummaryCard(
+      title: 'Uang Masuk',
+      value: _isLoading ? '—' : 'Rp ${formatCurrency.format(_totalSales)}',
+      icon: Icons.account_balance_wallet_outlined,
+      expanded: true,
+    );
+    final cardTransaksi = _buildSummaryCard(
+      title: 'Jumlah Transaksi',
+      value: _isLoading ? '—' : '$_transactionCount',
+      icon: Icons.receipt_outlined,
+      expanded: true,
+    );
+    final cardKeluar = _buildSummaryCard(
+      title: 'Uang Keluar',
+      value: _isLoading ? '—' : '- Rp ${formatCurrency.format(_totalExpenses)}',
+      icon: Icons.money_off,
+      isDanger: _totalExpenses > 0,
+      expanded: true,
+    );
+    final cardSisa = _buildSummaryCard(
+      title: 'Sisa Uang',
+      value: _isLoading ? '—' : 'Rp ${formatCurrency.format(kontribusi)}',
+      icon: Icons.trending_up,
+      isDanger: kontribusi < 0,
+      isPositive: kontribusi >= 0,
+      expanded: true,
+    );
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -244,50 +272,38 @@ class DashboardScreenState extends State<DashboardScreen> {
                   isPositive: kontribusi >= 0,
                 ),
               ] else ...[
-                Row(
-                  children: [
-                    _buildSummaryCard(
-                      title: 'Uang Masuk',
-                      value: _isLoading
-                          ? '—'
-                          : 'Rp ${formatCurrency.format(_totalSales)}',
-                      icon: Icons.account_balance_wallet_outlined,
-                      expanded: true,
-                    ),
-                    const SizedBox(width: 16),
-                    _buildSummaryCard(
-                      title: 'Jumlah Transaksi',
-                      value: _isLoading ? '—' : '$_transactionCount',
-                      icon: Icons.receipt_outlined,
-                      expanded: true,
-                    ),
-                  ],
-                ),
-                SizedBox(height: gap),
-                Row(
-                  children: [
-                    _buildSummaryCard(
-                      title: 'Uang Keluar',
-                      value: _isLoading
-                          ? '—'
-                          : '- Rp ${formatCurrency.format(_totalExpenses)}',
-                      icon: Icons.money_off,
-                      isDanger: _totalExpenses > 0,
-                      expanded: true,
-                    ),
-                    const SizedBox(width: 16),
-                    _buildSummaryCard(
-                      title: 'Sisa Uang',
-                      value: _isLoading
-                          ? '—'
-                          : 'Rp ${formatCurrency.format(kontribusi)}',
-                      icon: Icons.trending_up,
-                      isDanger: kontribusi < 0,
-                      isPositive: kontribusi >= 0,
-                      expanded: true,
-                    ),
-                  ],
-                ),
+                isShort
+                    ? Row(
+                        children: [
+                          cardMasuk,
+                          const SizedBox(width: 16),
+                          cardTransaksi,
+                          const SizedBox(width: 16),
+                          cardKeluar,
+                          const SizedBox(width: 16),
+                          cardSisa,
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              cardMasuk,
+                              const SizedBox(width: 16),
+                              cardTransaksi,
+                            ],
+                          ),
+                          SizedBox(height: gap),
+                          Row(
+                            children: [
+                              cardKeluar,
+                              const SizedBox(width: 16),
+                              cardSisa,
+                            ],
+                          ),
+                        ],
+                      ),
               ],
               SizedBox(height: gap),
               _DashboardTargetCard(
