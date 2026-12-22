@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:natunapos/core/theme.dart';
 import 'package:natunapos/screens/dashboard_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 const List<Size> previewSizes = [
   Size(390, 844),
@@ -30,7 +28,6 @@ ThemeData previewTheme() {
 
 void main() {
   setUpAll(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
     final bytes = await File('preview/assets/Roboto.ttf').readAsBytes();
     final loader = FontLoader('Roboto')
       ..addFont(Future.value(ByteData.view(Uint8List.fromList(bytes).buffer)));

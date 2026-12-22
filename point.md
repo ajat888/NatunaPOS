@@ -1319,3 +1319,12 @@
 2. Unduh artifact `tablet-preview`, periksa 4 PNG.
 3. Jika `flutter analyze` mengeluh soal `preview/`, perbaiki lint di file itu.
 **Catatan:** Ikon MaterialIcons kemungkinan tidak termuat di test sehingga bisa tampil kotak; yang valid hanya tata letak dan teks.
+
+## Perbaiki lint preview tablet setelah CI merah — 2026-12-22 13:35
+
+**Tujuan:** Memperbaiki dua temuan `flutter analyze` pada commit `2ab71fc` (Flutter CI gagal di Analyze project source).
+**Putusan:** `import 'dart:typed_data'` dihapus karena `package:flutter/services.dart` sudah mengekspornya (`unnecessary_import`). Pemanggilan `SharedPreferences.setMockInitialValues` dan import `shared_preferences` dihapus karena berada di luar folder `test/` sehingga kena `invalid_use_of_visible_for_testing_member`; tanpa mock, `SharedPreferences.getInstance()` melempar dan ditangkap `catch (_)` di `_load()`, hasil render tetap keadaan kosong (angka nol) yang memang tujuan preview.
+**Belum:** Workflow `Tablet Preview` belum dijalankan (butuh token GitHub). `flutter_ci` untuk commit perbaikan ini belum dicek.
+**Berkas:** `preview/tablet_preview_test.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Cek `flutter_ci` hijau. 2. Owner jalankan workflow "Tablet Preview" dari tab Actions. 3. Unduh artifact `tablet-preview` dan periksa 4 PNG.
+**Catatan:** `shared_preferences` tidak lagi diimpor oleh file test; `_load()` yang menangkap kegagalan plugin.
