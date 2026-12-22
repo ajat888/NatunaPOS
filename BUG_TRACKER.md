@@ -1,6 +1,6 @@
 # BUG TRACKER — NatunaPOS
 
-**Terakhir diperbarui:** 2026-12-19
+**Terakhir diperbarui:** 2026-12-22
 **Sumber temuan:** Audit forensik data integrity (lihat riwayat diskusi).
 **Cara pakai di sesi berikutnya:** Baca file ini sebelum mengerjakan bug apa pun. Hanya kerjakan bug yang diminta user. Jangan menganggap bug sudah diperbaiki kecuali status diubah dengan bukti (commit, hasil tes, atau hasil query).
 
@@ -111,6 +111,20 @@
 - Langkah perbaikan minimal: tambah `client_uuid` untuk kategori dan item di tabel server dan lokal, lalu probe memakai `client_uuid`. Ini perubahan skema dan butuh persetujuan owner. Belum ada scope yang disetujui.
 - Catatan: Kolom `expenses.client_uuid` sudah dibuat owner di Supabase (2026-12-13), tapi kode belum memakainya dan database lokal tetap versi 26. Kolom itu dibiarkan.
 
+**P1-11 — Void transaksi bisa hilang saat transaksi sedang dikirim**
+- Status: TERKONFIRMASI (kode), belum diuji di perangkat.
+- File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`; `lib/core/local_db/local_db_transactions.dart` → `replaceTransactionId`; `lib/services/sync_runner_voids.dart` → `_pushVoidedTransactions`
+- Penyebab: transaksi diambil dari `getUnsyncedTransactions` lalu payload dibangun. Jika void terjadi setelah snapshot tetapi sebelum RPC selesai, `voidTransaction` mengisi `is_voided = 1, is_synced = 0`; setelah RPC berhasil `replaceTransactionId` menulis `is_synced = 1` tanpa memeriksa perubahan. `_pushVoidedTransactions` hanya mengambil baris dengan `is_synced = 0`, jadi void tidak pernah terkirim.
+- Dampak: lokal transaksi sudah void, server masih menganggap penjualan aktif. Laporan server dan lokal bisa berbeda.
+- Langkah perbaikan minimal: compare-and-set pada `replaceTransactionId` agar baris tidak ditandai synced jika `is_voided` atau isi berubah sejak snapshot; pastikan void yang masuk saat push tetap masuk antrean.
+
+**P1-12 — Edit atau hapus diskon otomatis hilang saat push**
+- Status: TERKONFIRMASI (kode), belum diuji di perangkat.
+- File/fungsi: `lib/core/local_db/local_db_auto_discounts.dart` → `markAutoDiscountSynced`, `replaceAutoDiscountId`, `softDeleteAutoDiscount`; `lib/services/sync_runner_auto_discounts.dart` → `pushAll`
+- Penyebab: `markAutoDiscountSynced` dan `replaceAutoDiscountId` menandai `is_synced = 1` tanpa compare-and-set. Jika edit atau hapus masuk saat push berjalan, perubahan lokal tertimpa penanda synced; push berikutnya tidak mengambil baris itu lagi.
+- Dampak: server tetap menyimpan diskon lama atau aktif, sementara lokal sudah berubah atau terhapus.
+- Langkah perbaikan minimal: pakai compare-and-set snapshot sebelum menandai synced, dan jangan tandai synced bila baris berubah selama push.
+
 ### P2 — MEDIUM
 
 **P2-01 — Produk yang gagal parsing dilewati permanen karena watermark tetap maju**
@@ -211,6 +225,27 @@
 - Dampak: jika satu periode punya lebih dari 200 pengeluaran, kartu Pengeluaran dan jumlah per nama hanya menghitung 200 entri pertama, tanpa peringatan. Angka "Modal & Belanja" di ringkasan memakai SQL terpisah tanpa batas, sehingga keduanya bisa tidak cocok.
 - File/fungsi: `lib/services/report_service.dart` → `ReportService.build`; `lib/core/local_db/local_db_reports.dart` → `getExpensesBetween`; `lib/screens/reports/reports_lists.dart` → `_expensesCard`
 
+**P2-16 — Perubahan order terbuka dari perangkat lain tidak diterapkan ke order yang sudah ada lokal**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/core/local_db/local_db_open_orders.dart` → `insertPulledOpenOrder`; `lib/services/sync_runner_open_orders.dart` → `pull`
+- Penyebab: pull memanggil `insertPulledOpenOrder` untuk order yang `updated_at`-nya melewati watermark, tetapi fungsi langsung berhenti jika `order_key` sudah ada. Tidak ada pembedaan antara order lokal yang masih pending dan order lokal yang bersih.
+- Dampak: item atau qty order yang diubah di perangkat lain tidak pernah masuk ke perangkat yang sudah punya order tersebut. Order baru tetap masuk.
+- Langkah perbaikan minimal: perbarui order yang sudah ada jika tidak pending lokal; lewati hanya order yang masih punya perubahan lokal.
+
+**P2-17 — Tombstone hapus order bisa menghapus order baru dengan key yang sama**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/services/sync_runner.dart` → `run` (`pushDeletes` sebelum `pushUpserts`); `lib/services/sync_runner_open_orders.dart` → `pushDeletes`, `pushUpserts`; `lib/core/local_db/local_db_open_orders.dart` → `insertPulledOpenOrder`
+- Penyebab: hapus, bayar, atau void order menulis `deleted_open_order_keys`. Jika order baru dibuat dengan key yang sama sebelum tombstone terkirim, lalu `pushDeletes` gagal sementara `pushUpserts` berhasil, tombstone tetap ada. Sync berikutnya `pushDeletes` menghapus order baru di server; pull juga menolak order server selama tombstone ada.
+- Dampak: order baru hilang dari server dan tidak bisa ditarik; data order lokal dan server tidak cocok.
+- Langkah perbaikan minimal: hapus tombstone saat order dengan key sama dibuat atau di-push ulang, atau bedakan generasi order (misalnya tombstone dengan waktu atau ID).
+
+**P2-18 — Baris yang ditolak server masih bisa tertimpa pull (P2-11 belum tuntas)**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/services/sync_runner_pull.dart` → `_pullCategories`, `_pullProducts`; `lib/services/sync_runner_expenses_pull.dart` → `pullCategories`, `pullItems`, `pullExpenses`; `lib/core/local_db/local_db_categories.dart` → `upsertCategory`; `lib/core/local_db/local_db_expense_categories.dart` → `upsertExpenseCategory`; `lib/core/local_db/local_db_expense_items.dart` → `upsertExpenseItem`; `lib/core/local_db/local_db_expenses.dart` → `upsertPulledExpense`
+- Penyebab: pull hanya melewati baris dengan `is_synced = 0`, sedangkan baris ditolak ditandai `is_synced = 1, sync_rejected = 1`. Upsert memakai `ConflictAlgorithm.replace` dan `toDb()` tidak membawa `sync_rejected` atau `rejected_reason`, sehingga penanda penolakan hilang. Produk mempertahankan penanda, tetapi isinya diganti versi server.
+- Dampak: baris ditolak bisa hilang dari Data Ditolak atau isi lokal yang ditolak tertimpa, bertentangan dengan janji P2-11.
+- Langkah perbaikan minimal: lewati baris `sync_rejected = 1` di semua jalur pull dan upsert, atau pertahankan kolom penolakan saat replace.
+
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
@@ -239,19 +274,26 @@
 - Dampak: jika nama produk pernah diganti, satu menu tampil sebagai dua baris di Menu Terlaris.
 - File/fungsi: `lib/core/local_db/local_db_reports.dart` → `getProductPerformanceBetween`
 
+**P3-07 — Closing tersimpan di tanggal salah jika layar lewat tengah malam**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/screens/closing_screen.dart` → `_load`, `_todayKey`, `_submit`
+- Penyebab: ringkasan closing dihitung saat layar dibuka, tetapi `closingDate` diambil ulang dari `DateTime.now()` saat submit.
+- Dampak: jika layar closing dibiarkan terbuka melewati tengah malam, closing disimpan untuk tanggal baru dengan total hari sebelumnya.
+- Langkah perbaikan minimal: simpan tanggal yang dipakai saat `_load` dan gunakan tanggal itu saat submit, atau muat ulang saat tanggal berubah.
+
 ## Ringkasan status
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
-| P1 | 10 | 0 | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 15 | 4 (P2-01, 06, 07, 08) | 11 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15) |
-| P3 | 6 | 6 | 0 |
+| P1 | 12 | 2 (P1-11, P1-12) | 10 (9 SELESAI, 1 DITUTUP) |
+| P2 | 18 | 7 (P2-01, 06, 07, 08, 16, 17, 18) | 11 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15) |
+| P3 | 7 | 7 | 0 |
 
 ## Catatan untuk sesi berikutnya
 
 - Ikuti `AGENTS.md` dan `AI_RULES.md` sebelum mengubah kode apa pun.
 - Jangan ubah status menjadi SELESAI tanpa bukti (commit hash, hasil tes, atau hasil query).
 - Kerjakan satu bug per permintaan kecuali user meminta lebih banyak.
-- Semua P1 sudah tertutup. Lanjutkan P2 yang belum selesai sesuai urutan prioritas di `point.md`.
+- Semua P1 lama sudah tertutup; P1-11 dan P1-12 masih terbuka. Lanjutkan P2 yang belum selesai sesuai urutan prioritas di `point.md`.
 - Setiap perubahan pada `lib/models` wajib memperbarui file tes di `test/`.
 - Untuk bug yang belum diketahui caller atau jalurnya (P1-06, P1-08, P3-05), minta user mengirim kode terkait sebelum memperbaiki.
