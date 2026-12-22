@@ -109,6 +109,36 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  @visibleForTesting
+  void debugSeed({
+    required int totalSales,
+    required int transactionCount,
+    required int totalExpenses,
+    required int totalHpp,
+    required int voidCount,
+    required int voidTotal,
+    required int openOrderCount,
+    required int openOrderValue,
+    required int oldestOrderMinutes,
+    required int monthlyFixedCost,
+    required List<Map<String, dynamic>> topProducts,
+  }) {
+    setState(() {
+      _totalSales = totalSales;
+      _transactionCount = transactionCount;
+      _totalExpenses = totalExpenses;
+      _totalHpp = totalHpp;
+      _voidCount = voidCount;
+      _voidTotal = voidTotal;
+      _openOrderCount = openOrderCount;
+      _openOrderValue = openOrderValue;
+      _oldestOrderMinutes = oldestOrderMinutes;
+      _monthlyFixedCost = monthlyFixedCost;
+      _topProducts = topProducts;
+      _isLoading = false;
+    });
+  }
+
   Future<void> refresh() async {
     await _load();
   }

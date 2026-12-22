@@ -6,6 +6,7 @@ class _SignalCard extends StatelessWidget {
   final Color accent;
   final Widget child;
   final VoidCallback? onTap;
+  final bool dense;
 
   const _SignalCard({
     required this.icon,
@@ -13,13 +14,14 @@ class _SignalCard extends StatelessWidget {
     required this.accent,
     required this.child,
     this.onTap,
+    this.dense = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final content = Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(dense ? 12 : 20),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -44,7 +46,7 @@ class _SignalCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: dense ? 6 : 12),
           child,
         ],
       ),
@@ -59,7 +61,9 @@ class _SignalCard extends StatelessWidget {
 }
 
 class _DashboardSyncCard extends StatelessWidget {
-  const _DashboardSyncCard();
+  final bool dense;
+
+  const _DashboardSyncCard({this.dense = false});
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +98,7 @@ class _DashboardSyncCard extends StatelessWidget {
               : 'Semua data terkirim, pukul ${DateFormat('HH:mm').format(last)}.';
         }
         return _SignalCard(
+          dense: dense,
           icon: failed
               ? Icons.cloud_off
               : (syncing
@@ -150,12 +155,14 @@ class _DashboardOpenOrdersCard extends StatelessWidget {
   final int value;
   final int oldestMinutes;
   final VoidCallback? onTap;
+  final bool dense;
 
   const _DashboardOpenOrdersCard({
     required this.count,
     required this.value,
     required this.oldestMinutes,
     this.onTap,
+    this.dense = false,
   });
 
   @override
@@ -163,6 +170,7 @@ class _DashboardOpenOrdersCard extends StatelessWidget {
     final formatCurrency = NumberFormat.decimalPattern('id');
     final stale = oldestMinutes >= 60;
     return _SignalCard(
+      dense: dense,
       icon: Icons.receipt_long_outlined,
       title: 'Pesanan Belum Dibayar',
       accent: stale ? AppTheme.dangerColor : AppTheme.primaryColor,
@@ -195,13 +203,19 @@ class _DashboardOpenOrdersCard extends StatelessWidget {
 class _DashboardVoidCard extends StatelessWidget {
   final int count;
   final int total;
+  final bool dense;
 
-  const _DashboardVoidCard({required this.count, required this.total});
+  const _DashboardVoidCard({
+    required this.count,
+    required this.total,
+    this.dense = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
     return _SignalCard(
+      dense: dense,
       icon: Icons.warning_amber_rounded,
       title: 'Transaksi Dibatalkan Hari Ini',
       accent: AppTheme.dangerColor,
@@ -229,13 +243,18 @@ class _DashboardVoidCard extends StatelessWidget {
 
 class _DashboardTopProductsCard extends StatelessWidget {
   final List<Map<String, dynamic>> products;
+  final bool dense;
 
-  const _DashboardTopProductsCard({required this.products});
+  const _DashboardTopProductsCard({
+    required this.products,
+    this.dense = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
     return _SignalCard(
+      dense: dense,
       icon: Icons.local_fire_department_outlined,
       title: 'Terlaris Hari Ini',
       accent: AppTheme.textLightColor,
@@ -244,7 +263,7 @@ class _DashboardTopProductsCard extends StatelessWidget {
         children: [
           for (final item in products)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: dense ? 4 : 8),
               child: Row(
                 children: [
                   Expanded(
