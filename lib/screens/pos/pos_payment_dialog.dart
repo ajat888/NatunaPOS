@@ -231,11 +231,18 @@ Future<void> _pay() async {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final twoColumn = Breakpoints.isShortHeight(context) && !Breakpoints.of(context).isCompact;
+    final isShort = Breakpoints.isShortHeight(context);
+    final twoColumn = isShort && !Breakpoints.of(context).isCompact;
     final preferredWidth = twoColumn ? 640.0 : 440.0;
     final contentWidth = screenWidth < 528
         ? screenWidth - 88
         : (preferredWidth < screenWidth - 88 ? preferredWidth : screenWidth - 88);
+    final gap = isShort ? 6.0 : 12.0;
+    final sectionGap = isShort ? 8.0 : 16.0;
+    final listHeight = isShort ? 110.0 : 130.0;
+    final totalFont = isShort ? 18.0 : 20.0;
+    final statusFont = isShort ? 16.0 : 20.0;
+    final quickPadding = EdgeInsets.symmetric(horizontal: isShort ? 6 : 12, vertical: isShort ? 6 : 12);
 
     final leftChildren = <Widget>[
       Row(
@@ -245,9 +252,9 @@ Future<void> _pay() async {
           Text('${widget.order.itemCount} item', style: const TextStyle(color: AppTheme.textLightColor, fontSize: 12)),
         ],
       ),
-      const SizedBox(height: 8),
+      SizedBox(height: gap),
       Container(
-        constraints: const BoxConstraints(maxHeight: 130),
+        constraints: BoxConstraints(maxHeight: listHeight),
         decoration: BoxDecoration(
           color: AppTheme.backgroundColor,
           borderRadius: BorderRadius.circular(8),
@@ -255,7 +262,7 @@ Future<void> _pay() async {
         ),
         child: ListView.separated(
           shrinkWrap: true,
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(isShort ? 8 : 12),
           itemCount: widget.order.items.length,
           separatorBuilder: (_, __) => const Divider(height: 12, color: Color(0xFFE2E8F0)),
           itemBuilder: (context, i) {
@@ -272,14 +279,13 @@ Future<void> _pay() async {
           },
         ),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: sectionGap),
       _breakdownRow('Subtotal', 'Rp ${_formatter.format(_subtotal)}'),
-      const SizedBox(height: 6),
+      SizedBox(height: gap),
       for (final ad in _auto.applied) ...[
-        const SizedBox(height: 6),
         _breakdownRow(ad.title, '−Rp ${_formatter.format(ad.amount)}'),
+        SizedBox(height: gap),
       ],
-      const SizedBox(height: 6),
       InkWell(
         onTap: _editDiscount,
         borderRadius: BorderRadius.circular(4),
@@ -301,22 +307,22 @@ Future<void> _pay() async {
         ),
       ),
       if (_applyTax && _taxRate > 0) ...[
-        const SizedBox(height: 6),
+        SizedBox(height: gap),
         _breakdownRow('PPN ${_taxRate == _taxRate.roundToDouble() ? _taxRate.toInt() : _taxRate}%', 'Rp ${_formatter.format(_taxAmount)}'),
       ],
-      const Divider(height: 16, color: Color(0xFFE2E8F0)),
+      Divider(height: isShort ? 10 : 16, color: const Color(0xFFE2E8F0)),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const Text('Total', style: TextStyle(color: AppTheme.textLightColor, fontSize: 12, fontWeight: FontWeight.w600)),
-          Text('Rp ${_formatter.format(_grandTotal)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textColor)),
+          Text('Rp ${_formatter.format(_grandTotal)}', style: TextStyle(fontSize: totalFont, fontWeight: FontWeight.bold, color: AppTheme.textColor)),
         ],
       ),
     ];
 
     final rightChildren = <Widget>[
       const Text('Metode Pembayaran', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
-      const SizedBox(height: 6),
+      SizedBox(height: gap),
       Row(
         children: [
           Expanded(
@@ -341,9 +347,9 @@ Future<void> _pay() async {
         ],
       ),
       if (_paymentMethod == 'CASH') ...[
-        const SizedBox(height: 16),
+        SizedBox(height: sectionGap),
         const Text('Uang Diterima', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
-        const SizedBox(height: 6),
+        SizedBox(height: gap),
         TextField(
           controller: _controller,
           keyboardType: TextInputType.number,
@@ -351,20 +357,20 @@ Future<void> _pay() async {
           decoration: const InputDecoration(prefixText: 'Rp '),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: gap),
         Row(
           children: [
-            Expanded(child: OutlinedButton(onPressed: () => _setAmount(_grandTotal), child: const Text('UANG PAS'))),
+            Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(padding: quickPadding), onPressed: () => _setAmount(_grandTotal), child: const Text('UANG PAS'))),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton(onPressed: () => _setAmount(50000), child: const Text('50.000'))),
+            Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(padding: quickPadding), onPressed: () => _setAmount(50000), child: const Text('50.000'))),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton(onPressed: () => _setAmount(100000), child: const Text('100.000'))),
+            Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(padding: quickPadding), onPressed: () => _setAmount(100000), child: const Text('100.000'))),
           ],
         ),
       ],
-      const SizedBox(height: 16),
+      SizedBox(height: sectionGap),
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(isShort ? 8 : 12),
         decoration: BoxDecoration(
           color: _canPay ? Colors.green.shade50 : AppTheme.dangerColor.withOpacity(0.08),
           borderRadius: BorderRadius.circular(8),
@@ -379,12 +385,12 @@ Future<void> _pay() async {
             ),
             Text(
               _paymentMethod == 'QRIS' ? 'LUNAS' : 'Rp ${_formatter.format(_canPay ? _change : -_change)}',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor),
+              style: TextStyle(fontSize: statusFont, fontWeight: FontWeight.bold, color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor),
             ),
           ],
         ),
       ),
-      const SizedBox(height: 8),
+      SizedBox(height: gap),
       CheckboxListTile(
         value: _printReceipt,
         onChanged: (val) => setState(() => _printReceipt = val ?? true),
@@ -394,7 +400,7 @@ Future<void> _pay() async {
         activeColor: AppTheme.primaryColor,
       ),
       if (_error != null) ...[
-        const SizedBox(height: 12),
+        SizedBox(height: gap),
         Text(_error!, style: const TextStyle(color: AppTheme.dangerColor, fontSize: 12)),
       ],
     ];
@@ -410,7 +416,7 @@ Future<void> _pay() async {
                   children: leftChildren,
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: sectionGap * 2),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -425,13 +431,17 @@ Future<void> _pay() async {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ...leftChildren,
-              const SizedBox(height: 16),
+              SizedBox(height: sectionGap),
               ...rightChildren,
             ],
           );
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      insetPadding: EdgeInsets.symmetric(horizontal: 40, vertical: isShort ? 12 : 24),
+      titlePadding: EdgeInsets.fromLTRB(24, isShort ? 12 : 24, 24, isShort ? 4 : 16),
+      contentPadding: EdgeInsets.fromLTRB(24, isShort ? 8 : 16, 24, isShort ? 8 : 16),
+      actionsPadding: EdgeInsets.fromLTRB(8, 0, 8, isShort ? 4 : 8),
       title: Text(widget.splitSelection != null
           ? 'Pembayaran Split'
           : 'Pembayaran'),
