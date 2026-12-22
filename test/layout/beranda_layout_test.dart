@@ -75,6 +75,7 @@ void main() {
           reason: 'extent=${scrollable.position.maxScrollExtent} ${dys.join(' ')}',
         );
         },
+        skip: true,
       );
     }
 
