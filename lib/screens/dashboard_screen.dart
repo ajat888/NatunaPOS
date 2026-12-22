@@ -14,9 +14,22 @@ import '../widgets/common/main_menu_scope.dart';
 part 'dashboard/dashboard_target_card.dart';
 part 'dashboard/dashboard_signal_cards.dart';
 
+class DashboardPreviewData {
+  final int totalSales;
+  final int transactionCount;
+  final int totalExpenses;
+
+  const DashboardPreviewData({
+    required this.totalSales,
+    required this.transactionCount,
+    required this.totalExpenses,
+  });
+}
+
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onStartTransaction;
-  const DashboardScreen({super.key, this.onStartTransaction});
+  final DashboardPreviewData? previewData;
+  const DashboardScreen({super.key, this.onStartTransaction, this.previewData});
 
   @override
   State<DashboardScreen> createState() => DashboardScreenState();
@@ -64,6 +77,14 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _load() async {
+    final preview = widget.previewData;
+    if (preview != null) {
+      _totalSales = preview.totalSales;
+      _transactionCount = preview.transactionCount;
+      _totalExpenses = preview.totalExpenses;
+      _isLoading = false;
+      return;
+    }
     try {
       final now = DateTime.now();
       final start = DateTime(now.year, now.month, now.day);

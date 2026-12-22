@@ -1328,3 +1328,12 @@
 **Berkas:** `preview/tablet_preview_test.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Cek `flutter_ci` hijau. 2. Owner jalankan workflow "Tablet Preview" dari tab Actions. 3. Unduh artifact `tablet-preview` dan periksa 4 PNG.
 **Catatan:** `shared_preferences` tidak lagi diimpor oleh file test; `_load()` yang menangkap kegagalan plugin.
+
+## Terapkan data contoh + 2 perangkat di preview tablet — 2026-12-22 13:45
+
+**Tujuan:** Menyatukan patch `tablet_preview.patch` (versi dua perangkat) dengan perbaikan lint yang sudah di-push, supaya PNG berisi angka contoh dan berukuran sesuai perangkat.
+**Putusan:** Bagian `lib/screens/dashboard_screen.dart` di patch belum masuk commit sebelumnya, sekarang diterapkan: kelas `DashboardPreviewData` + parameter opsional `previewData`; bila diisi, `_load()` langsung memakai angka itu tanpa Supabase/ExpenseService/LocalDb. Test memakai `previewDevices`: vivo V40 2400×1080 (DPR 2.625) dan Tab A9 1340×800 (DPR 1.5), dengan data contoh 1.250.000 / 42 / 180.000. Dua hal dari patch ditolak karena sudah terbukti merah di CI: `import 'dart:typed_data'` dan `SharedPreferences.setMockInitialValues` (di luar `test/`). `previewTheme()` tetap memasang Roboto di judul AppBar.
+**Belum:** Workflow `Tablet Preview` belum dijalankan (butuh token). `flutter_ci` untuk commit ini belum dicek. Ikon Material masih berisiko tampil kotak.
+**Berkas:** `lib/screens/dashboard_screen.dart` (diubah, 468 baris), `preview/tablet_preview_test.dart` (diubah, 76 baris), `preview/assets/Roboto.ttf` + `.github/workflows/tablet_preview.yml` (tidak berubah).
+**Langkah berikutnya:** 1. Cek `flutter_ci` hijau untuk commit ini. 2. Owner jalankan workflow "Tablet Preview". 3. Unduh artifact `tablet-preview`, periksa 2 PNG (angka terisi, layout tidak terpotong).
+**Catatan:** Dashboard di vivo V40 hanya 411 dp tinggi; kalau isi terpotong, preview menunjukkan perlu scroll, bukan bug. Entri 07:00 di atas sudah tidak berlaku karena isinya baru diterapkan sekarang.

@@ -8,12 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:natunapos/core/theme.dart';
 import 'package:natunapos/screens/dashboard_screen.dart';
 
-const List<Size> previewSizes = [
-  Size(390, 844),
-  Size(800, 1280),
-  Size(1280, 800),
-  Size(960, 600),
+const previewDevices = <({String name, Size physical, double dpr})>[
+  (name: 'vivo_v40_2400x1080', physical: Size(2400, 1080), dpr: 2.625),
+  (name: 'samsung_tab_a9_1340x800', physical: Size(1340, 800), dpr: 1.5),
 ];
+
+const sampleData = DashboardPreviewData(
+  totalSales: 1250000,
+  transactionCount: 42,
+  totalExpenses: 180000,
+);
 
 ThemeData previewTheme() {
   final base = AppTheme.lightTheme;
@@ -34,12 +38,10 @@ void main() {
     await loader.load();
   });
 
-  for (final size in previewSizes) {
-    final label = '${size.width.toInt()}x${size.height.toInt()}';
-
-    testWidgets('Dashboard $label', (WidgetTester tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
+  for (final device in previewDevices) {
+    testWidgets('Dashboard ${device.name}', (WidgetTester tester) async {
+      tester.view.physicalSize = device.physical;
+      tester.view.devicePixelRatio = device.dpr;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -50,18 +52,18 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: previewTheme(),
-            home: const DashboardScreen(),
+            home: const DashboardScreen(previewData: sampleData),
           ),
         ),
       );
       await tester.pump(const Duration(seconds: 1));
 
-      final path = 'build/tablet_preview/dashboard_$label.png';
+      final path = 'build/tablet_preview/dashboard_${device.name}.png';
       await tester.runAsync(() async {
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(boundaryKey),
         );
-        final image = await boundary.toImage();
+        final image = await boundary.toImage(pixelRatio: device.dpr);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         final file = File(path);
         await file.create(recursive: true);
