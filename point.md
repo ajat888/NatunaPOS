@@ -1375,3 +1375,12 @@
 **Berkas:** `lib/screens/pos/pos_payment_dialog.dart` (diubah, 467 baris). `android/`, `pubspec.yaml`, `analysis_options.yaml` tidak disentuh.
 **Langkah berikutnya:** 1. Cek `flutter_ci` hijau untuk commit `2478bf3`. 2. Owner tes di Tab A9 dan vivo V40 landscape: buka pembayaran pesanan 7 item, lalu cek ada atau tidak scroll. 3. Jika masih scroll di Tab A9, putuskan: padatkan kolom kanan (jarak 16 jadi 8) atau biarkan.
 **Catatan:** Ini permintaan terpisah dari "padatkan Dashboard". Jangan digabung. Pemisahan dua kolom memakai `Breakpoints.isShortHeight` dan `Breakpoints.of(context).isCompact` dari `lib/core/breakpoints.dart`.
+
+## Beranda landscape: 4 kartu ringkasan sejajar — 2026-12-22 23:35
+
+**Tujuan:** Beranda di tablet landscape (tinggi di bawah 600 dp) tidak perlu scroll panjang.
+**Putusan:** Owner memilih 4 kartu ringkasan dalam satu baris saat layar pendek. Dipilih juga cara lain (dua kolom Beranda; pindah kartu ke layar lain), tetapi belum dikerjakan. Dua kolom Beranda belum diputuskan. Pindah kartu ke layar lain menghapus elemen dari Beranda, jadi keputusannya harus dari owner (AI_RULES §16.1).
+**Belum:** Belum dijalankan di Flutter dan belum dicek CI. Apakah masih scroll setelah perubahan ini belum diukur. Kandidat berikutnya: dua kolom Beranda (kiri ringkasan dan Target Biaya Tetap; kanan Status Sinkronisasi, Pesanan Belum Dibayar, Void, Terlaris), atau pindah kartu tertentu ke layar lain.
+**Berkas:** `lib/screens/dashboard_screen.dart` (diubah, 488 baris). Kartu ringkasan dipindah ke variabel lokal `cardMasuk`, `cardTransaksi`, `cardKeluar`, `cardSisa` supaya tidak diduplikasi. Mode compact dan mode tinggi tidak berubah.
+**Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes di Tab A9 landscape: apakah 4 kartu muat dalam satu baris (angka "Rp 1.250.000" harus tidak terpotong). 3. Jika masih scroll, owner memilih: dua kolom Beranda, atau pindah kartu tertentu.
+**Catatan:** Dashboard dan POS dialog sudah dibuat dua kolom di commit sebelumnya (`2478bf3`). Perubahan Beranda ini terpisah dari perubahan dialog pembayaran. Jangan digabung.
