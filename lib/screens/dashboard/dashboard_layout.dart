@@ -137,32 +137,51 @@ extension _DashboardLayout on DashboardScreenState {
     required double marginRatio,
   }) {
     final isShort = Breakpoints.isShortHeight(context);
-    final sideCards = <Widget>[
-      if (_openOrderCount > 0) ...[
-        _DashboardOpenOrdersCard(
-          count: _openOrderCount,
-          value: _openOrderValue,
-          oldestMinutes: _oldestOrderMinutes,
-          onTap: widget.onStartTransaction,
-          dense: isShort,
-        ),
-        const SizedBox(height: 16),
+    final targetCard = _DashboardTargetCard(
+      isLoading: _isLoading,
+      monthlyFixedCost: _monthlyFixedCost,
+      contribution: kontribusi,
+      marginRatio: marginRatio,
+      dense: isShort,
+    );
+    final syncCard = _DashboardSyncCard(dense: isShort);
+    final openOrdersCard = _openOrderCount > 0
+        ? _DashboardOpenOrdersCard(
+            count: _openOrderCount,
+            value: _openOrderValue,
+            oldestMinutes: _oldestOrderMinutes,
+            onTap: widget.onStartTransaction,
+            dense: isShort,
+          )
+        : null;
+    final voidCard = _voidCount > 0
+        ? _DashboardVoidCard(
+            count: _voidCount,
+            total: _voidTotal,
+            dense: isShort,
+          )
+        : null;
+    final productsCard = _topProducts.isNotEmpty
+        ? _DashboardTopProductsCard(products: _topProducts, dense: isShort)
+        : null;
+    final ctaCard =
+        _transactionCount == 0 ? _buildCallToAction(isCompact: true) : null;
+
+    final columns = <List<Widget>>[
+      if (isShort) ...[
+        _stackCards([targetCard]),
+        _stackCards([syncCard, openOrdersCard]),
+        _stackCards([voidCard, productsCard, ctaCard]),
+      ] else ...[
+        _stackCards([targetCard, syncCard]),
+        _stackCards([openOrdersCard, voidCard, productsCard, ctaCard]),
       ],
-      if (_voidCount > 0) ...[
-        _DashboardVoidCard(count: _voidCount, total: _voidTotal, dense: isShort),
-        const SizedBox(height: 16),
-      ],
-      if (_topProducts.isNotEmpty) ...[
-        _DashboardTopProductsCard(products: _topProducts, dense: isShort),
-        const SizedBox(height: 16),
-      ],
-      if (_transactionCount == 0)
-        _buildCallToAction(isCompact: true),
     ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!Breakpoints.isShortHeight(context)) _buildHeader(kontribusi),
+        if (!isShort) _buildHeader(kontribusi),
         _buildDenseSummaryRow(
           kontribusi: kontribusi,
           formatCurrency: formatCurrency,
@@ -171,32 +190,27 @@ extension _DashboardLayout on DashboardScreenState {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _DashboardTargetCard(
-                    isLoading: _isLoading,
-                    monthlyFixedCost: _monthlyFixedCost,
-                    contribution: kontribusi,
-                    marginRatio: marginRatio,
-                    dense: isShort,
-                  ),
-                  const SizedBox(height: 16),
-                  _DashboardSyncCard(dense: isShort),
-                ],
+            for (var i = 0; i < columns.length; i++) ...[
+              if (i > 0) const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: columns[i],
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: sideCards,
-              ),
-            ),
+            ],
           ],
         ),
       ],
     );
+  }
+
+  List<Widget> _stackCards(List<Widget?> items) {
+    final stacked = <Widget>[];
+    for (final item in items.whereType<Widget>()) {
+      if (stacked.isNotEmpty) stacked.add(const SizedBox(height: 16));
+      stacked.add(item);
+    }
+    return stacked;
   }
 }
