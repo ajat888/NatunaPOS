@@ -157,7 +157,7 @@ extension _DashboardLayout on DashboardScreenState {
         const SizedBox(height: 16),
       ],
       if (_transactionCount == 0)
-        _buildCallToAction(isCompact: false),
+        _buildCallToAction(isCompact: true),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

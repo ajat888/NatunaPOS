@@ -407,14 +407,16 @@ class DashboardScreenState extends State<DashboardScreen> {
                       : AppTheme.textLightColor,
                   size: 20),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDanger
-                      ? AppTheme.dangerColor
-                      : AppTheme.textLightColor,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDanger
+                        ? AppTheme.dangerColor
+                        : AppTheme.textLightColor,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
