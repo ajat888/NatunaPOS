@@ -155,6 +155,9 @@ class DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
     final size = Breakpoints.of(context);
+    final isShort = Breakpoints.isShortHeight(context);
+    final pad = isShort ? 12.0 : 24.0;
+    final gap = isShort ? 8.0 : 16.0;
     final isCompact = size.isCompact;
     final kontribusi = _totalSales - _totalHpp - _totalExpenses;
     final marginRatio =
@@ -186,7 +189,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         onRefresh: _refreshAll,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(pad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -215,13 +218,13 @@ class DashboardScreenState extends State<DashboardScreen> {
                       : 'Rp ${formatCurrency.format(_totalSales)}',
                   icon: Icons.account_balance_wallet_outlined,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _buildSummaryCard(
                   title: 'Jumlah Transaksi',
                   value: _isLoading ? '—' : '$_transactionCount',
                   icon: Icons.receipt_outlined,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _buildSummaryCard(
                   title: 'Uang Keluar',
                   value: _isLoading
@@ -230,7 +233,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                   icon: Icons.money_off,
                   isDanger: _totalExpenses > 0,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _buildSummaryCard(
                   title: 'Sisa Uang',
                   value: _isLoading
@@ -260,7 +263,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 Row(
                   children: [
                     _buildSummaryCard(
@@ -286,17 +289,17 @@ class DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ],
-              const SizedBox(height: 16),
+              SizedBox(height: gap),
               _DashboardTargetCard(
                 isLoading: _isLoading,
                 monthlyFixedCost: _monthlyFixedCost,
                 contribution: kontribusi,
                 marginRatio: marginRatio,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: gap),
               const _DashboardSyncCard(),
               if (_openOrderCount > 0) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _DashboardOpenOrdersCard(
                   count: _openOrderCount,
                   value: _openOrderValue,
@@ -305,11 +308,11 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
               if (_voidCount > 0) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _DashboardVoidCard(count: _voidCount, total: _voidTotal),
               ],
               if (_topProducts.isNotEmpty) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: gap),
                 _DashboardTopProductsCard(products: _topProducts),
               ],
               const SizedBox(height: 24),
@@ -416,9 +419,10 @@ class DashboardScreenState extends State<DashboardScreen> {
     bool isDanger = false,
     bool isPositive = false,
   }) {
+    final short = Breakpoints.isShortHeight(context);
     final card = Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(short ? 12 : 24),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -447,11 +451,11 @@ class DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: short ? 8 : 16),
           Text(
             value,
             style: TextStyle(
-              fontSize: 32,
+              fontSize: short ? 24 : 32,
               fontWeight: FontWeight.bold,
               color: isDanger
                   ? AppTheme.dangerColor

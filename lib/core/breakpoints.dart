@@ -9,6 +9,7 @@ class Breakpoints {
 
   static const double mediumMin = 600;
   static const double expandedMin = 900;
+  static const double shortHeight = 600;
 
   static ScreenSize classify(double width) {
     if (width >= expandedMin) return ScreenSize.expanded;
@@ -19,6 +20,9 @@ class Breakpoints {
   static ScreenSize of(BuildContext context) {
     return classify(MediaQuery.sizeOf(context).width);
   }
+
+  static bool isShortHeight(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < shortHeight;
 }
 
 extension ScreenSizeX on ScreenSize {

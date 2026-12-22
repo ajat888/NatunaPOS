@@ -1337,3 +1337,18 @@
 **Berkas:** `lib/screens/dashboard_screen.dart` (diubah, 468 baris), `preview/tablet_preview_test.dart` (diubah, 76 baris), `preview/assets/Roboto.ttf` + `.github/workflows/tablet_preview.yml` (tidak berubah).
 **Langkah berikutnya:** 1. Cek `flutter_ci` hijau untuk commit ini. 2. Owner jalankan workflow "Tablet Preview". 3. Unduh artifact `tablet-preview`, periksa 2 PNG (angka terisi, layout tidak terpotong).
 **Catatan:** Dashboard di vivo V40 hanya 411 dp tinggi; kalau isi terpotong, preview menunjukkan perlu scroll, bukan bug. Entri 07:00 di atas sudah tidak berlaku karena isinya baru diterapkan sekarang.
+
+## Padatkan Dashboard untuk layar pendek — 2026-12-22 15:03
+
+**Tujuan:** Dashboard landscape muat tanpa scroll di vivo V40 (411 dp) dan Tab A9 (533 dp).
+**Putusan:** Patch `padatkan.patch` diterapkan pada bagian kode saja (hunk `point.md` tidak cocok karena entri sesi ini sudah berbeda; isinya ditulis ulang di sini). Owner memilih "padatkan kartu saja". Tidak ada elemen yang dihapus atau dipindah (AI_RULES §16.1). Perubahan hanya saat tinggi layar di bawah 600 dp (`Breakpoints.shortHeight`): padding layar 24→12, padding kartu ringkasan 24→12, ukuran angka 32→24, jarak judul-angka 16→8, dan jarak antar-bagian 16→8. Kartu Target Biaya Tetap ikut padding 12. `_SignalCard` (kartu sinkronisasi dan kartu lain) tidak diubah karena dipakai bersama.
+**Perkiraan:** Pemadatan kecil. Tinggi isi turun sekitar 10–15%. Untuk vivo (sekitar 307 dp ruang isi) perkiraan tetap belum muat, sehingga tetap perlu scroll. Untuk Tab A9 (sekitar 453 dp ruang isi) juga kemungkinan belum muat. Ini perkiraan, belum diukur.
+**Belum:** Belum dijalankan di Flutter. Belum diverifikasi di CI. Angka perkiraan perlu dicek dengan PNG dari workflow `Tablet Preview`.
+**Berkas:**
+- `lib/core/breakpoints.dart`: `shortHeight` dan `isShortHeight(context)`
+- `lib/screens/dashboard_screen.dart`: padding, gap, dan ukuran kartu ringkasan saat layar pendek
+- `lib/screens/dashboard/dashboard_target_card.dart`: padding saat layar pendek
+- `point.md` (diubah)
+- `flutter_ci.yml`, `android/`, `pubspec.yaml`: tidak disentuh
+**Langkah berikutnya:** Push commit, cek `flutter_ci` hijau, lalu jalankan workflow Tablet Preview dan periksa 2 PNG. Jika vivo atau Tab A9 masih harus scroll dan owner ingin tanpa scroll, perlu keputusan lanjutan: memindahkan Target Biaya Tetap, Status Sinkronisasi, dan banner Kasir ke layar lain.
+**Catatan:** File `padatkan.patch` dari lampiran tidak punya newline di akhir sehingga `git apply` menolak dengan "corrupt patch at line 170"; salinan sementara di `/tmp/padatkan.patch` ditambah newline dulu sebelum diterapkan.
