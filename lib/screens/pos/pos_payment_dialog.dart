@@ -231,7 +231,204 @@ Future<void> _pay() async {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final contentWidth = screenWidth < 528 ? screenWidth - 88 : 440.0;
+    final twoColumn = Breakpoints.isShortHeight(context) && !Breakpoints.of(context).isCompact;
+    final preferredWidth = twoColumn ? 640.0 : 440.0;
+    final contentWidth = screenWidth < 528
+        ? screenWidth - 88
+        : (preferredWidth < screenWidth - 88 ? preferredWidth : screenWidth - 88);
+
+    final leftChildren = <Widget>[
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(widget.order.label, style: const TextStyle(color: AppTheme.textLightColor, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text('${widget.order.itemCount} item', style: const TextStyle(color: AppTheme.textLightColor, fontSize: 12)),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Container(
+        constraints: const BoxConstraints(maxHeight: 130),
+        decoration: BoxDecoration(
+          color: AppTheme.backgroundColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: ListView.separated(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(12),
+          itemCount: widget.order.items.length,
+          separatorBuilder: (_, __) => const Divider(height: 12, color: Color(0xFFE2E8F0)),
+          itemBuilder: (context, i) {
+            final item = widget.order.items[i];
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text('${item.productName} x${item.qty}', style: const TextStyle(fontSize: 13, color: AppTheme.textColor), overflow: TextOverflow.ellipsis),
+                ),
+                Text('Rp ${_formatter.format(item.subtotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.textColor)),
+              ],
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      _breakdownRow('Subtotal', 'Rp ${_formatter.format(_subtotal)}'),
+      const SizedBox(height: 6),
+      for (final ad in _auto.applied) ...[
+        const SizedBox(height: 6),
+        _breakdownRow(ad.title, '−Rp ${_formatter.format(ad.amount)}'),
+      ],
+      const SizedBox(height: 6),
+      InkWell(
+        onTap: _editDiscount,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Text(_manualDiscountEffective > 0 ? 'Diskon' : 'Tambah Diskon', style: TextStyle(fontSize: 12, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor, fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 4),
+                  Icon(_manualDiscountEffective > 0 ? Icons.edit_outlined : Icons.add_circle_outline, size: 13, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor),
+                ],
+              ),
+              Text(_manualDiscountEffective > 0 ? '−Rp ${_formatter.format(_manualDiscountEffective)}' : 'Rp 0', style: TextStyle(fontSize: _manualDiscountEffective > 0 ? 13 : 12, fontWeight: FontWeight.w600, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.textLightColor)),
+            ],
+          ),
+        ),
+      ),
+      if (_applyTax && _taxRate > 0) ...[
+        const SizedBox(height: 6),
+        _breakdownRow('PPN ${_taxRate == _taxRate.roundToDouble() ? _taxRate.toInt() : _taxRate}%', 'Rp ${_formatter.format(_taxAmount)}'),
+      ],
+      const Divider(height: 16, color: Color(0xFFE2E8F0)),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text('Total', style: TextStyle(color: AppTheme.textLightColor, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text('Rp ${_formatter.format(_grandTotal)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textColor)),
+        ],
+      ),
+    ];
+
+    final rightChildren = <Widget>[
+      const Text('Metode Pembayaran', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          Expanded(
+            child: ChoiceChip(
+              label: const Center(child: Text('Tunai')),
+              selected: _paymentMethod == 'CASH',
+              onSelected: (val) {
+                if (val) setState(() => _paymentMethod = 'CASH');
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ChoiceChip(
+              label: const Center(child: Text('QRIS')),
+              selected: _paymentMethod == 'QRIS',
+              onSelected: (val) {
+                if (val) setState(() => _paymentMethod = 'QRIS');
+              },
+            ),
+          ),
+        ],
+      ),
+      if (_paymentMethod == 'CASH') ...[
+        const SizedBox(height: 16),
+        const Text('Uang Diterima', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _controller,
+          keyboardType: TextInputType.number,
+          inputFormatters: [ThousandFormatter()],
+          decoration: const InputDecoration(prefixText: 'Rp '),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: OutlinedButton(onPressed: () => _setAmount(_grandTotal), child: const Text('UANG PAS'))),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton(onPressed: () => _setAmount(50000), child: const Text('50.000'))),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton(onPressed: () => _setAmount(100000), child: const Text('100.000'))),
+          ],
+        ),
+      ],
+      const SizedBox(height: 16),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: _canPay ? Colors.green.shade50 : AppTheme.dangerColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _canPay ? Colors.green.shade300 : AppTheme.dangerColor.withOpacity(0.3)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              _paymentMethod == 'QRIS' ? 'Status' : (_canPay ? 'Kembalian' : 'Kurang'),
+              style: TextStyle(color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              _paymentMethod == 'QRIS' ? 'LUNAS' : 'Rp ${_formatter.format(_canPay ? _change : -_change)}',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 8),
+      CheckboxListTile(
+        value: _printReceipt,
+        onChanged: (val) => setState(() => _printReceipt = val ?? true),
+        title: const Text('Cetak Struk Bluetooth', style: TextStyle(fontSize: 12)),
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        activeColor: AppTheme.primaryColor,
+      ),
+      if (_error != null) ...[
+        const SizedBox(height: 12),
+        Text(_error!, style: const TextStyle(color: AppTheme.dangerColor, fontSize: 12)),
+      ],
+    ];
+
+    final body = twoColumn
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: leftChildren,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rightChildren,
+                ),
+              ),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...leftChildren,
+              const SizedBox(height: 16),
+              ...rightChildren,
+            ],
+          );
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -241,169 +438,7 @@ Future<void> _pay() async {
       content: SizedBox(
         width: contentWidth,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(widget.order.label, style: const TextStyle(color: AppTheme.textLightColor, fontSize: 12, fontWeight: FontWeight.w600)),
-                  Text('${widget.order.itemCount} item', style: const TextStyle(color: AppTheme.textLightColor, fontSize: 12)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Container(
-                constraints: const BoxConstraints(maxHeight: 130),
-                decoration: BoxDecoration(
-                  color: AppTheme.backgroundColor,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.all(12),
-                  itemCount: widget.order.items.length,
-                  separatorBuilder: (_, __) => const Divider(height: 12, color: Color(0xFFE2E8F0)),
-                  itemBuilder: (context, i) {
-                    final item = widget.order.items[i];
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text('${item.productName} x${item.qty}', style: const TextStyle(fontSize: 13, color: AppTheme.textColor), overflow: TextOverflow.ellipsis),
-                        ),
-                        Text('Rp ${_formatter.format(item.subtotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.textColor)),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              _breakdownRow('Subtotal', 'Rp ${_formatter.format(_subtotal)}'),
-              const SizedBox(height: 6),
-              for (final ad in _auto.applied) ...[
-                const SizedBox(height: 6),
-                _breakdownRow(ad.title, '−Rp ${_formatter.format(ad.amount)}'),
-              ],
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: _editDiscount,
-                borderRadius: BorderRadius.circular(4),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text(_manualDiscountEffective > 0 ? 'Diskon' : 'Tambah Diskon', style: TextStyle(fontSize: 12, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor, fontWeight: FontWeight.w500)),
-                          const SizedBox(width: 4),
-                          Icon(_manualDiscountEffective > 0 ? Icons.edit_outlined : Icons.add_circle_outline, size: 13, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.primaryColor),
-                        ],
-                      ),
-                      Text(_manualDiscountEffective > 0 ? '−Rp ${_formatter.format(_manualDiscountEffective)}' : 'Rp 0', style: TextStyle(fontSize: _manualDiscountEffective > 0 ? 13 : 12, fontWeight: FontWeight.w600, color: _manualDiscountEffective > 0 ? AppTheme.dangerColor : AppTheme.textLightColor)),
-                    ],
-                  ),
-                ),
-              ),
-              if (_applyTax && _taxRate > 0) ...[
-                const SizedBox(height: 6),
-                _breakdownRow('PPN ${_taxRate == _taxRate.roundToDouble() ? _taxRate.toInt() : _taxRate}%', 'Rp ${_formatter.format(_taxAmount)}'),
-              ],
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Total', style: TextStyle(color: AppTheme.textLightColor, fontSize: 12, fontWeight: FontWeight.w600)),
-                  Text('Rp ${_formatter.format(_grandTotal)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textColor)),
-                ],
-              ),
-              const SizedBox(height: 16),
-const Text('Metode Pembayaran', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
-const SizedBox(height: 6),
-Row(
-  children: [
-    Expanded(
-      child: ChoiceChip(
-        label: const Center(child: Text('Tunai')),
-        selected: _paymentMethod == 'CASH',
-        onSelected: (val) {
-          if (val) setState(() => _paymentMethod = 'CASH');
-        },
-      ),
-    ),
-    const SizedBox(width: 8),
-    Expanded(
-      child: ChoiceChip(
-        label: const Center(child: Text('QRIS')),
-        selected: _paymentMethod == 'QRIS',
-        onSelected: (val) {
-          if (val) setState(() => _paymentMethod = 'QRIS');
-        },
-      ),
-    ),
-  ],
-),
-if (_paymentMethod == 'CASH') ...[
-  const SizedBox(height: 16),
-  const Text('Uang Diterima', style: TextStyle(fontSize: 12, color: AppTheme.textLightColor)),
-  const SizedBox(height: 6),
-  TextField(
-    controller: _controller,
-    keyboardType: TextInputType.number,
-    inputFormatters: [ThousandFormatter()],
-    decoration: const InputDecoration(prefixText: 'Rp '),
-    onChanged: (_) => setState(() {}),
-  ),
-  const SizedBox(height: 12),
-  Row(
-    children: [
-      Expanded(child: OutlinedButton(onPressed: () => _setAmount(_grandTotal), child: const Text('UANG PAS'))),
-      const SizedBox(width: 8),
-      Expanded(child: OutlinedButton(onPressed: () => _setAmount(50000), child: const Text('50.000'))),
-      const SizedBox(width: 8),
-      Expanded(child: OutlinedButton(onPressed: () => _setAmount(100000), child: const Text('100.000'))),
-    ],
-  ),
-],
-const SizedBox(height: 16),
-Container(
-  padding: const EdgeInsets.all(12),
-  decoration: BoxDecoration(
-    color: _canPay ? Colors.green.shade50 : AppTheme.dangerColor.withOpacity(0.08),
-    borderRadius: BorderRadius.circular(8),
-    border: Border.all(color: _canPay ? Colors.green.shade300 : AppTheme.dangerColor.withOpacity(0.3)),
-  ),
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Text(
-        _paymentMethod == 'QRIS' ? 'Status' : (_canPay ? 'Kembalian' : 'Kurang'),
-        style: TextStyle(color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor, fontWeight: FontWeight.w600),
-      ),
-      Text(
-        _paymentMethod == 'QRIS' ? 'LUNAS' : 'Rp ${_formatter.format(_canPay ? _change : -_change)}',
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _canPay ? Colors.green.shade900 : AppTheme.dangerColor),
-      ),
-    ],
-  ),
-),
-              const SizedBox(height: 8),
-              CheckboxListTile(
-                value: _printReceipt,
-                onChanged: (val) => setState(() => _printReceipt = val ?? true),
-                title: const Text('Cetak Struk Bluetooth', style: TextStyle(fontSize: 12)),
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                activeColor: AppTheme.primaryColor,
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(_error!, style: const TextStyle(color: AppTheme.dangerColor, fontSize: 12)),
-              ],
-            ],
-          ),
+          child: body,
         ),
       ),
       actions: [
