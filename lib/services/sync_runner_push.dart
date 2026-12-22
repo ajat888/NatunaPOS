@@ -445,7 +445,12 @@ class _SyncPusher {
         }) as num)
             .toInt();
 
-        await _localDb.replaceTransactionId(oldId: tx.id, newId: serverTxId, skipSync: true);
+        await _localDb.replaceTransactionId(
+          oldId: tx.id,
+          newId: serverTxId,
+          snapshotVoided: tx.isVoided,
+          skipSync: true,
+        );
         _runner.pushedRows++;
       } catch (e) {
         debugPrint('Sync transaction ${tx.id} failed: $e');

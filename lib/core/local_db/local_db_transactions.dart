@@ -216,13 +216,24 @@ mixin LocalDbTransactions {
   Future<void> replaceTransactionId({
     required int oldId,
     required int newId,
+    required bool snapshotVoided,
     bool skipSync = false,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      final rows = await txn.query(
+        'transactions',
+        columns: ['is_voided'],
+        where: 'id = ?',
+        whereArgs: [oldId],
+        limit: 1,
+      );
+      final unchanged = rows.isNotEmpty &&
+          ((rows.first['is_voided'] as num?)?.toInt() ?? 0) ==
+              (snapshotVoided ? 1 : 0);
       await txn.update(
         'transactions',
-        {'id': newId, 'is_synced': 1},
+        {'id': newId, 'is_synced': unchanged ? 1 : 0},
         where: 'id = ?',
         whereArgs: [oldId],
       );

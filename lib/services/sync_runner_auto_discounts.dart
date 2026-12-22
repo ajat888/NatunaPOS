@@ -27,7 +27,7 @@ class _SyncAutoDiscounts {
                 .update({'is_deleted': true})
                 .eq('id', ad.id);
           }
-          await _localDb.markAutoDiscountSynced(ad.id, skipSync: true);
+          await _localDb.markAutoDiscountSynced(ad, skipSync: true);
           _runner.pushedRows++;
           continue;
         }
@@ -60,7 +60,7 @@ class _SyncAutoDiscounts {
                 },
             ]);
           }
-          await _localDb.markAutoDiscountSynced(ad.id, skipSync: true);
+          await _localDb.markAutoDiscountSynced(ad, skipSync: true);
           _runner.pushedRows++;
           continue;
         }
@@ -111,6 +111,7 @@ class _SyncAutoDiscounts {
         await _localDb.replaceAutoDiscountId(
           oldId: ad.id,
           newId: newId,
+          snapshot: ad,
           skipSync: true,
         );
         _runner.pushedRows++;

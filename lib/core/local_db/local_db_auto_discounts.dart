@@ -78,6 +78,26 @@ mixin LocalDbAutoDiscounts {
     );
   }
 
+  Future<AutoDiscount?> _getAutoDiscount(DatabaseExecutor exec, int id) async {
+    final rows = await exec.query(
+      'auto_discounts',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final itemRows = await exec.query(
+      'auto_discount_items',
+      columns: ['product_id'],
+      where: 'auto_discount_id = ?',
+      whereArgs: [id],
+    );
+    return _fromRow(
+      rows.first,
+      itemRows.map((r) => (r['product_id'] as num).toInt()).toList(),
+    );
+  }
+
   Future<int> insertAutoDiscount({
     required String title,
     required String validUntil,
@@ -151,23 +171,39 @@ mixin LocalDbAutoDiscounts {
     if (!skipSync) await WriteNotifier.notify();
   }
 
-  Future<void> markAutoDiscountSynced(int id, {bool skipSync = false}) async {
+  Future<void> markAutoDiscountSynced(
+    AutoDiscount snapshot, {
+    bool skipSync = false,
+  }) async {
     final db = await database;
-    await db.update('auto_discounts', {'is_synced': 1},
-        where: 'id = ?', whereArgs: [id]);
-    if (!skipSync) await WriteNotifier.notify();
+    var marked = false;
+    await db.transaction((txn) async {
+      final current = await _getAutoDiscount(txn, snapshot.id);
+      if (current == null || !current.sameContent(snapshot)) return;
+      await txn.update(
+        'auto_discounts',
+        {'is_synced': 1},
+        where: 'id = ?',
+        whereArgs: [snapshot.id],
+      );
+      marked = true;
+    });
+    if (!skipSync && marked) await WriteNotifier.notify();
   }
 
   Future<void> replaceAutoDiscountId({
     required int oldId,
     required int newId,
+    required AutoDiscount snapshot,
     bool skipSync = false,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
+      final current = await _getAutoDiscount(txn, oldId);
+      final unchanged = current != null && current.sameContent(snapshot);
       await txn.update(
         'auto_discounts',
-        {'id': newId, 'is_synced': 1},
+        {'id': newId, 'is_synced': unchanged ? 1 : 0},
         where: 'id = ?',
         whereArgs: [oldId],
       );

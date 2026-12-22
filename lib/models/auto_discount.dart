@@ -40,4 +40,16 @@ class AutoDiscount {
         '${day.day.toString().padLeft(2, '0')}';
     return !isDeleted && validUntil.compareTo(today) >= 0;
   }
+
+  bool sameContent(AutoDiscount other) {
+    if (title != other.title ||
+        validUntil != other.validUntil ||
+        amount != other.amount ||
+        isDeleted != other.isDeleted) {
+      return false;
+    }
+    final a = productIds.toSet();
+    final b = other.productIds.toSet();
+    return a.length == b.length && a.containsAll(b);
+  }
 }

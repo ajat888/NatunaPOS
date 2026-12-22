@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:natunapos/models/auto_discount.dart';
 import 'package:natunapos/models/category.dart';
 import 'package:natunapos/models/expense_category.dart';
 import 'package:natunapos/models/expense_item.dart';
@@ -70,6 +71,35 @@ void main() {
       expect(tx.isVoided, true);
       expect(tx.voidReason, 'Salah input');
       expect(tx.voidedAt, isNotNull);
+    });
+  });
+
+  group('AutoDiscount sync snapshot', () {
+    test('sameContent detects edits, delete, and item changes', () {
+      const base = AutoDiscount(
+        id: -1,
+        title: 'Paket',
+        validUntil: '2026-12-31',
+        amount: 5000,
+        productIds: [1, 2],
+      );
+
+      expect(base.sameContent(base.copyWith(productIds: [2, 1])), isTrue);
+      expect(base.sameContent(base.copyWith(id: 7, isSynced: true)), isTrue);
+      expect(base.sameContent(base.copyWith(productIds: [1])), isFalse);
+      expect(base.sameContent(base.copyWith(isDeleted: true)), isFalse);
+      expect(
+        base.sameContent(
+          const AutoDiscount(
+            id: -1,
+            title: 'Paket',
+            validUntil: '2026-12-31',
+            amount: 6000,
+            productIds: [1, 2],
+          ),
+        ),
+        isFalse,
+      );
     });
   });
 
