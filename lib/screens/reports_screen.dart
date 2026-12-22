@@ -23,7 +23,8 @@ part 'reports/reports_margin_table.dart';
 enum ReportPreset { today, yesterday, thisMonth, custom }
 
 class ReportsScreen extends StatefulWidget {
-  const ReportsScreen({super.key});
+  final ReportSummary? previewSummary;
+  const ReportsScreen({super.key, this.previewSummary});
 
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
@@ -51,6 +52,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _load() async {
     if (!mounted) return;
+    final preview = widget.previewSummary;
+    if (preview != null) {
+      _summary = preview;
+      _isLoading = false;
+      return;
+    }
     setState(() => _isLoading = true);
     try {
       final s = await ReportService.instance.buildReport(from: _from, to: _to);

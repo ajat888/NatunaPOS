@@ -1352,3 +1352,17 @@
 - `flutter_ci.yml`, `android/`, `pubspec.yaml`: tidak disentuh
 **Langkah berikutnya:** Push commit, cek `flutter_ci` hijau, lalu jalankan workflow Tablet Preview dan periksa 2 PNG. Jika vivo atau Tab A9 masih harus scroll dan owner ingin tanpa scroll, perlu keputusan lanjutan: memindahkan Target Biaya Tetap, Status Sinkronisasi, dan banner Kasir ke layar lain.
 **Catatan:** File `padatkan.patch` dari lampiran tidak punya newline di akhir sehingga `git apply` menolak dengan "corrupt patch at line 170"; salinan sementara di `/tmp/padatkan.patch` ditambah newline dulu sebelum diterapkan.
+
+## Preview Halaman Laporan dengan data contoh — 2026-12-22 16:11
+
+**Tujuan:** Preview Laporan untuk vivo V40 (2400×1080, landscape) dan Samsung Tab A9 LTE (1340×800, landscape), dengan angka contoh.
+**Putusan:** Owner memilih PNG dengan data contoh, angka sama dengan Dashboard (penjualan Rp 1.250.000, 42 transaksi, pengeluaran Rp 180.000). Owner menyetujui perubahan kecil `lib/screens/reports_screen.dart`: parameter opsional `previewSummary` di `ReportsScreen`. Jika diisi, `_load()` memakai nilai itu dan tidak memanggil `ReportService` (SQLite). Jika `null`, perilaku aplikasi tidak berubah. Pemadatan layout tidak diterapkan ke Laporan (belum diminta).
+**Data contoh:** `cashExpected` diisi sama dengan penjualan (semua tunai), `qrisTotal` 0. Daftar transaksi, pengeluaran, void, produk, dan grafik kosong. Grafik harian dan jam kemungkinan tampil kosong atau tidak tampil.
+**Belum:** Belum dijalankan. Belum diverifikasi di CI. Belum tahu apakah bagian grafik kosong menyebabkan error saat render (pembagian dengan nol). Ini perlu dicek di PNG.
+**Berkas:**
+- `lib/screens/reports_screen.dart`: parameter `previewSummary` dan jalur `_load()` untuk preview.
+- `preview/tablet_preview_test.dart`: ditulis ulang. Helper `renderAndSave` dipakai Dashboard dan Laporan.
+- `point.md` (diubah)
+- `flutter_ci.yml`, `android/`, `pubspec.yaml`: tidak disentuh
+**Langkah berikutnya:** Jalankan workflow Tablet Preview. Periksa 4 PNG Laporan. Jika ada error grafik kosong, perbaiki di sisi test (data) atau di widget, sesuai keputusan owner.
+**Catatan:** Hunk `preview/tablet_preview_test.dart` di `laporan.patch` dibuat dari versi yang masih memakai `SharedPreferences`; versi sekarang sudah tidak memakainya, jadi helper `renderAndSave` ditulis manual dan bagian SharedPreferences tidak dikembalikan. Hunk `point.md` juga ditulis ulang manual di sini.
