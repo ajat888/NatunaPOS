@@ -1366,3 +1366,12 @@
 - `flutter_ci.yml`, `android/`, `pubspec.yaml`: tidak disentuh
 **Langkah berikutnya:** Jalankan workflow Tablet Preview. Periksa 4 PNG Laporan. Jika ada error grafik kosong, perbaiki di sisi test (data) atau di widget, sesuai keputusan owner.
 **Catatan:** Hunk `preview/tablet_preview_test.dart` di `laporan.patch` dibuat dari versi yang masih memakai `SharedPreferences`; versi sekarang sudah tidak memakainya, jadi helper `renderAndSave` ditulis manual dan bagian SharedPreferences tidak dikembalikan. Hunk `point.md` juga ditulis ulang manual di sini.
+
+## Dialog Pembayaran dua kolom di tablet landscape — 2026-12-22 23:10
+
+**Tujuan:** Dialog Pembayaran di tablet landscape (tinggi layar di bawah 600 dp) tidak perlu scroll panjang.
+**Putusan:** Owner memilih dua kolom saat layar pendek dan bukan compact. Kiri: daftar item, rincian, total. Kanan: metode bayar, uang diterima, status, cetak struk, pesan error. Semua elemen tetap ada, hanya posisinya berpindah. Lebar dialog 640 dp di mode ini, dibatasi lebar layar. Ditolak: hanya padatkan (perkiraan masih perlu scroll), dan dialog layar penuh (tampilan berbeda dari dialog biasa).
+**Belum:** Belum dijalankan di Flutter dan belum dicek CI. Tinggi kolom kanan (perkiraan sekitar 370 dp) belum diukur. Tab A9 landscape punya tinggi sekitar 533 dp, sehingga ruang dialog kira-kira 453 dp; masih mungkin ada scroll kecil.
+**Berkas:** `lib/screens/pos/pos_payment_dialog.dart` (diubah, 467 baris). `android/`, `pubspec.yaml`, `analysis_options.yaml` tidak disentuh.
+**Langkah berikutnya:** 1. Cek `flutter_ci` hijau untuk commit `2478bf3`. 2. Owner tes di Tab A9 dan vivo V40 landscape: buka pembayaran pesanan 7 item, lalu cek ada atau tidak scroll. 3. Jika masih scroll di Tab A9, putuskan: padatkan kolom kanan (jarak 16 jadi 8) atau biarkan.
+**Catatan:** Ini permintaan terpisah dari "padatkan Dashboard". Jangan digabung. Pemisahan dua kolom memakai `Breakpoints.isShortHeight` dan `Breakpoints.of(context).isCompact` dari `lib/core/breakpoints.dart`.
