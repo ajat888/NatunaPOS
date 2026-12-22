@@ -19,14 +19,6 @@ class Breakpoints {
   static ScreenSize of(BuildContext context) {
     return classify(MediaQuery.sizeOf(context).width);
   }
-
-  static bool isLandscape(BuildContext context) {
-    return MediaQuery.orientationOf(context) == Orientation.landscape;
-  }
-
-  static bool isShortHeight(BuildContext context) {
-    return MediaQuery.sizeOf(context).height < 500;
-  }
 }
 
 extension ScreenSizeX on ScreenSize {

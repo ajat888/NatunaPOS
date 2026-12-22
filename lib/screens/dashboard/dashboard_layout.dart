@@ -81,56 +81,6 @@ extension _DashboardLayout on DashboardScreenState {
     );
   }
 
-  Widget _buildDenseSummaryRow({
-    required int kontribusi,
-    required NumberFormat formatCurrency,
-  }) {
-    return Row(
-      children: [
-        _buildSummaryCard(
-          title: 'Uang Masuk',
-          value: _isLoading
-              ? '—'
-              : 'Rp ${formatCurrency.format(_totalSales)}',
-          icon: Icons.account_balance_wallet_outlined,
-          expanded: true,
-          dense: true,
-        ),
-        const SizedBox(width: 12),
-        _buildSummaryCard(
-          title: 'Jumlah Transaksi',
-          value: _isLoading ? '—' : '$_transactionCount',
-          icon: Icons.receipt_outlined,
-          expanded: true,
-          dense: true,
-        ),
-        const SizedBox(width: 12),
-        _buildSummaryCard(
-          title: 'Uang Keluar',
-          value: _isLoading
-              ? '—'
-              : '- Rp ${formatCurrency.format(_totalExpenses)}',
-          icon: Icons.money_off,
-          isDanger: _totalExpenses > 0,
-          expanded: true,
-          dense: true,
-        ),
-        const SizedBox(width: 12),
-        _buildSummaryCard(
-          title: 'Sisa Uang',
-          value: _isLoading
-              ? '—'
-              : 'Rp ${formatCurrency.format(kontribusi)}',
-          icon: Icons.trending_up,
-          isDanger: kontribusi < 0,
-          isPositive: kontribusi >= 0,
-          expanded: true,
-          dense: true,
-        ),
-      ],
-    );
-  }
-
   Widget _buildWideBody({
     required int kontribusi,
     required NumberFormat formatCurrency,
@@ -160,12 +110,7 @@ extension _DashboardLayout on DashboardScreenState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!Breakpoints.isShortHeight(context)) _buildHeader(kontribusi),
-        _buildDenseSummaryRow(
-          kontribusi: kontribusi,
-          formatCurrency: formatCurrency,
-        ),
-        const SizedBox(height: 16),
+        _buildHeader(kontribusi),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -173,6 +118,11 @@ extension _DashboardLayout on DashboardScreenState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildSummaryGrid(
+                    kontribusi: kontribusi,
+                    formatCurrency: formatCurrency,
+                  ),
+                  const SizedBox(height: 16),
                   _DashboardTargetCard(
                     isLoading: _isLoading,
                     monthlyFixedCost: _monthlyFixedCost,
@@ -184,7 +134,7 @@ extension _DashboardLayout on DashboardScreenState {
                 ],
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 24),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

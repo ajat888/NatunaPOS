@@ -136,7 +136,6 @@ class DashboardScreenState extends State<DashboardScreen> {
     final formatCurrency = NumberFormat.decimalPattern('id');
     final size = Breakpoints.of(context);
     final isCompact = size.isCompact;
-    final isWide = !isCompact && Breakpoints.isLandscape(context);
     final kontribusi = _totalSales - _totalHpp - _totalExpenses;
     final marginRatio =
         _totalSales > 0 ? (_totalSales - _totalHpp) / _totalSales : 0.0;
@@ -168,7 +167,7 @@ class DashboardScreenState extends State<DashboardScreen> {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
-          child: isWide
+          child: size.isExpanded
               ? _buildWideBody(
                   kontribusi: kontribusi,
                   formatCurrency: formatCurrency,
@@ -346,21 +345,10 @@ class DashboardScreenState extends State<DashboardScreen> {
     bool expanded = false,
     bool isDanger = false,
     bool isPositive = false,
-    bool dense = false,
   }) {
-    final valueText = Text(
-      value,
-      style: TextStyle(
-        fontSize: dense ? 22 : 32,
-        fontWeight: FontWeight.bold,
-        color: isDanger
-            ? AppTheme.dangerColor
-            : (isPositive ? Colors.green.shade700 : AppTheme.textColor),
-      ),
-    );
     final card = Container(
       width: double.infinity,
-      padding: EdgeInsets.all(dense ? 14 : 24),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -389,14 +377,19 @@ class DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          SizedBox(height: dense ? 8 : 16),
-          dense
-              ? FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: valueText,
-                )
-              : valueText,
+          const SizedBox(height: 16),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: isDanger
+                  ? AppTheme.dangerColor
+                  : (isPositive
+                      ? Colors.green.shade700
+                      : AppTheme.textColor),
+            ),
+          ),
         ],
       ),
     );
