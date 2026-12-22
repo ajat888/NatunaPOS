@@ -44,9 +44,7 @@ void main() {
     });
 
     if (mustFitWithoutScroll) {
-      testWidgets(
-        'Beranda $name tanpa scroll',
-        (WidgetTester tester) async {
+      testWidgets('Beranda $name tanpa scroll', (WidgetTester tester) async {
         await _pumpAt(tester, size, ratio);
         final scrollable = tester.state<ScrollableState>(
           find
@@ -57,9 +55,7 @@ void main() {
               .first,
         );
         expect(scrollable.position.maxScrollExtent, 0);
-        },
-        skip: true,
-      );
+      });
     }
 
     testWidgets(
