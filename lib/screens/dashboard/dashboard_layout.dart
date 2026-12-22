@@ -179,8 +179,8 @@ extension _DashboardLayout on DashboardScreenState {
 
     final columns = <List<Widget>>[
       if (isShort) ...[
-        _stackCards([targetCard, syncCard]),
-        _stackCards([alertsCard]),
+        _stackCards([targetCard]),
+        _stackCards([alertsCard, syncCard]),
         _stackCards([productsCard, ctaCard]),
       ] else ...[
         _stackCards([targetCard, syncCard]),
