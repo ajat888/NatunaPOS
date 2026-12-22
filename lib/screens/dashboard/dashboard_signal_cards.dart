@@ -241,6 +241,72 @@ class _DashboardVoidCard extends StatelessWidget {
   }
 }
 
+class _DashboardAlertsCard extends StatelessWidget {
+  final int openOrderCount;
+  final int openOrderValue;
+  final int oldestMinutes;
+  final int voidCount;
+  final int voidTotal;
+  final VoidCallback? onTap;
+
+  const _DashboardAlertsCard({
+    required this.openOrderCount,
+    required this.openOrderValue,
+    required this.oldestMinutes,
+    required this.voidCount,
+    required this.voidTotal,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final formatCurrency = NumberFormat.decimalPattern('id');
+    final stale = oldestMinutes >= 60;
+    final rows = <Widget>[];
+    if (openOrderCount > 0) {
+      rows.add(Text(
+        '$openOrderCount pesanan belum dibayar • Rp ${formatCurrency.format(openOrderValue)}',
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: AppTheme.textColor,
+        ),
+      ));
+      rows.add(Text(
+        'Terlama menunggu $oldestMinutes menit. Ketuk untuk buka Kasir.',
+        style: TextStyle(
+          fontSize: 12,
+          color: stale ? AppTheme.dangerColor : AppTheme.textLightColor,
+        ),
+      ));
+    }
+    if (voidCount > 0) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 6));
+      rows.add(Text(
+        '$voidCount transaksi dibatalkan • Rp ${formatCurrency.format(voidTotal)}',
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: AppTheme.textColor,
+        ),
+      ));
+    }
+    return _SignalCard(
+      icon: Icons.receipt_long_outlined,
+      title: 'Pesanan & Pembatalan',
+      accent: stale || voidCount > 0
+          ? AppTheme.dangerColor
+          : AppTheme.primaryColor,
+      onTap: onTap,
+      dense: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: rows,
+      ),
+    );
+  }
+}
+
 class _DashboardTopProductsCard extends StatelessWidget {
   final List<Map<String, dynamic>> products;
   final bool dense;
