@@ -381,7 +381,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     final valueText = Text(
       value,
       style: TextStyle(
-        fontSize: dense ? 20 : 32,
+        fontSize: dense ? 22 : 32,
         fontWeight: FontWeight.bold,
         color: isDanger
             ? AppTheme.dangerColor
@@ -390,7 +390,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
     final card = Container(
       width: double.infinity,
-      padding: EdgeInsets.all(dense ? 10 : 24),
+      padding: EdgeInsets.all(dense ? 14 : 24),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -421,7 +421,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          SizedBox(height: dense ? 6 : 16),
+          SizedBox(height: dense ? 8 : 16),
           dense
               ? FittedBox(
                   fit: BoxFit.scaleDown,

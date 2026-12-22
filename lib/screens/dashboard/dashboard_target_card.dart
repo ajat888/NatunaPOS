@@ -31,7 +31,7 @@ class _DashboardTargetCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(dense ? 10 : 24),
+      padding: EdgeInsets.all(dense ? 14 : 24),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(8),
@@ -60,7 +60,7 @@ class _DashboardTargetCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: dense ? 6 : 16),
+          SizedBox(height: dense ? 8 : 16),
           if (isLoading)
             const Text(
               '—',
@@ -84,7 +84,7 @@ class _DashboardTargetCard extends StatelessWidget {
                 color: covered ? accent : AppTheme.textColor,
               ),
             ),
-            SizedBox(height: dense ? 6 : 12),
+            SizedBox(height: dense ? 8 : 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
