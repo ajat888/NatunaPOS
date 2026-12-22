@@ -1289,3 +1289,33 @@
 **Berkas:** `lib/screens/main_layout_drawer.dart` (diubah).
 **Langkah berikutnya:** Cek Build APK untuk `660f728`. Owner tes di HP.
 **Catatan:** Flutter CI untuk `660f728` hijau. Dua commit sebelumnya (`6b162a4` dan `f21d454`) gagal di analyzer karena saya tidak memverifikasi lint sebelum push.
+
+## Preview tablet tanpa perangkat (Dashboard) — 2026-12-22 06:15
+
+**Tujuan:** Melihat tampilan Dashboard di 4 ukuran tablet/HP tanpa perangkat fisik, lewat GitHub Actions. Hasil berupa PNG.
+**Putusan:** Layar yang dirender: Dashboard (dipilih owner). Login bisa dirender tanpa refactor, tetapi owner memilih Dashboard. Dashboard tidak perlu refactor `lib/` karena `_load()` menangkap semua error (`catch (_)`), jadi layar tampil dalam keadaan kosong (angka nol, "—"). Ini hanya cukup untuk mengecek tata letak, bukan data nyata. Ukuran: 390×844, 800×1280, 1280×800, 960×600 (DPR 1). Font: Roboto dimuat lewat `FontLoader` di test dari `preview/assets/Roboto.ttf`, bukan lewat `pubspec.yaml`, supaya tidak ikut masuk ke APK. Owner menyetujui "muat font dari aset"; penempatan di `preview/` adalah keputusan pelaksana. Artifact yang diunggah adalah `build/tablet_preview/` (tempat PNG dibuat), bukan `preview/` (isinya hanya kode test).
+**Belum:** Belum dijalankan. Flutter tidak dipasang di sesi ini (AI_RULES §14). Verifikasi hanya lewat run workflow `Tablet Preview` di GitHub Actions. Belum diketahui apakah `DashboardScreen` memunculkan pending timer atau spinner yang tidak berhenti di test; `pump` dengan durasi tetap dipakai, bukan `pumpAndSettle`.
+**Berkas:**
+- `preview/tablet_preview_test.dart` (dibuat, 70 baris)
+- `preview/assets/Roboto.ttf` (dibuat, salinan Roboto variable OFL 488 KB dari `/usr/share/fonts`)
+- `.github/workflows/tablet_preview.yml` (dibuat, workflow_dispatch)
+- `point.md` (diubah, entri ini)
+- `.github/workflows/flutter_ci.yml`, `android/`, `pubspec.yaml`: tidak disentuh
+**Langkah berikutnya:**
+1. Push commit ke `main`. Remote repo ini HTTPS, bukan SSH seperti di AGENTS.md; push dari sesi ini perlu kredensial.
+2. Jalankan workflow "Tablet Preview" dari tab Actions (workflow_dispatch).
+3. Jika `flutter analyze` di CI (`flutter_ci.yml`) mengeluh soal `preview/`, perbaiki lint di file itu, bukan dengan mengecualikannya.
+4. Unduh artifact `tablet-preview` dan periksa 4 PNG. Teks dan layout dicek; angka masih nol.
+**Catatan:** Font Roboto variable dimuat dengan instance default (Regular). Berat teks bold mungkin tidak sama dengan HP. Angka di layar nol karena data tidak ada di test; lebar teks dengan angka asli bisa berbeda.
+
+## Terapkan patch preview tablet + lengkapi font — 2026-12-22 13:21
+
+**Tujuan:** Menerapkan `tablet_preview.patch` ke `main` dan membuatnya benar-benar bisa jalan.
+**Putusan:** Patch diterapkan apa adanya, kecuali dua hal. (1) `preview/assets/Roboto.ttf` ditambahkan karena file itu disebut di entri sebelumnya tetapi tidak ikut di patch; tanpa file itu test gagal membaca font. Font diunduh dari googlefonts/roboto (`Roboto-Regular.ttf`, 515.100 byte, OFL). (2) `previewTheme()` juga memasang Roboto pada `appBarTheme.titleTextStyle`; tanpa itu judul AppBar memakai font default test (Ahem) sehingga tampil kotak.
+**Belum:** Workflow `Tablet Preview` belum dijalankan (workflow_dispatch butuh token GitHub; sesi ini tidak punya). Hasil CI `flutter_ci` untuk commit ini belum dicek.
+**Berkas:** `preview/tablet_preview_test.dart` (diubah), `preview/assets/Roboto.ttf` (dibuat), `.github/workflows/tablet_preview.yml` (dibuat), `point.md` (diubah).
+**Langkah berikutnya:**
+1. Owner jalankan workflow "Tablet Preview" dari tab Actions.
+2. Unduh artifact `tablet-preview`, periksa 4 PNG.
+3. Jika `flutter analyze` mengeluh soal `preview/`, perbaiki lint di file itu.
+**Catatan:** Ikon MaterialIcons kemungkinan tidak termuat di test sehingga bisa tampil kotak; yang valid hanya tata letak dan teks.
