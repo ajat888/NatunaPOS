@@ -56,7 +56,24 @@ void main() {
               )
               .first,
         );
-        expect(scrollable.position.maxScrollExtent, 0);
+        final titles = [
+          'Target Biaya Tetap Hari Ini',
+          'Status Sinkronisasi',
+          'Pesanan & Pembatalan',
+          'Terlaris Hari Ini',
+        ];
+        final dys = [
+          for (final title in titles)
+            if (find.text(title).evaluate().isNotEmpty)
+              '$title=${tester.getTopLeft(find.text(title)).dy.toStringAsFixed(0)}'
+            else
+              '$title=-',
+        ];
+        expect(
+          scrollable.position.maxScrollExtent,
+          0,
+          reason: 'extent=${scrollable.position.maxScrollExtent} ${dys.join(' ')}',
+        );
         },
       );
     }
