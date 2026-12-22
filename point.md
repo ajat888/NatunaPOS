@@ -1384,3 +1384,12 @@
 **Berkas:** `lib/screens/dashboard_screen.dart` (diubah, 488 baris). Kartu ringkasan dipindah ke variabel lokal `cardMasuk`, `cardTransaksi`, `cardKeluar`, `cardSisa` supaya tidak diduplikasi. Mode compact dan mode tinggi tidak berubah.
 **Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes di Tab A9 landscape: apakah 4 kartu muat dalam satu baris (angka "Rp 1.250.000" harus tidak terpotong). 3. Jika masih scroll, owner memilih: dua kolom Beranda, atau pindah kartu tertentu.
 **Catatan:** Dashboard dan POS dialog sudah dibuat dua kolom di commit sebelumnya (`2478bf3`). Perubahan Beranda ini terpisah dari perubahan dialog pembayaran. Jangan digabung.
+
+## Dialog Pembayaran: padatkan saat layar pendek — 2026-12-22 23:55
+
+**Tujuan:** Semua bagian Dialog Pembayaran terlihat tanpa scroll di tablet landscape. Daftar item boleh di-scroll untuk 7 item.
+**Putusan:** Owner memilih padatkan saja (bukan dialog layar penuh). Dua kolom dari commit `2478bf3` tetap dipakai. Saat layar pendek: jarak dan padding dikurangi, tinggi daftar item 110 dp (sebelumnya 130), total 18 sp dan status 16 sp (sebelumnya 20), padding tombol nominal cepat 6 dp horizontal supaya "UANG PAS" dan "100.000" tidak turun baris. Semua elemen tetap ada.
+**Belum:** Belum dijalankan di Flutter dan belum dicek CI. Foto owner menunjukkan tombol "UANG PAS" dan "100.000" turun baris dan bagian bawah dialog terpotong. Perbaikan ini belum diverifikasi di layar.
+**Berkas:** `lib/screens/pos/pos_payment_dialog.dart` (diubah, 477 baris).
+**Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes di Tab A9 landscape dengan pesanan 7 item: semua tombol satu baris, status dan tombol BATAL/BAYAR terlihat. 3. Jika masih terpotong, kurangi lagi tinggi daftar item atau jarak.
+**Catatan:** Ini terpisah dari entri Beranda (`25961e7`). Jangan digabung.
