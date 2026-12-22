@@ -265,15 +265,15 @@ class _DashboardAlertsCard extends StatelessWidget {
     final rows = <Widget>[];
     if (openOrderCount > 0) {
       rows.add(Text(
-        '$openOrderCount belum dibayar • Rp ${formatCurrency.format(openOrderValue)}',
+        '$openOrderCount pesanan belum dibayar • Rp ${formatCurrency.format(openOrderValue)}',
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
           color: AppTheme.textColor,
         ),
       ));
       rows.add(Text(
-        'Terlama $oldestMinutes menit • ketuk buka Kasir',
+        'Terlama menunggu $oldestMinutes menit. Ketuk untuk buka Kasir.',
         style: TextStyle(
           fontSize: 12,
           color: stale ? AppTheme.dangerColor : AppTheme.textLightColor,
@@ -283,9 +283,9 @@ class _DashboardAlertsCard extends StatelessWidget {
     if (voidCount > 0) {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: 6));
       rows.add(Text(
-        '$voidCount dibatalkan • Rp ${formatCurrency.format(voidTotal)}',
+        '$voidCount transaksi dibatalkan • Rp ${formatCurrency.format(voidTotal)}',
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
           color: AppTheme.textColor,
         ),
