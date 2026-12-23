@@ -1,12 +1,14 @@
 part of 'printer_service.dart';
 
 extension PrinterClosingReceipt on PrinterService {
-  Future<bool> printClosing(DailyClosing closing, {int? target}) {
+  Future<bool> printClosing(DailyClosing closing,
+      {int? target, DateTime? from}) {
     return _printBytesOf(
-        (generator) async => _closingBytes(closing, target, generator));
+        (generator) async => _closingBytes(closing, target, generator, from));
   }
 
-  List<int> _closingBytes(DailyClosing c, int? target, Generator g) {
+  List<int> _closingBytes(
+      DailyClosing c, int? target, Generator g, DateTime? from) {
     final settings = AppSettings.instance;
     final fmt = NumberFormat.decimalPattern('id');
     final bytes = <int>[];
@@ -24,12 +26,20 @@ extension PrinterClosingReceipt on PrinterService {
       ),
     ));
     bytes.addAll(g.text(
-      'LAPORAN CLOSING',
+      from == null ? 'LAPORAN CLOSING' : 'LAPORAN CLOSING BULANAN',
       styles: const PosStyles(align: PosAlign.center, bold: true),
     ));
     bytes.addAll(g.hr());
-    bytes.addAll(_line(g, 'Tanggal',
-        DateFormat('dd/MM/yyyy').format(c.closedAt)));
+    if (from == null) {
+      bytes.addAll(_line(g, 'Tanggal',
+          DateFormat('dd/MM/yyyy').format(c.closedAt)));
+    } else {
+      bytes.addAll(_line(
+          g,
+          'Periode',
+          '${DateFormat('dd/MM/yy').format(from)} - '
+              '${DateFormat('dd/MM/yy').format(c.closedAt)}'));
+    }
     bytes.addAll(_line(g, 'Oleh', c.closedBy));
     bytes.addAll(_line(g, 'Waktu', DateFormat('HH:mm').format(c.closedAt)));
     bytes.addAll(g.hr());

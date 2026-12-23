@@ -18,16 +18,19 @@ class ClosingPdfService {
   ClosingPdfService._();
   static final ClosingPdfService instance = ClosingPdfService._();
 
-  Future<String> generate(DailyClosing closing, {int? target}) async {
+  Future<String> generate(DailyClosing closing,
+      {int? target, DateTime? from}) async {
     final day = DateTime.parse(closing.closingDate);
+    final start = from ?? day;
     final end = day.add(const Duration(days: 1));
+    final monthly = from != null;
     final summary =
-        await ReportService.instance.buildReport(from: day, to: day);
+        await ReportService.instance.buildReport(from: start, to: day);
     final transactions = await LocalDb.instance
-        .getTransactionsBetween(day, end, limit: null);
+        .getTransactionsBetween(start, end, limit: null);
     transactions.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final expenses =
-        await LocalDb.instance.getExpensesBetween(day, end, limit: null);
+        await LocalDb.instance.getExpensesBetween(start, end, limit: null);
     expenses.sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     final doc = pw.Document();
@@ -40,12 +43,18 @@ class ClosingPdfService {
             AppSettings.instance.storeName.value.toUpperCase(),
             style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('Laporan Closing Harian', style: const pw.TextStyle(fontSize: 11)),
+          pw.Text(monthly ? 'Laporan Closing Bulanan' : 'Laporan Closing Harian',
+              style: const pw.TextStyle(fontSize: 11)),
           pw.SizedBox(height: 4),
           pw.Text(
-            'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} • '
-            'Ditutup oleh ${closing.closedBy} pada '
-            '${DateFormat('HH:mm').format(closing.closedAt)}',
+            monthly
+                ? 'Periode ${DateFormat('dd/MM/yyyy').format(start)} - '
+                    '${DateFormat('dd/MM/yyyy').format(day)} • '
+                    'Ditutup oleh ${closing.closedBy} pada '
+                    '${DateFormat('HH:mm').format(closing.closedAt)}'
+                : 'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} • '
+                    'Ditutup oleh ${closing.closedBy} pada '
+                    '${DateFormat('HH:mm').format(closing.closedAt)}',
             style: const pw.TextStyle(fontSize: 9),
           ),
           pw.SizedBox(height: 12),
@@ -66,7 +75,8 @@ class ClosingPdfService {
     }
     final folder = Directory(_folderPath);
     if (!folder.existsSync()) folder.createSync(recursive: true);
-    final file = File('${folder.path}/${closing.closingDate}.pdf');
+    final file = File('${folder.path}/'
+        '${monthly ? '${DateFormat('yyyy-MM').format(day)}_bulanan' : closing.closingDate}.pdf');
     await file.writeAsBytes(await doc.save());
     return file.path;
   }

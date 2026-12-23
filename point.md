@@ -1402,3 +1402,12 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: P2-19, P3-08, ringkasan status), `point.md` (diubah).
 **Langkah berikutnya:** Owner memilih bug yang mau diperbaiki (P2-19 atau P3-08) dan menyetujui scope; kerjakan satu per satu.
 **Catatan:** Verifikasi statis (Flutter tidak dijalankan, §14). P2-19 hanya salah tampil di PDF, data tersimpan tidak terpengaruh.
+
+## Cetak struk & PDF closing juga bulanan (awal bulan s/d hari ini) — 2026-12-23 21:25
+
+**Tujuan:** Saat tutup buku, selain laporan harian, struk dan PDF juga memuat laporan bulan berjalan (tanggal 1 s/d hari closing).
+**Putusan:** Owner memilih rentang "awal bulan s/d hari ini"; keluaran terpisah (2 struk + 2 PDF; PDF bulanan bernama `<yyyy-MM>_bulanan.pdf` agar tidak menimpa PDF harian); tombol CETAK ULANG STRUK / CETAK ULANG PDF di layar Sudah Closing ikut mencetak harian + bulanan. Pada tanggal 1 laporan bulanan tidak dibuat (sama dengan harian). Laporan bulanan memakai `ReportService.buildReport(from: tgl 1, to: hari closing)` dan target biaya tetap `FixedCostMath.share` untuk rentang yang sama.
+**Belum:** Belum dijalankan di Flutter dan belum dicek CI (verifikasi statis saja, Flutter tidak terpasang). Belum diuji di printer Bluetooth.
+**Berkas:** `lib/services/printer_closing_receipt.dart` (diubah: parameter `from`, judul "LAPORAN CLOSING BULANAN" + baris Periode), `lib/services/closing_pdf_service.dart` (diubah: parameter `from`, judul/Periode, nama file bulanan, rentang query & ringkasan), `lib/screens/closing_screen.dart` (diubah: `_periodsFor`, `_targetFor(from:)`, loop di `_savePdf` dan `_printClosing`).
+**Langkah berikutnya:** 1. Push commit. 2. Cek `flutter_ci` hijau. 3. Owner tes tutup buku di tanggal bukan 1: keluar 2 struk dan 2 PDF (harian `<tanggal>.pdf`, bulanan `<yyyy-MM>_bulanan.pdf`). 4. Cek CETAK ULANG STRUK/PDF juga mencetak keduanya.
+**Catatan:** P2-19 (VOID ikut di tabel PDF) tetap berlaku dan kini juga memengaruhi PDF bulanan; belum diperbaiki karena bukan bagian permintaan ini. `closedAt` dipakai untuk tanggal closing di struk/PDF, sedangkan `closingDate` untuk nama file harian (perilaku lama).

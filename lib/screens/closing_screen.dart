@@ -90,33 +90,45 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
   }
 
-  int? _targetFor(DailyClosing closing) {
+  int? _targetFor(DailyClosing closing, {DateTime? from}) {
     final monthly = FixedCostSettings.instance.currentMonthly;
     if (monthly <= 0) return null;
     final day = DateTime.parse(closing.closingDate);
-    return FixedCostMath.share(monthly: monthly, from: day, to: day);
+    return FixedCostMath.share(monthly: monthly, from: from ?? day, to: day);
+  }
+
+  List<DateTime?> _periodsFor(DailyClosing closing) {
+    final day = DateTime.parse(closing.closingDate);
+    final monthStart = DateTime(day.year, day.month, 1);
+    return [null, if (monthStart != day) monthStart];
   }
 
   Future<void> _savePdf(
     DailyClosing closing,
     ScaffoldMessengerState messenger,
   ) async {
-    try {
-      final path = await ClosingPdfService.instance
-          .generate(closing, target: _targetFor(closing));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('PDF closing tersimpan di: $path'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('PDF closing gagal dibuat. Closing tetap tersimpan.'),
-          backgroundColor: AppTheme.dangerColor,
-        ),
-      );
+    for (final from in _periodsFor(closing)) {
+      try {
+        final path = await ClosingPdfService.instance.generate(closing,
+            target: _targetFor(closing, from: from), from: from);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(from == null
+                ? 'PDF closing tersimpan di: $path'
+                : 'PDF closing bulanan tersimpan di: $path'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } catch (_) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(from == null
+                ? 'PDF closing gagal dibuat. Closing tetap tersimpan.'
+                : 'PDF closing bulanan gagal dibuat. Closing tetap tersimpan.'),
+            backgroundColor: AppTheme.dangerColor,
+          ),
+        );
+      }
     }
   }
 
@@ -145,9 +157,14 @@ class _ClosingScreenState extends State<ClosingScreen> {
       );
       return;
     }
-    final printed = await PrinterService.instance
-        .printClosing(closing, target: _targetFor(closing))
-        .timeout(const Duration(seconds: 15), onTimeout: () => false);
+    var printed = true;
+    for (final from in _periodsFor(closing)) {
+      final ok = await PrinterService.instance
+          .printClosing(closing,
+              target: _targetFor(closing, from: from), from: from)
+          .timeout(const Duration(seconds: 15), onTimeout: () => false);
+      printed = printed && ok;
+    }
     if (!printed) {
       messenger.showSnackBar(
         const SnackBar(
