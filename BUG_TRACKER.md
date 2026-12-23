@@ -1,6 +1,6 @@
 # BUG TRACKER — NatunaPOS
 
-**Terakhir diperbarui:** 2026-12-22
+**Terakhir diperbarui:** 2026-12-23
 **Sumber temuan:** Audit forensik data integrity (lihat riwayat diskusi).
 **Cara pakai di sesi berikutnya:** Baca file ini sebelum mengerjakan bug apa pun. Hanya kerjakan bug yang diminta user. Jangan menganggap bug sudah diperbaiki kecuali status diubah dengan bukti (commit, hasil tes, atau hasil query).
 
@@ -246,6 +246,13 @@
 - Dampak: baris ditolak bisa hilang dari Data Ditolak atau isi lokal yang ditolak tertimpa, bertentangan dengan janji P2-11.
 - Langkah perbaikan minimal: lewati baris `sync_rejected = 1` di semua jalur pull dan upsert, atau pertahankan kolom penolakan saat replace.
 
+**P2-19 — Tabel penjualan PDF closing ikut memuat transaksi VOID**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/services/closing_pdf_service.dart` → `generate`, `_salesTable`; `lib/core/local_db/local_db_reports.dart` → `getTransactionsBetween` (tanpa filter `is_voided`)
+- Penyebab: ringkasan di PDF memakai `ReportSummary` yang mengecualikan transaksi void, tetapi tabel "Penjualan (N transaksi)" diambil dari `getTransactionsBetween`, yang hanya memfilter `is_deleted = 0`. Transaksi void ikut tampil dan ikut dihitung di judul.
+- Dampak: judul "Penjualan (N transaksi)" dan jumlah baris di PDF tidak cocok dengan "Jumlah Transaksi" di ringkasan/struk. Pembaca PDF bisa mengira total transaksi lebih banyak. Tidak memengaruhi data tersimpan.
+- Langkah perbaikan minimal: filter `is_voided = 0` saat mengambil transaksi untuk tabel penjualan PDF, atau tampilkan void terpisah dengan judul yang tidak menyebut "Penjualan".
+
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
@@ -281,13 +288,20 @@
 - Dampak: jika layar closing dibiarkan terbuka melewati tengah malam, closing disimpan untuk tanggal baru dengan total hari sebelumnya.
 - Langkah perbaikan minimal: simpan tanggal yang dipakai saat `_load` dan gunakan tanggal itu saat submit, atau muat ulang saat tanggal berubah.
 
+**P3-08 — Batas waktu cetak struk closing lebih pendek dari total waktu internal printer**
+- Status: TERKONFIRMASI (kode).
+- File/fungsi: `lib/screens/closing_screen.dart` → `_printClosing` (`.timeout(15 dtk)`); `lib/services/printer_service.dart` → `_printBytesOf` (8 dtk cek Bluetooth, 8 dtk status koneksi, 8 dtk connect, 8 dtk profile, 10 dtk tulis)
+- Penyebab: `_printClosing` membungkus `PrinterService.printClosing` dengan timeout 15 detik, padahal total timeout internalnya bisa sampai sekitar 42 detik.
+- Dampak: saat printer lambat atau harus menyambung ulang, layar menampilkan "Struk closing gagal dicetak" padahal printer masih mencetak. Struk tercetak dan closing tetap tersimpan, jadi pesan yang salah, bukan kehilangan data.
+- Langkah perbaikan minimal: naikkan timeout di `_printClosing` melebihi total timeout internal, atau teruskan timeout dari dalam `_printBytesOf` saja.
+
 ## Ringkasan status
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 12 | 2 (P1-11, P1-12) | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 18 | 7 (P2-01, 06, 07, 08, 16, 17, 18) | 11 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15) |
-| P3 | 7 | 7 | 0 |
+| P2 | 19 | 8 (P2-01, 06, 07, 08, 16, 17, 18, 19) | 11 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15) |
+| P3 | 8 | 8 | 0 |
 
 ## Catatan untuk sesi berikutnya
 

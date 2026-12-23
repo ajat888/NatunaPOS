@@ -1393,3 +1393,12 @@
 **Berkas:** `lib/screens/pos/pos_payment_dialog.dart` (diubah, 477 baris).
 **Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes di Tab A9 landscape dengan pesanan 7 item: semua tombol satu baris, status dan tombol BATAL/BAYAR terlihat. 3. Jika masih terpotong, kurangi lagi tinggi daftar item atau jarak.
 **Catatan:** Ini terpisah dari entri Beranda (`25961e7`). Jangan digabung.
+
+## Catat temuan struk & PDF closing ke BUG_TRACKER — 2026-12-23 21:10
+
+**Tujuan:** Menindaklanjuti permintaan "Fokus cetak struk dan pdf saat closing" dengan mencatat temuan.
+**Putusan:** Temuan masuk bug → dicatat di `BUG_TRACKER.md`: P2-19 (tabel Penjualan PDF closing ikut memuat transaksi VOID, judul "N transaksi" tidak cocok dengan ringkasan) dan P3-08 (timeout 15 dtk di `_printClosing` lebih pendek dari total timeout internal printer ~42 dtk, pesan gagal padahal struk tercetak). Ringkasan status diperbarui (P2 19, P3 8). Bukan bug (tidak dicatat): perbedaan field struk vs PDF dan urutan cetak→PDF sebelum logout.
+**Belum:** Belum ada perbaikan kode; menunggu keputusan owner bug mana yang dikerjakan.
+**Berkas:** `BUG_TRACKER.md` (diubah: P2-19, P3-08, ringkasan status), `point.md` (diubah).
+**Langkah berikutnya:** Owner memilih bug yang mau diperbaiki (P2-19 atau P3-08) dan menyetujui scope; kerjakan satu per satu.
+**Catatan:** Verifikasi statis (Flutter tidak dijalankan, §14). P2-19 hanya salah tampil di PDF, data tersimpan tidak terpengaruh.
