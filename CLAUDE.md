@@ -17,6 +17,9 @@ cukup membaca file ini lalu langsung melanjutkan.
 1. Simpan inti diskusi di `point.md` pada akar repo. **Satu file, hanya
    ditambah** (append): tambahkan entri baru di bagian bawah. Jangan
    membuat variasi lain seperti `point.md.bak` atau `point2.md`.
+   Saat entri `point.md` lebih dari 20, rotasi entri lama ke
+   `docs/point-arsip.md` (satu file arsip, append di bagian atas entri
+   lama dipertahankan urutannya) dan sisakan ~10–15 entri terbaru.
 2. **Sebelum limit token/kuota percakapan habis, lebih cepat lebih baik**,
    tulis `point.md` sampai lengkap; jangan menunggu sampai kehabisan dan
    tidak bisa menulis. Memperbarui `point.md` boleh kapan saja ketika ada
@@ -46,7 +49,8 @@ cukup membaca file ini lalu langsung melanjutkan.
    ```
 
 5. Di awal percakapan lanjutan: baca `point.md` dulu sebelum bertanya
-   ulang, supaya konteks tidak hilang.
+   ulang, supaya konteks tidak hilang. `docs/point-arsip.md` hanya dibaca
+   bila perlu konteks lama.
 6. Kalau giliran berakhir tanpa memperbarui `point.md`, sebutkan alasannya
    secara ringkas di awal balasan ("point.md tidak diperbarui karena …"),
    jangan diam saja.
