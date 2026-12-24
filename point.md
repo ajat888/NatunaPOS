@@ -1429,3 +1429,12 @@
 **Berkas:** `lib/screens/closing_screen.dart` (diubah), `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes tutup buku di hari terakhir bulan (harus keluar 2 struk/PDF) dan di tanggal lain (harus 1 saja).
 **Catatan:** Sebelumnya laporan bulanan dibuat setiap tanggal selain 1; sekarang hanya di hari terakhir bulan. P2-19 (VOID di tabel PDF) hanya judul yang diperbaiki, baris VOID di tabel belum disentuh.
+
+## MCP Codebase (codebase-memory) belum termuat di sesi DSH — 2026-12-24 17:10
+
+**Tujuan:** Owner ingin agen memakai MCP Codebase (server `codebase-memory-mcp`, terpasang di `/root/.local/bin/codebase-memory-mcp`, patch DSH di `/root/workspace/codebase-memory-mcp-bundle/cordis.patch.yml`).
+**Putusan:** Dibuat `/sdcard/Documents/NatunaPOS/.mcp.json` berisi server `codebase-memory` (stdio, command `/root/.local/bin/codebase-memory-mcp`) agar terbaca sebagai konfigurasi MCP proyek. Repo sudah diindeks (mode fast) ke project `sdcard-Documents-NatunaPOS`; pencarian lewat `codebase-memory-mcp cli --quiet --json search_graph '{"project":"sdcard-Documents-NatunaPOS","query":"..."}'` sudah berhasil (contoh: `_periodsFor` ditemukan di `lib/screens/closing_screen.dart`). Alternatif ditolak: mengubah konfigurasi DSH (lokasi tidak diketahui, di luar repo).
+**Belum:** Server belum muncul di daftar tool MCP sesi ini; perlu sesi DSH baru / restart DSH agar `.mcp.json` terbaca. `.mcp.json` belum di-commit (menyimpan path absolut `/root/...`).
+**Berkas:** `.mcp.json` (dibuat, untracked), `point.md` (diubah).
+**Langkah berikutnya:** 1. Owner mulai sesi baru DSH di repo ini, cek apakah `codebase-memory` termuat. 2. Bila tidak termuat, aktifkan patch `cordis.patch.yml` di DSH. 3. Sementara itu agen bisa memanggil tool via CLI `codebase-memory-mcp cli`.
+**Catatan:** Index disimpan di `~/.cache/codebase-memory-mcp` (bukan di repo).
