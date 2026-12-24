@@ -1528,3 +1528,11 @@
 **Belum:** Belum diuji Flutter/CI. Owner belum mencetak ulang.
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing dan pastikan header di tengah.
+
+## Build APK lebih cepat (tanpa risiko) — 2026-12-24 23:05
+
+**Tujuan:** Build APK masih 3m36s (run #616) setelah cache Gradle.
+**Putusan:** Rincian step: setup Flutter 8s, pub get 9s, setup Gradle 15s, `flutter build apk` 2m17s, post Gradle (simpan cache) 28s. Yang diubah: (1) `android/gradle.properties` tambah `org.gradle.caching=true` dan `org.gradle.parallel=true` (aman, build cache lokal + paralel), (2) `flutter build apk` pakai `--no-pub` karena `flutter pub get` sudah dijalankan di step sebelumnya (hemat beberapa detik). Tidak dipakai: `--no-tree-shake-icons` (APK membesar), ubah runner/target (sudah minimal arm64).
+**Belum:** Belum diuji; `flutter build` butuh Flutter lokal untuk memastikan `--no-pub` diterima di 3.24.0 (flag standar Flutter). Sisa waktu didominasi compile AOT + Gradle yang sulit dipangkas tanpa risiko.
+**Berkas:** `android/gradle.properties` (diubah), `.github/workflows/build-apk.yml` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek run Build APK berikutnya: harus hijau dan sedikit lebih cepat; kalau `--no-pub` bermasalah, hapus flag itu.

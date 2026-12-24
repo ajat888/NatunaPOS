@@ -55,7 +55,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           UPDATE_MANIFEST_URL: ${{ secrets.UPDATE_MANIFEST_URL }}
           API_BASE_URL: "https://natunapos.vercel.app"
-        run: flutter build apk --release --target-platform android-arm64 --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" --dart-define=UPDATE_MANIFEST_URL="$UPDATE_MANIFEST_URL" --dart-define=API_BASE_URL="$API_BASE_URL"
+        run: flutter build apk --release --no-pub --target-platform android-arm64 --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" --dart-define=UPDATE_MANIFEST_URL="$UPDATE_MANIFEST_URL" --dart-define=API_BASE_URL="$API_BASE_URL"
 
       - name: Siapkan APK dengan nama NatunaPOS
         run: cp build/app/outputs/flutter-apk/app-release.apk NatunaPOS.apk
