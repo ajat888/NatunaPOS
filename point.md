@@ -1394,15 +1394,6 @@
 **Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes di Tab A9 landscape dengan pesanan 7 item: semua tombol satu baris, status dan tombol BATAL/BAYAR terlihat. 3. Jika masih terpotong, kurangi lagi tinggi daftar item atau jarak.
 **Catatan:** Ini terpisah dari entri Beranda (`25961e7`). Jangan digabung.
 
-## Catat temuan struk & PDF closing ke BUG_TRACKER — 2026-12-23 21:10
-
-**Tujuan:** Menindaklanjuti permintaan "Fokus cetak struk dan pdf saat closing" dengan mencatat temuan.
-**Putusan:** Temuan masuk bug → dicatat di `BUG_TRACKER.md`: P2-19 (tabel Penjualan PDF closing ikut memuat transaksi VOID, judul "N transaksi" tidak cocok dengan ringkasan) dan P3-08 (timeout 15 dtk di `_printClosing` lebih pendek dari total timeout internal printer ~42 dtk, pesan gagal padahal struk tercetak). Ringkasan status diperbarui (P2 19, P3 8). Bukan bug (tidak dicatat): perbedaan field struk vs PDF dan urutan cetak→PDF sebelum logout.
-**Belum:** Belum ada perbaikan kode; menunggu keputusan owner bug mana yang dikerjakan.
-**Berkas:** `BUG_TRACKER.md` (diubah: P2-19, P3-08, ringkasan status), `point.md` (diubah).
-**Langkah berikutnya:** Owner memilih bug yang mau diperbaiki (P2-19 atau P3-08) dan menyetujui scope; kerjakan satu per satu.
-**Catatan:** Verifikasi statis (Flutter tidak dijalankan, §14). P2-19 hanya salah tampil di PDF, data tersimpan tidak terpengaruh.
-
 ## Cetak struk & PDF closing juga bulanan (awal bulan s/d hari ini) — 2026-12-23 21:25
 
 **Tujuan:** Saat tutup buku, selain laporan harian, struk dan PDF juga memuat laporan bulan berjalan (tanggal 1 s/d hari closing).
@@ -1411,3 +1402,12 @@
 **Berkas:** `lib/services/printer_closing_receipt.dart` (diubah: parameter `from`, judul "LAPORAN CLOSING BULANAN" + baris Periode), `lib/services/closing_pdf_service.dart` (diubah: parameter `from`, judul/Periode, nama file bulanan, rentang query & ringkasan), `lib/screens/closing_screen.dart` (diubah: `_periodsFor`, `_targetFor(from:)`, loop di `_savePdf` dan `_printClosing`).
 **Langkah berikutnya:** 1. Push commit. 2. Cek `flutter_ci` hijau. 3. Owner tes tutup buku di tanggal bukan 1: keluar 2 struk dan 2 PDF (harian `<tanggal>.pdf`, bulanan `<yyyy-MM>_bulanan.pdf`). 4. Cek CETAK ULANG STRUK/PDF juga mencetak keduanya.
 **Catatan:** P2-19 (VOID ikut di tabel PDF) tetap berlaku dan kini juga memengaruhi PDF bulanan; belum diperbaiki karena bukan bagian permintaan ini. `closedAt` dipakai untuk tanggal closing di struk/PDF, sedangkan `closingDate` untuk nama file harian (perilaku lama).
+
+## Revert commit 7ce8607 (P2-19 & P3-08 catatan BUG_TRACKER) — 2026-12-24 15:50
+
+**Tujuan:** Membatalkan commit `7ce8607` ("Catat P2-19 dan P3-08: temuan cetak struk dan PDF closing") atas permintaan owner.
+**Putusan:** Owner memilih revert penuh, termasuk menghapus entri `point.md` dari `7ce8607` (sadar bertentangan dengan `CLAUDE.md` yang melarang menghapus riwayat diskusi). Alternatif revert hanya `BUG_TRACKER.md` ditolak owner.
+**Belum:** Status P2-19 dan P3-08 kembali belum tercatat di `BUG_TRACKER.md`; jika ingin dicatat lagi, buat ulang sebagai entri baru.
+**Berkas:** `BUG_TRACKER.md` (diubah: revert `7ce8607`), `point.md` (diubah: entri `7ce8607` dihapus, entri ini ditambahkan).
+**Langkah berikutnya:** Push commit revert ke `origin main`, lalu cek hasilnya.
+**Catatan:** Entri `point.md` dari `7ce8607` sudah hilang dari repo; untuk melihatnya kembali gunakan `git show 7ce8607:point.md`.
