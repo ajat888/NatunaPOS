@@ -1438,3 +1438,12 @@
 **Berkas:** `.mcp.json` (dibuat, untracked), `point.md` (diubah).
 **Langkah berikutnya:** 1. Owner mulai sesi baru DSH di repo ini, cek apakah `codebase-memory` termuat. 2. Bila tidak termuat, aktifkan patch `cordis.patch.yml` di DSH. 3. Sementara itu agen bisa memanggil tool via CLI `codebase-memory-mcp cli`.
 **Catatan:** Index disimpan di `~/.cache/codebase-memory-mcp` (bukan di repo).
+
+## MCP Codebase aktif di sesi DSH — 2026-12-24 17:30
+
+**Tujuan:** Memastikan MCP Codebase (`codebase-memory`) termuat di DSH.
+**Putusan:** Tidak perlu mencari plugin `@deepseek-ai/dsh-mcp-client` di daftar plugin DSH; server sudah termuat lewat `.mcp.json` di akar repo (commit `17e8fa7`). Tool `search_graph`, `get_code_snippet`, `trace_path` sudah bisa dipanggil dan terverifikasi (`_periodsFor` di `lib/screens/closing_screen.dart:100`). `cordis.patch.yml` di `/root/workspace/codebase-memory-mcp-bundle/` hanya patch konfigurasi, bukan plugin yang dipasang manual.
+**Belum:** Tidak ada.
+**Berkas:** `.mcp.json` (dibuat, commit `17e8fa7`), `point.md` (diubah).
+**Langkah berikutnya:** Lanjut kerja biasa; bila sesi baru tidak memuat `codebase-memory`, cek `.mcp.json` masih ada dan restart DSH.
+**Catatan:** Daftar plugin DSH tidak menampilkan MCP server proyek; itu wajar.
