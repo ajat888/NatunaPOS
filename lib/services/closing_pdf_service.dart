@@ -49,10 +49,10 @@ class ClosingPdfService {
           pw.Text(
             monthly
                 ? 'Periode ${DateFormat('dd/MM/yyyy').format(start)} - '
-                    '${DateFormat('dd/MM/yyyy').format(day)} • '
+                    '${DateFormat('dd/MM/yyyy').format(day)} - '
                     'Ditutup oleh ${closing.closedBy} pada '
                     '${DateFormat('HH:mm').format(closing.closedAt)}'
-                : 'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} • '
+                : 'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} - '
                     'Ditutup oleh ${closing.closedBy} pada '
                     '${DateFormat('HH:mm').format(closing.closedAt)}',
             style: const pw.TextStyle(fontSize: 9),
@@ -131,7 +131,7 @@ class ClosingPdfService {
         'Pembatalan',
         s.totalVoidCount == 0
             ? 'Tidak ada'
-            : '${s.totalVoidCount} • ${rp(s.totalVoidAmount + s.totalVoidOpenOrderAmount)}',
+            : '${s.totalVoidCount} - ${rp(s.totalVoidAmount + s.totalVoidOpenOrderAmount)}',
       ),
     ]);
     return [

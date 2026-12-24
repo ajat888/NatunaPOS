@@ -1472,3 +1472,11 @@
 **Berkas:** `lib/core/local_db/local_db_closings.dart` (diubah: `deleteDailyClosingByDate`), `lib/screens/closing_screen.dart` (diubah: `_cancelClosing`, parameter `onCancel`), `lib/screens/closing/already_closed_view.dart` (diubah: tombol BATALKAN CLOSING), `point.md` (diubah).
 **Langkah berikutnya:** 1. Push commit + cek `flutter_ci`. 2. Owner tes: closing → BATALKAN CLOSING → form closing terbuka lagi → closing ulang → sync → baris server terdorong ulang tanpa duplikat.
 **Catatan:** Satu batasan: `_load()` hanya memuat closing tanggal hari ini (`_todayKey()`), jadi tombol ini praktis untuk closing hari ini. Kalau closing tanggal lain, form tidak akan terbuka untuk tanggal itu.
+
+## Review PDF closing harian 24/12/2026 — 2026-12-24 20:55
+
+**Tujuan:** Memeriksa hasil PDF closing harian yang dikirim owner (`2026-12-24.pdf`).
+**Putusan:** Angka konsisten (52.000 − 25.500 = 26.500; 26.500 − 983.871 = −957.371; tunai 52.000 = total pembayaran; void 1 × 110.000 tidak masuk omzet). Satu perbaikan diterapkan: karakter `•` dirender sebagai kotak oleh font Helvetica PDF, diganti `-` di `closing_pdf_service.dart` (baris header Tanggal/Periode dan baris Pembatalan). Tidak diubah: baris "Penjualan impas Rp 1.930.615" (rumus benar, margin 26.500/52.000 = 51%, 983.871/0,51 ≈ 1,93 jt) dan PDF tidak menampilkan Cash Aktual/Selisih/Catatan (saat ini `cashActual = cashExpected`, `cashDifference = 0` di closing_screen, jadi belum berdampak).
+**Belum:** Perlu keputusan owner apakah PDF perlu ditambah baris Cash Seharusnya/Aktual/Selisih/Catatan seperti struk. Belum diuji di Flutter/CI.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: ganti `•` jadi `-`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing untuk memastikan tidak ada kotak.
