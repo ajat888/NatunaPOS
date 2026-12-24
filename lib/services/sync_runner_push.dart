@@ -339,6 +339,24 @@ class _SyncPusher {
     return failures;
   }
 
+  /// Nomor nota berikutnya untuk prefix hari yang sama, dihitung dari server.
+  /// Dipakai saat nota lokal bentrok dengan transaksi lama (reinstall).
+  Future<String> _serverNextNota(String userId, String notaNo) async {
+    final prefix = notaNo.substring(0, notaNo.lastIndexOf('-') + 1);
+    final rows = await _client
+        .from('transactions')
+        .select('nota_no')
+        .eq('user_id', userId)
+        .like('nota_no', '$prefix%');
+    var maxSeq = 0;
+    for (final r in (rows as List)) {
+      final raw = ((r as Map)['nota_no'] as String?) ?? '';
+      final seq = int.tryParse(raw.substring(prefix.length)) ?? 0;
+      if (seq > maxSeq) maxSeq = seq;
+    }
+    return '$prefix${maxSeq + 1}';
+  }
+
   Future<int> _pushTransactions(String userId) async {
     int failures = 0;
 
@@ -403,27 +421,49 @@ class _SyncPusher {
         }
 
         int? existingId;
-        final notaNo = tx.notaNo;
-        final probe = await (notaNo != null
-            ? _client
+        var notaNo = tx.notaNo;
+        // ponytail: 2 percobaan cukup; tabrakan beruntun hanya mungkin bila
+        // dua perangkat memakai nota yang sama bersamaan, dan unique index
+        // server tetap menjadi penjaga terakhir.
+        for (var attempt = 0; attempt < 2; attempt++) {
+          if (notaNo != null) {
+            final probe = await _client
                 .from('transactions')
-                .select('id, total')
+                .select('id, created_at_local')
                 .eq('user_id', userId)
                 .eq('nota_no', notaNo)
-                .limit(1)
-            : _client
+                .limit(1);
+            final rows = probe as List;
+            if (rows.isNotEmpty) {
+              final row = rows.first as Map;
+              final serverMs = (row['created_at_local'] as num?)?.toInt();
+              if (serverMs == localCreatedMs) {
+                existingId = (row['id'] as num).toInt();
+              } else {
+                // Nota sama tapi waktu beda: reinstall lalu jual lagi di hari
+                // yang sama. Jangan timpa transaksi lama, pakai nota baru.
+                notaNo = await _serverNextNota(userId, notaNo);
+                payload['nota_no'] = notaNo;
+                await _localDb.updateTransactionNotaNo(tx.id, notaNo);
+                continue;
+              }
+            }
+          } else {
+            final probe = await _client
                 .from('transactions')
                 .select('id, total')
                 .eq('user_id', userId)
                 .eq('created_at_local', localCreatedMs)
-                .limit(5));
-        final matches = (probe as List).where((e) {
-          if (notaNo != null) return true;
-          final t = ((e as Map)['total'] as num?)?.toInt();
-          return t == tx.total;
-        }).toList();
-        if (matches.isNotEmpty) {
-          existingId = ((matches.first as Map)['id'] as num).toInt();
+                .limit(5);
+            final matches = (probe as List).where((e) {
+              final t = ((e as Map)['total'] as num?)?.toInt();
+              return t == tx.total;
+            }).toList();
+            if (matches.isNotEmpty) {
+              existingId = ((matches.first as Map)['id'] as num).toInt();
+            }
+          }
+          break;
         }
 
         final items = tx.items

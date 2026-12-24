@@ -213,6 +213,16 @@ mixin LocalDbTransactions {
   if (!skipSync) await WriteNotifier.notify();
 }
 
+  Future<void> updateTransactionNotaNo(int id, String notaNo) async {
+    final db = await database;
+    await db.update(
+      'transactions',
+      {'nota_no': notaNo},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   Future<void> replaceTransactionId({
     required int oldId,
     required int newId,

@@ -1447,3 +1447,12 @@
 **Berkas:** `.mcp.json` (dibuat, commit `17e8fa7`), `point.md` (diubah).
 **Langkah berikutnya:** Lanjut kerja biasa; bila sesi baru tidak memuat `codebase-memory`, cek `.mcp.json` masih ada dan restart DSH.
 **Catatan:** Daftar plugin DSH tidak menampilkan MCP server proyek; itu wajar.
+
+## P2-08: perbaikan tabrakan nota saat reinstall (probe nota_no + waktu) — 2026-12-24 17:55
+
+**Tujuan:** Mencegah transaksi lama tertimpa saat reinstall di hari yang sama membuat `nextNotaNo` mulai dari 0001 lagi.
+**Putusan:** Owner menyetujui usulan. `_pushTransactions` (`lib/services/sync_runner_push.dart`) kini: probe `nota_no` mengambil `id, created_at_local`; jika `created_at_local` sama → transaksi sama (update via `p_existing_id`, perilaku lama); jika beda → tabrakan, ambil nomor berikutnya dari server lewat `_serverNextNota` (max seq server untuk prefix hari itu + 1), simpan ke lokal dengan `updateTransactionNotaNo`, push ulang (maks 2 percobaan). Jalur `nota_no` NULL tidak berubah. Alternatif ditolak: kembali ke format `NTN-<ID>-NNNN` (membatalkan keputusan format harian), UUID/unique created_at_local+total (sudah ditolak owner), sinkron counter saat jual (gagal saat offline).
+**Belum:** Belum dicompile/Flutter tidak tersedia di mesin ini, CI belum dicek. Belum diuji di perangkat (reinstall → jual offline → sync).
+**Berkas:** `lib/services/sync_runner_push.dart` (diubah: blok probe + helper `_serverNextNota`), `lib/core/local_db/local_db_transactions.dart` (diubah: `updateTransactionNotaNo`), `BUG_TRACKER.md` (diubah: catatan perbaikan di P2-08), `point.md` (diubah).
+**Langkah berikutnya:** 1. Push commit. 2. Cek `flutter_ci` (analyze + test). 3. Owner tes: jual 1 transaksi, sync; reinstall; jual offline; sync; cek server ada 2 baris dengan nota `NTN-DDMMYY-1` dan `NTN-DDMMYY-2` dan item keduanya utuh.
+**Catatan:** Verifikasi statis saja (Flutter tidak terpasang). Tabrakan hanya terdeteksi saat online; retry memakai `like('nota_no', prefix%)` ke server sehingga butuh satu request tambahan hanya saat tabrakan.
