@@ -1496,3 +1496,11 @@
 **Belum:** Belum diuji Flutter/CI.
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF bulanan (hari terakhir bulan / `from` diisi) untuk memastikan barisnya muncul.
+
+## PDF closing: tabel Penjualan & Pengeluaran disamakan dengan halaman Laporan — 2026-12-24 21:45
+
+**Tujuan:** Detail penjualan dan pengeluaran di PDF closing mengikuti format halaman Laporan.
+**Putusan:** Owner memilih hanya PDF yang diubah (struk closing tetap ringkasan) dan format Menu Terlaris (per menu). Tabel Penjualan PDF diganti menjadi `Menu Terlaris (N)` dari `summary.topProducts` (urut qty seperti halaman Laporan): kolom No, Menu, Porsi, Omzet, Untung, Margin. Tabel Pengeluaran kini dikelompokkan per nama pengeluaran (seperti kartu Pengeluaran di Laporan): Nama, Jumlah Transaksi, Total, urut total terbesar. Query `getTransactionsBetween`/`getExpensesBetween` di PDF dihapus; semuanya dari `ReportSummary`. Efek samping: P2-19 (VOID ikut di tabel) hilang dengan sendirinya karena `topProducts` hanya dari transaksi non-void; tabel Pengeluaran tidak lagi menampilkan kolom Jam dan Kategori.
+**Belum:** Belum diuji Flutter/CI. Owner belum meminta detail penjualan per transaksi dikembalikan.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_salesTable`, `_marginLabel`, `_expenseTable`, hapus import `local_db.dart`/`transaction.dart`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF closing dan bandingkan dengan halaman Laporan (Menu Terlaris & Pengeluaran).

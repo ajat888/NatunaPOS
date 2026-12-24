@@ -4,10 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../core/fixed_cost_math.dart';
-import '../core/local_db.dart';
 import '../models/daily_closing.dart';
 import '../models/expense.dart';
-import '../models/transaction.dart';
 import 'app_settings.dart';
 import 'report_service.dart';
 
@@ -22,16 +20,9 @@ class ClosingPdfService {
       {int? target, DateTime? from}) async {
     final day = DateTime.parse(closing.closingDate);
     final start = from ?? day;
-    final end = day.add(const Duration(days: 1));
     final monthly = from != null;
     final summary =
         await ReportService.instance.buildReport(from: start, to: day);
-    final transactions = await LocalDb.instance
-        .getTransactionsBetween(start, end, limit: null);
-    transactions.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    final expenses =
-        await LocalDb.instance.getExpensesBetween(start, end, limit: null);
-    expenses.sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     final doc = pw.Document();
     doc.addPage(
@@ -60,11 +51,11 @@ class ClosingPdfService {
           pw.SizedBox(height: 12),
           ..._summaryBlock(summary, closing, target),
           pw.SizedBox(height: 16),
-          _sectionTitle('Penjualan (${transactions.where((t) => !t.isVoided).length} transaksi)'),
-          _salesTable(transactions),
+          _sectionTitle('Menu Terlaris (${summary.topProducts.length})'),
+          _salesTable(summary.topProducts),
           pw.SizedBox(height: 16),
-          _sectionTitle('Pengeluaran (${expenses.length})'),
-          _expenseTable(expenses),
+          _sectionTitle('Pengeluaran (${summary.expenses.length})'),
+          _expenseTable(summary.expenses),
         ],
       ),
     );
@@ -217,46 +208,57 @@ class ClosingPdfService {
     );
   }
 
-  pw.Widget _salesTable(List<Transaction> txs) {
+  pw.Widget _salesTable(List<Map<String, dynamic>> products) {
     final fmt = NumberFormat.decimalPattern('id');
-    final timeFmt = DateFormat('HH:mm');
+    int money(Map<String, dynamic> p, String key) =>
+        (p[key] as num?)?.toInt() ?? 0;
     return pw.TableHelper.fromTextArray(
-      headers: const ['Jam', 'Nota', 'Metode', 'Item', 'Total', 'Status'],
+      headers: const ['No', 'Menu', 'Porsi', 'Omzet', 'Untung', 'Margin'],
       cellStyle: const pw.TextStyle(fontSize: 8),
       headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
       data: [
-        for (final t in txs)
+        for (int i = 0; i < products.length; i++)
           [
-            timeFmt.format(t.createdAt),
-            t.notaNo ?? '#${t.id}',
-            t.paymentMethod ?? '-',
-            _itemSummary(t),
-            fmt.format(t.total),
-            t.isVoided ? 'VOID' : 'OK',
+            '${i + 1}',
+            products[i]['name'] as String,
+            '${products[i]['qty_sold']}',
+            'Rp ${fmt.format(money(products[i], 'revenue'))}',
+            'Rp ${fmt.format(money(products[i], 'profit'))}',
+            _marginLabel(products[i]),
           ],
       ],
     );
   }
 
-  String _itemSummary(Transaction t) {
-    final text = t.items.take(2).map((i) => '${i.qty}x ${i.productName}').join(', ');
-    return t.items.length > 2 ? '$text, ...' : text;
+  String _marginLabel(Map<String, dynamic> p) {
+    final revenue = (p['revenue'] as num?)?.toInt() ?? 0;
+    final profit = (p['profit'] as num?)?.toInt() ?? 0;
+    final margin = revenue > 0 ? profit / revenue * 100 : 0.0;
+    return '${margin.toStringAsFixed(0)}%';
   }
 
   pw.Widget _expenseTable(List<Expense> exps) {
     final fmt = NumberFormat.decimalPattern('id');
-    final timeFmt = DateFormat('HH:mm');
+    final groups = <String, ({int total, int count})>{};
+    for (final e in exps) {
+      final g = groups[e.itemName];
+      groups[e.itemName] = (
+        total: (g?.total ?? 0) + e.amount,
+        count: (g?.count ?? 0) + 1,
+      );
+    }
+    final sorted = groups.entries.toList()
+      ..sort((a, b) => b.value.total.compareTo(a.value.total));
     return pw.TableHelper.fromTextArray(
-      headers: const ['Jam', 'Nama', 'Kategori', 'Jumlah'],
+      headers: const ['Nama', 'Jumlah Transaksi', 'Total'],
       cellStyle: const pw.TextStyle(fontSize: 8),
       headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
       data: [
-        for (final e in exps)
+        for (final g in sorted)
           [
-            timeFmt.format(e.createdAt),
-            e.itemName,
-            e.categoryName,
-            fmt.format(e.amount),
+            g.key,
+            '${g.value.count} transaksi',
+            '- Rp ${fmt.format(g.value.total)}',
           ],
       ],
     );
