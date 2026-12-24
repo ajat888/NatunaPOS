@@ -100,7 +100,8 @@ class _ClosingScreenState extends State<ClosingScreen> {
   List<DateTime?> _periodsFor(DailyClosing closing) {
     final day = DateTime.parse(closing.closingDate);
     final monthStart = DateTime(day.year, day.month, 1);
-    return [null, if (monthStart != day) monthStart];
+    final isLastDay = day.month != day.add(const Duration(days: 1)).month;
+    return [null, if (isLastDay) monthStart];
   }
 
   Future<void> _savePdf(
@@ -144,6 +145,25 @@ class _ClosingScreenState extends State<ClosingScreen> {
     await _printClosing(closing, ScaffoldMessenger.of(context));
   }
 
+  Future<DailyClosing> _monthlyClosing(
+    DailyClosing closing,
+    DateTime from,
+  ) async {
+    final day = DateTime.parse(closing.closingDate);
+    final s = await ReportService.instance.buildReport(from: from, to: day);
+    return closing.copyWith(
+      totalSales: s.totalSales,
+      totalTransactions: s.totalTransactions,
+      totalHpp: s.totalHpp,
+      totalExpenses: s.totalExpenses,
+      totalVoidAmount: s.totalVoidAmount + s.totalVoidOpenOrderAmount,
+      voidCount: s.totalVoidCount,
+      cashExpected: s.cashExpected,
+      cashActual: s.cashExpected,
+      cashDifference: 0,
+    );
+  }
+
   Future<void> _printClosing(
     DailyClosing closing,
     ScaffoldMessengerState messenger,
@@ -159,11 +179,17 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
     var printed = true;
     for (final from in _periodsFor(closing)) {
-      final ok = await PrinterService.instance
-          .printClosing(closing,
-              target: _targetFor(closing, from: from), from: from)
-          .timeout(const Duration(seconds: 15), onTimeout: () => false);
-      printed = printed && ok;
+      try {
+        final data =
+            from == null ? closing : await _monthlyClosing(closing, from);
+        final ok = await PrinterService.instance
+            .printClosing(data,
+                target: _targetFor(closing, from: from), from: from)
+            .timeout(const Duration(seconds: 15), onTimeout: () => false);
+        printed = printed && ok;
+      } catch (_) {
+        printed = false;
+      }
     }
     if (!printed) {
       messenger.showSnackBar(

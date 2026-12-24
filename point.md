@@ -1420,3 +1420,12 @@
 **Berkas:** `BUG_TRACKER.md`, `point.md` (ikut commit `9454167`), `lib/screens/closing_screen.dart` (diubah, belum di-commit), `Default/` (untracked).
 **Langkah berikutnya:** 1. Bila perlu, lanjutkan pekerjaan di `lib/screens/closing_screen.dart` yang masih modified.
 **Catatan:** `git fetch origin` sudah dijalankan sehingga `9454167` tersedia dan `main` kini di `9454167`.
+
+## Terapkan patch closing_bulanan.patch + push — 2026-12-24 16:35
+
+**Tujuan:** Menerapkan `.dsh-go/uploads/closing_bulanan.patch` ke `main` lalu push.
+**Putusan:** Patch diterapkan apa adanya (`git apply --check` bersih). Isi: laporan bulanan hanya pada hari terakhir bulan (`isLastDay` di `_periodsFor`, menggantikan syarat `monthStart != day`), judul "Penjualan (N transaksi)" di `closing_pdf_service.dart` menghitung transaksi non-void (`!t.isVoided`). Perubahan lokal `closing_screen.dart` yang sudah ada sebelum patch (helper `_monthlyClosing` + try/catch pada `_printClosing`) ikut masuk commit ini.
+**Belum:** Belum diuji di Flutter/printer; CI `flutter_ci` belum dicek.
+**Berkas:** `lib/screens/closing_screen.dart` (diubah), `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes tutup buku di hari terakhir bulan (harus keluar 2 struk/PDF) dan di tanggal lain (harus 1 saja).
+**Catatan:** Sebelumnya laporan bulanan dibuat setiap tanggal selain 1; sekarang hanya di hari terakhir bulan. P2-19 (VOID di tabel PDF) hanya judul yang diperbaiki, baris VOID di tabel belum disentuh.

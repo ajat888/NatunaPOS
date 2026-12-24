@@ -60,7 +60,7 @@ class ClosingPdfService {
           pw.SizedBox(height: 12),
           ..._summaryBlock(summary, target),
           pw.SizedBox(height: 16),
-          _sectionTitle('Penjualan (${transactions.length} transaksi)'),
+          _sectionTitle('Penjualan (${transactions.where((t) => !t.isVoided).length} transaksi)'),
           _salesTable(transactions),
           pw.SizedBox(height: 16),
           _sectionTitle('Pengeluaran (${expenses.length})'),
