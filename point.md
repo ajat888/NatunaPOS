@@ -1512,3 +1512,11 @@
 **Belum:** Belum diuji (butuh push + lihat durasi run berikutnya). Cache Gradle baru terasa mulai build kedua setelah cache terbentuk.
 **Berkas:** `.github/workflows/build-apk.yml` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek Build APK run berikutnya: build pertama mengisi cache (mungkin lebih lambat 10–20 dtk), build setelahnya harus lebih cepat. 3. Cek Flutter CI tetap berjalan untuk commit kode (paths-ignore hanya di build-apk).
+
+## PDF closing: header di tengah + logo + subtitle — 2026-12-24 22:20
+
+**Tujuan:** Menyamakan header PDF closing dengan struk pembayaran.
+**Putusan:** Header PDF dibungkus `pw.Column` rata tengah berisi (urut seperti struk): logo dari `AppSettings.logoPath` (tinggi 48 px, dilewati bila file tidak ada/gagal dibaca), nama toko kapital, `storeSubtitle`, `storeAddress`, `Telp: storePhone`, judul Laporan Closing Harian/Bulanan, dan baris Tanggal/Periode. Ditambah `pw.Divider` di bawah header. Isi lain (ringkasan, tabel) tetap rata kiri.
+**Belum:** Belum diuji Flutter/CI.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF closing dan cek header rata tengah dengan logo + subtitle.

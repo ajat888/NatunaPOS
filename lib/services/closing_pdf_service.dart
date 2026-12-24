@@ -24,31 +24,65 @@ class ClosingPdfService {
     final summary =
         await ReportService.instance.buildReport(from: start, to: day);
 
+    final settings = AppSettings.instance;
+    pw.ImageProvider? logo;
+    final logoFile = settings.logoPath.value;
+    if (logoFile != null && File(logoFile).existsSync()) {
+      try {
+        logo = pw.MemoryImage(File(logoFile).readAsBytesSync());
+      } catch (_) {
+        logo = null;
+      }
+    }
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         build: (_) => [
-          pw.Text(
-            AppSettings.instance.storeName.value.toUpperCase(),
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              if (logo != null) ...[
+                pw.Image(logo, height: 48),
+                pw.SizedBox(height: 4),
+              ],
+              pw.Text(
+                settings.storeName.value.toUpperCase(),
+                style: pw.TextStyle(
+                    fontSize: 14, fontWeight: pw.FontWeight.bold),
+              ),
+              if (settings.storeSubtitle.value.isNotEmpty)
+                pw.Text(settings.storeSubtitle.value,
+                    style: const pw.TextStyle(fontSize: 9)),
+              if (settings.storeAddress.value.isNotEmpty)
+                pw.Text(settings.storeAddress.value,
+                    style: const pw.TextStyle(fontSize: 9)),
+              if (settings.storePhone.value.isNotEmpty)
+                pw.Text('Telp: ${settings.storePhone.value}',
+                    style: const pw.TextStyle(fontSize: 9)),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                  monthly
+                      ? 'Laporan Closing Bulanan'
+                      : 'Laporan Closing Harian',
+                  style: const pw.TextStyle(fontSize: 11)),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                monthly
+                    ? 'Periode ${DateFormat('dd/MM/yyyy').format(start)} - '
+                        '${DateFormat('dd/MM/yyyy').format(day)} - '
+                        'Ditutup oleh ${closing.closedBy} pada '
+                        '${DateFormat('HH:mm').format(closing.closedAt)}'
+                    : 'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} - '
+                        'Ditutup oleh ${closing.closedBy} pada '
+                        '${DateFormat('HH:mm').format(closing.closedAt)}',
+                style: const pw.TextStyle(fontSize: 9),
+                textAlign: pw.TextAlign.center,
+              ),
+            ],
           ),
-          pw.Text(monthly ? 'Laporan Closing Bulanan' : 'Laporan Closing Harian',
-              style: const pw.TextStyle(fontSize: 11)),
-          pw.SizedBox(height: 4),
-          pw.Text(
-            monthly
-                ? 'Periode ${DateFormat('dd/MM/yyyy').format(start)} - '
-                    '${DateFormat('dd/MM/yyyy').format(day)} - '
-                    'Ditutup oleh ${closing.closedBy} pada '
-                    '${DateFormat('HH:mm').format(closing.closedAt)}'
-                : 'Tanggal ${DateFormat('dd/MM/yyyy').format(day)} - '
-                    'Ditutup oleh ${closing.closedBy} pada '
-                    '${DateFormat('HH:mm').format(closing.closedAt)}',
-            style: const pw.TextStyle(fontSize: 9),
-          ),
-          pw.SizedBox(height: 12),
+          pw.Divider(height: 16),
           ..._summaryBlock(summary, closing, target),
           pw.SizedBox(height: 16),
           _sectionTitle('Menu Terlaris (${summary.topProducts.length})'),
