@@ -1520,3 +1520,11 @@
 **Belum:** Belum diuji Flutter/CI.
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF closing dan cek header rata tengah dengan logo + subtitle.
+
+## PDF closing: perbaiki header belum rata tengah — 2026-12-24 22:40
+
+**Tujuan:** Header PDF closing masih menempel kiri di hasil cetak (`2026-12-24.pdf`).
+**Putusan:** Penyebab: `pw.Column` dengan `crossAxisAlignment.center` hanya selebar anak terlebarnya dan diletakkan di kiri oleh `MultiPage`. Header dibungkus `pw.Row(mainAxisAlignment: pw.MainAxisAlignment.center)` (Row default `mainAxisSize.max`, selebar halaman) berisi `pw.Column(mainAxisSize: min, crossAxisAlignment: center)`.
+**Belum:** Belum diuji Flutter/CI. Owner belum mencetak ulang.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing dan pastikan header di tengah.
