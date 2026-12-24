@@ -145,6 +145,35 @@ class _ClosingScreenState extends State<ClosingScreen> {
     await _printClosing(closing, ScaffoldMessenger.of(context));
   }
 
+  Future<void> _cancelClosing() async {
+    final closing = _existingClosing;
+    if (closing == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Batalkan Closing'),
+        content: Text(
+            'Closing tanggal ${closing.closingDate} akan dihapus di HP ini dan hari itu bisa dijual serta closing lagi. '
+            'Data server ditimpa saat closing ulang. Lanjutkan?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('TIDAK'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('YA, BATALKAN'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await LocalDb.instance.deleteDailyClosingByDate(closing.closingDate);
+    if (!mounted) return;
+    setState(() => _existingClosing = null);
+    await _load();
+  }
+
   Future<DailyClosing> _monthlyClosing(
     DailyClosing closing,
     DateTime from,
@@ -314,6 +343,7 @@ await navigator.pushAndRemoveUntil(
                   formatter: _formatter,
                   onReprint: _reprintClosing,
                   onReprintPdf: _reprintPdf,
+                  onCancel: _cancelClosing,
                 )
               : _buildForm()),
     );

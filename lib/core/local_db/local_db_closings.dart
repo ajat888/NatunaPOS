@@ -78,6 +78,15 @@ static Future<void> upgradeDailyClosingsV16(Database db) async {
     if (!skipSync) await WriteNotifier.notify();
   }
 
+  /// Batalkan closing lokal. Baris server ditimpa saat closing ulang (upsert
+  /// onConflict user_id,closing_date), jadi tidak perlu hapus server.
+  Future<void> deleteDailyClosingByDate(String closingDate) async {
+    final db = await database;
+    await db.delete('daily_closings',
+        where: 'closing_date = ?', whereArgs: [closingDate]);
+    await WriteNotifier.notify();
+  }
+
   Future<void> upsertPulledClosing(DailyClosing closing, {bool skipSync = false}) async {
   final db = await database;
   await db.insert('daily_closings', closing.copyWith(isSynced: true).toDb(),

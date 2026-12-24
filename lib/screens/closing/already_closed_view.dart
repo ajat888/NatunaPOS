@@ -5,12 +5,14 @@ class _AlreadyClosedView extends StatelessWidget {
   final NumberFormat formatter;
   final VoidCallback onReprint;
   final VoidCallback onReprintPdf;
+  final VoidCallback onCancel;
 
   const _AlreadyClosedView({
     required this.closing,
     required this.formatter,
     required this.onReprint,
     required this.onReprintPdf,
+    required this.onCancel,
   });
 
   @override
@@ -134,6 +136,15 @@ class _AlreadyClosedView extends StatelessWidget {
             onPressed: onReprintPdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: const Text('CETAK ULANG PDF'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: onCancel,
+            icon: const Icon(Icons.undo),
+            label: const Text('BATALKAN CLOSING'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.dangerColor,
+            ),
           ),
           const SizedBox(height: 100),
         ],

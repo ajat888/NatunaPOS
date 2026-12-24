@@ -1463,3 +1463,12 @@
 **Putusan:** P2-08 ditandai SELESAI di `BUG_TRACKER.md`; ringkasan P2 menjadi 6 belum / 12 selesai. Bukti: commit `df6d6d6`, CI hijau, tes owner lolos (konfirmasi owner, 2026-12-24).
 **Berkas:** `BUG_TRACKER.md` (diubah: status P2-08 + ringkasan), `point.md` (diubah).
 **Langkah berikutnya:** Lanjut P2 yang belum: P2-01, P2-06, P2-07, P2-16, P2-17, P2-18.
+
+## Tombol Batalkan Closing di layar Sudah Closing — 2026-12-24 18:30
+
+**Tujuan:** Owner bisa mengulang closing (mis. struk/PDF salah) tanpa hapus baris Supabase + reinstall + pull ulang.
+**Putusan:** Tambah tombol `BATALKAN CLOSING` di `_AlreadyClosedView` dengan konfirmasi dialog. Aksi: `deleteDailyClosingByDate(closing.closingDate)` (hapus baris `daily_closings` lokal + `WriteNotifier.notify()`), lalu `_load()` agar form closing terbuka lagi. Baris server tidak dihapus; closing ulang menimpa baris server lewat upsert `onConflict: 'user_id,closing_date'` yang sudah ada. Alternatif ditolak: hapus di server + reinstall (boros kuota, dan pull tidak punya tombstone jadi hapus server saja tidak cukup).
+**Belum:** Belum dijalankan di Flutter/CI (verifikasi statis). Belum diuji di perangkat.
+**Berkas:** `lib/core/local_db/local_db_closings.dart` (diubah: `deleteDailyClosingByDate`), `lib/screens/closing_screen.dart` (diubah: `_cancelClosing`, parameter `onCancel`), `lib/screens/closing/already_closed_view.dart` (diubah: tombol BATALKAN CLOSING), `point.md` (diubah).
+**Langkah berikutnya:** 1. Push commit + cek `flutter_ci`. 2. Owner tes: closing → BATALKAN CLOSING → form closing terbuka lagi → closing ulang → sync → baris server terdorong ulang tanpa duplikat.
+**Catatan:** Satu batasan: `_load()` hanya memuat closing tanggal hari ini (`_todayKey()`), jadi tombol ini praktis untuk closing hari ini. Kalau closing tanggal lain, form tidak akan terbuka untuk tanggal itu.
