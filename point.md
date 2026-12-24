@@ -1504,3 +1504,11 @@
 **Belum:** Belum diuji Flutter/CI. Owner belum meminta detail penjualan per transaksi dikembalikan.
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_salesTable`, `_marginLabel`, `_expenseTable`, hapus import `local_db.dart`/`transaction.dart`), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF closing dan bandingkan dengan halaman Laporan (Menu Terlaris & Pengeluaran).
+
+## Percepat Build Flutter APK — 2026-12-24 22:05
+
+**Tujuan:** Menjawab pertanyaan owner soal opsi mempercepat workflow Build Flutter APK (saat ini ±4–5 menit, Flutter CI ±1 menit).
+**Putusan:** Flutter CI cepat karena hanya `flutter analyze` + `flutter test` (tanpa Gradle/compile APK); Build APK 3,5 menitnya di step `flutter build apk` (unduh dependensi Gradle + compile). Perubahan diterapkan di `.github/workflows/build-apk.yml`: (1) tambah `gradle/actions/setup-gradle@v4` untuk cache Gradle antar build, (2) `paths-ignore` `**.md` dan `.mcp.json` agar commit dokumentasi tidak memicu build, (3) `concurrency` `cancel-in-progress` agar push beruntun membatalkan build lama. Tidak diubah: target `android-arm64` sudah minimal, `flutter-action cache: true` sudah ada.
+**Belum:** Belum diuji (butuh push + lihat durasi run berikutnya). Cache Gradle baru terasa mulai build kedua setelah cache terbentuk.
+**Berkas:** `.github/workflows/build-apk.yml` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek Build APK run berikutnya: build pertama mengisi cache (mungkin lebih lambat 10–20 dtk), build setelahnya harus lebih cepat. 3. Cek Flutter CI tetap berjalan untuk commit kode (paths-ignore hanya di build-apk).
