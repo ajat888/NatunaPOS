@@ -1488,3 +1488,11 @@
 **Belum:** Belum diuji di Flutter/CI. Baris "Perkiraan uang masuk tambahan yang dibutuhkan" dan "Penjualan belum menutup biaya tetap" dari struk belum ditambahkan ke PDF (PDF memakai Penjualan impas sebagai gantinya).
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_summaryBlock` + `signedRp`), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing dan cocokkan dengan struk.
+
+## PDF closing bulanan juga tampilkan Cash aktual/Selisih — 2026-12-24 21:25
+
+**Tujuan:** Menyamakan PDF bulanan dengan struk bulanan soal Cash aktual dan Selisih.
+**Putusan:** Struk bulanan (`printer_closing_receipt.dart`) memang selalu mencetak Cash Seharusnya, Cash Aktual, Selisih, dan Catatan tanpa syarat. Jadi gerbang `if (!monthly)` dihapus dari `_summaryBlock`; PDF bulanan kini juga menampilkan `Cash aktual` dan `Selisih kas` (nilainya dari `_monthlyClosing`: `cashActual = cashExpected`, `cashDifference = 0`). Parameter `monthly` di `_summaryBlock` dihapus karena tidak dipakai lagi.
+**Belum:** Belum diuji Flutter/CI.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF bulanan (hari terakhir bulan / `from` diisi) untuk memastikan barisnya muncul.
