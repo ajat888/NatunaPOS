@@ -58,7 +58,7 @@ class ClosingPdfService {
             style: const pw.TextStyle(fontSize: 9),
           ),
           pw.SizedBox(height: 12),
-          ..._summaryBlock(summary, target),
+          ..._summaryBlock(summary, closing, target, monthly: monthly),
           pw.SizedBox(height: 16),
           _sectionTitle('Penjualan (${transactions.where((t) => !t.isVoided).length} transaksi)'),
           _salesTable(transactions),
@@ -81,9 +81,16 @@ class ClosingPdfService {
     return file.path;
   }
 
-  List<pw.Widget> _summaryBlock(ReportSummary s, int? target) {
+  List<pw.Widget> _summaryBlock(
+    ReportSummary s,
+    DailyClosing closing,
+    int? target, {
+    bool monthly = false,
+  }) {
     final fmt = NumberFormat.decimalPattern('id');
     String rp(int v) => 'Rp ${fmt.format(v)}';
+    String signedRp(int v) =>
+        v < 0 ? '- ${rp(v.abs())}' : rp(v);
     final rincian = <pw.Widget>[
       _kv('Uang Masuk', rp(s.totalSales), bold: true),
       _kv('(-) Modal bahan', '- ${rp(s.totalHpp)}'),
@@ -133,6 +140,23 @@ class ClosingPdfService {
             ? 'Tidak ada'
             : '${s.totalVoidCount} - ${rp(s.totalVoidAmount + s.totalVoidOpenOrderAmount)}',
       ),
+      if (!monthly) ...[
+        _kv('Cash aktual', rp(closing.cashActual)),
+        _kv('Selisih kas', signedRp(closing.cashDifference)),
+      ],
+      if (closing.closingNote != null && closing.closingNote!.isNotEmpty)
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(vertical: 3),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text('Catatan',
+                  style: const pw.TextStyle(fontSize: 10)),
+              pw.Text(closing.closingNote!,
+                  style: const pw.TextStyle(fontSize: 10)),
+            ],
+          ),
+        ),
     ]);
     return [
       pw.Row(children: [

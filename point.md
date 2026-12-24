@@ -1480,3 +1480,11 @@
 **Belum:** Perlu keputusan owner apakah PDF perlu ditambah baris Cash Seharusnya/Aktual/Selisih/Catatan seperti struk. Belum diuji di Flutter/CI.
 **Berkas:** `lib/services/closing_pdf_service.dart` (diubah: ganti `•` jadi `-`), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing untuk memastikan tidak ada kotak.
+
+## PDF closing: tambah baris yang ada di struk — 2026-12-24 21:10
+
+**Tujuan:** Menampilkan di PDF closing apa yang sudah tampil di struk tapi belum ada di PDF.
+**Putusan:** Tambah `Cash aktual`, `Selisih kas`, dan `Catatan` di Rincian Uang PDF harian (`_summaryBlock` sekarang menerima `closing` dan flag `monthly`). Baris Cash aktual/Selisih hanya untuk harian karena closing bulanan mengisi `cashActual = cashExpected` dan `cashDifference = 0` di `_monthlyClosing`. Catatan ditampilkan sebagai blok dua baris (label + isi) agar teks panjang tidak meluber. Yang sudah ada di PDF tidak diubah: Uang Masuk, Modal bahan, Sisa setelah bahan, Belanja & biaya lain, Sisa Uang, Target biaya tetap, Selisih setelah biaya tetap, Penjualan impas, Pembayaran tunai/QRIS, Total Pembayaran, Pembatalan (= Void di struk), jumlah transaksi di judul Penjualan.
+**Belum:** Belum diuji di Flutter/CI. Baris "Perkiraan uang masuk tambahan yang dibutuhkan" dan "Penjualan belum menutup biaya tetap" dari struk belum ditambahkan ke PDF (PDF memakai Penjualan impas sebagai gantinya).
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_summaryBlock` + `signedRp`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing dan cocokkan dengan struk.
