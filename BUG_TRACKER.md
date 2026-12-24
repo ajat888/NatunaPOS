@@ -168,8 +168,8 @@
 - Penyimpangan dari saran awal: tracker menyarankan dihitung sebagai kegagalan. Ditolak karena alasan di atas.
 
 **P2-08 — Probe idempotensi transaksi lemah, server tanpa unique constraint**
-- Status: PERLU VERIFIKASI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. Commit `e6eb7b1`: CI hijau (konfirmasi owner, 2026-12-15). Tes manual ditunda owner sampai seluruh P2 selesai, sehingga status belum SELESAI.
-- Perbaikan reinstall (2026-12-24): `_pushTransactions` kini mencocokkan `nota_no` **dan** `created_at_local`. Nota sama dengan waktu beda (reinstall di hari yang sama) dianggap tabrakan: nota baru diambil dari server (`_serverNextNota`), disimpan lokal (`updateTransactionNotaNo`), lalu push ulang; transaksi lama tidak ditimpa. Belum diuji Flutter/CI.
+- Status: SELESAI. Kode diubah: probe memakai `nota_no` (unik per instalasi sejak P2-10, dijaga unique index `transactions_user_nota_no`). Transaksi dengan `nota_no` NULL tetap memakai probe lama. Data server: 0 duplikat saat ini. Commit `e6eb7b1`: CI hijau (konfirmasi owner, 2026-12-15). Perbaikan tabrakan reinstall (commit `df6d6d6`): CI hijau dan tes owner lolos (konfirmasi owner, 2026-12-24).
+- Perbaikan reinstall (2026-12-24): `_pushTransactions` kini mencocokkan `nota_no` **dan** `created_at_local`. Nota sama dengan waktu beda (reinstall di hari yang sama) dianggap tabrakan: nota baru diambil dari server (`_serverNextNota`), disimpan lokal (`updateTransactionNotaNo`), lalu push ulang; transaksi lama tidak ditimpa. Commit `df6d6d6`, CI hijau, tes owner lolos.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`, `_serverNextNota`; `lib/core/local_db/local_db_transactions.dart` → `updateTransactionNotaNo`
 - Penyimpangan dari saran awal: tracker menyarankan UUID dan unique `(user_id, created_at_local, total)`. Unique itu ditolak karena dua penjualan sah dengan milidetik dan total sama bisa ditolak server dan hilang. Keputusan owner: probe lewat `nota_no`.
 - Keterbatasan yang tersisa: probe tetap bukan operasi atomik. Penjagaan akhirnya ada di unique index server. Transaksi lama dengan `nota_no` NULL belum tercakup.
@@ -287,7 +287,7 @@
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
 | P1 | 12 | 2 (P1-11, P1-12) | 10 (9 SELESAI, 1 DITUTUP) |
-| P2 | 18 | 7 (P2-01, 06, 07, 08, 16, 17, 18) | 11 (P2-02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15) |
+| P2 | 18 | 6 (P2-01, 06, 07, 16, 17, 18) | 12 (P2-02, 03, 04, 05, 08, 09, 10, 11, 12, 13, 14, 15) |
 | P3 | 7 | 7 | 0 |
 
 ## Catatan untuk sesi berikutnya

@@ -1456,3 +1456,10 @@
 **Berkas:** `lib/services/sync_runner_push.dart` (diubah: blok probe + helper `_serverNextNota`), `lib/core/local_db/local_db_transactions.dart` (diubah: `updateTransactionNotaNo`), `BUG_TRACKER.md` (diubah: catatan perbaikan di P2-08), `point.md` (diubah).
 **Langkah berikutnya:** 1. Push commit. 2. Cek `flutter_ci` (analyze + test). 3. Owner tes: jual 1 transaksi, sync; reinstall; jual offline; sync; cek server ada 2 baris dengan nota `NTN-DDMMYY-1` dan `NTN-DDMMYY-2` dan item keduanya utuh.
 **Catatan:** Verifikasi statis saja (Flutter tidak terpasang). Tabrakan hanya terdeteksi saat online; retry memakai `like('nota_no', prefix%)` ke server sehingga butuh satu request tambahan hanya saat tabrakan.
+
+## P2-08 selesai — 2026-12-24 18:10
+
+**Tujuan:** Menutup P2-08 setelah CI hijau dan tes owner lolos.
+**Putusan:** P2-08 ditandai SELESAI di `BUG_TRACKER.md`; ringkasan P2 menjadi 6 belum / 12 selesai. Bukti: commit `df6d6d6`, CI hijau, tes owner lolos (konfirmasi owner, 2026-12-24).
+**Berkas:** `BUG_TRACKER.md` (diubah: status P2-08 + ringkasan), `point.md` (diubah).
+**Langkah berikutnya:** Lanjut P2 yang belum: P2-01, P2-06, P2-07, P2-16, P2-17, P2-18.
