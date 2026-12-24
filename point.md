@@ -1411,3 +1411,12 @@
 **Berkas:** `BUG_TRACKER.md` (diubah: revert `7ce8607`), `point.md` (diubah: entri `7ce8607` dihapus, entri ini ditambahkan).
 **Langkah berikutnya:** Push commit revert ke `origin main`, lalu cek hasilnya.
 **Catatan:** Entri `point.md` dari `7ce8607` sudah hilang dari repo; untuk melihatnya kembali gunakan `git show 7ce8607:point.md`.
+
+## Tarik commit 9454167 (fast-forward main) — 2026-12-24 16:10
+
+**Tujuan:** Menarik commit `9454167` (revert `7ce8607`) ke `main` lokal.
+**Putusan:** `main` di-fast-forward dari `49a9720` ke `9454167`; tidak ada merge commit. Working tree dibiarkan: `lib/screens/closing_screen.dart` masih berstatus modified dan `Default/` belum dilacak, keduanya di luar scope.
+**Belum:** `main` lokal belum di-push ke `origin/main` bila `origin` memang sudah berisi `9454167` (commit berasal dari fetch origin, jadi kemungkinan sudah ada di remote).
+**Berkas:** `BUG_TRACKER.md`, `point.md` (ikut commit `9454167`), `lib/screens/closing_screen.dart` (diubah, belum di-commit), `Default/` (untracked).
+**Langkah berikutnya:** 1. Bila perlu, lanjutkan pekerjaan di `lib/screens/closing_screen.dart` yang masih modified.
+**Catatan:** `git fetch origin` sudah dijalankan sehingga `9454167` tersedia dan `main` kini di `9454167`.
