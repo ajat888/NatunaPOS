@@ -150,3 +150,11 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** Bug mana yang dikerjakan lebih dulu belum dipilih owner.
 **Berkas:** `point.md` (diubah).
 **Langkah berikutnya:** 1. Owner pilih bug yang mau diperbaiki. 2. AI kerjakan diff minimal, push, cek CI, perbarui status tracker secara jujur (PERLU VERIFIKASI bila hanya lolos analyze/test, bukan tes perilaku).
+
+## P1-13 diperbaiki (restore tertimpa penanda synced) — 2026-12-25 00:55
+
+**Tujuan:** Menutup temuan baru audit: restore saat push hapus berjalan tertimpa `is_synced = 1`.
+**Putusan:** Kelima penanda synced jalur hapus (`markCategorySyncedAndDeleted`, `markProductSyncedAndDeleted`, `markExpenseSyncedAndDeleted`, `markExpenseCategorySynced`, `markExpenseItemSynced`) diberi syarat `AND is_deleted = 1` di `WHERE`. Diff 1 baris per fungsi. Ditambahkan entri P1-13 di `BUG_TRACKER.md` (status PERLU VERIFIKASI, tanpa tes perangkat sesuai keputusan owner). Commit `8c60261`; Flutter CI hijau; Build APK masih berjalan saat pelaporan.
+**Belum:** Tes perangkat tidak dilakukan (keputusan owner). Perilaku restore-saat-push belum dibuktikan nyata.
+**Berkas:** 5 file `lib/core/local_db/local_db_*.dart` (diubah), `BUG_TRACKER.md` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** Lanjut bug berikutnya (P1-11 atau P1-12) bila owner minta.
