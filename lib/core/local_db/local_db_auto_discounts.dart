@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart' hide Transaction;
 import '../../models/auto_discount.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 mixin LocalDbAutoDiscounts {
   Future<Database> get database;
@@ -232,6 +233,7 @@ mixin LocalDbAutoDiscounts {
         limit: 1,
       );
       if (local.isNotEmpty && (local.first['is_synced'] as num?) == 0) return;
+      if (await isLocalRowRejected(txn, 'auto_discounts', ad.id)) return;
 
       await txn.insert(
         'auto_discounts',

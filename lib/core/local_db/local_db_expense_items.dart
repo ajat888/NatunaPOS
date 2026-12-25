@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/expense_item.dart';
 import 'local_db_client_uuid.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 bool _sameExpenseItemRow(Map<String, Object?> row, ExpenseItem snapshot) {
   return row['name'] == snapshot.name &&
@@ -67,6 +68,7 @@ mixin LocalDbExpenseItems {
 
   Future<void> upsertExpenseItem(ExpenseItem item, {bool skipSync = false}) async {
     final db = await database;
+    if (await isLocalRowRejected(db, 'expense_items', item.id)) return;
     final row = item.toDb();
     row['client_uuid'] = await resolveClientUuid(db, 'expense_items', item.id, item.clientUuid);
     await db.insert('expense_items', row,

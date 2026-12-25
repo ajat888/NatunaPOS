@@ -66,6 +66,16 @@ String? clipRejectedReason(String? reason) {
   return reason.length > 500 ? reason.substring(0, 500) : reason;
 }
 
+Future<bool> isLocalRowRejected(
+    DatabaseExecutor exec, String table, int id) async {
+  final rows = await exec.query(table,
+      columns: ['sync_rejected'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1);
+  return rows.isNotEmpty && ((rows.first['sync_rejected'] as num?) ?? 0) == 1;
+}
+
 Future<void> _addColumnIfMissing(
     Database db, String table, String column, String definition) async {
   final info = await db.rawQuery('PRAGMA table_info($table)');

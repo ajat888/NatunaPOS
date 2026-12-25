@@ -22,6 +22,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   final _formatter = NumberFormat.decimalPattern('id');
   bool _saving = false;
   bool _paid = false;
+  int? _paidTransactionId;
   bool _printFailed = false;
   static const String _printFailedMessage =
       'Pembayaran sudah tersimpan, tetapi struk gagal dicetak. Periksa printer, lalu tekan CETAK ULANG.';
@@ -126,6 +127,12 @@ bool get _canPay {
 
 Future<bool> _printLastReceipt() async {
   try {
+    final id = _paidTransactionId;
+    if (id != null) {
+      final tx = await widget.service.getLocalTransactionById(id);
+      if (tx == null) return false;
+      return await PrinterService.instance.printReceipt(tx);
+    }
     final txs = await widget.service.getLocalTransactions(limit: 1);
     if (txs.isEmpty) return false;
     return await PrinterService.instance.printReceipt(txs.first);
@@ -181,7 +188,7 @@ Future<void> _pay() async {
     }
 
     if (widget.splitSelection != null) {
-      await widget.service.payPartialOpenOrder(
+      _paidTransactionId = await widget.service.payPartialOpenOrder(
         orderKey: widget.order.orderKey,
         selections: widget.splitSelection!,
         cashReceived: _cashReceived,
@@ -194,7 +201,7 @@ Future<void> _pay() async {
         expectedTotal: _grandTotal,
       );
     } else {
-      await widget.service.payOpenOrder(
+      _paidTransactionId = await widget.service.payOpenOrder(
         orderKey: widget.order.orderKey,
         cashReceived: _cashReceived,
         changeAmount: _change,

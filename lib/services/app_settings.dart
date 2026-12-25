@@ -75,7 +75,14 @@ class AppSettings {
   bool get isDirty => _isDirty;
   bool get isLogoDirty => _isLogoDirty;
   int get updatedAtMs => _updatedAtMs;
-  String get lastPullTime => _lastPullTime;
+  String get lastPullTime {
+    final parsed = DateTime.tryParse(_lastPullTime);
+    if (parsed == null) return _lastPullTime;
+    return parsed
+        .toUtc()
+        .subtract(const Duration(minutes: 5))
+        .toIso8601String();
+  }
   String get lastCleanupTime => _lastCleanupTime;
   String get lastTxPullTime => _lastTxPullTime ?? '1970-01-01T00:00:00Z';
   

@@ -71,6 +71,17 @@ mixin LocalDbTransactions {
     return '$prefix${maxSeq + 1}';
   }
 
+  Future<Transaction?> getTransactionById(int id) async {
+    final db = await database;
+    final txMaps = await db.query('transactions',
+        where: 'id = ?', whereArgs: [id], limit: 1);
+    if (txMaps.isEmpty) return null;
+    final itemMaps = await db.query('transaction_items',
+        where: 'transaction_id = ?', whereArgs: [id]);
+    return Transaction.fromDb(
+        txMaps.first, itemMaps.map((m) => TransactionItem.fromDb(m)).toList());
+  }
+
   Future<List<Transaction>> getTransactions({
     int limit = 200,
     bool includeVoided = true,

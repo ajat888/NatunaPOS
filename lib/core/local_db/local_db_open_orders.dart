@@ -319,7 +319,30 @@ mixin LocalDbOpenOrders {
     await db.transaction((txn) async {
       final existing = await txn.query('open_orders',
           where: 'order_key = ?', whereArgs: [orderKey], limit: 1);
-      if (existing.isNotEmpty) return;
+      if (existing.isNotEmpty) {
+        final pending = await txn.query('pending_open_order_keys',
+            where: 'order_key = ?', whereArgs: [orderKey], limit: 1);
+        if (pending.isNotEmpty) return;
+        await txn.update(
+          'open_orders',
+          {'order_type': orderType, 'table_number': tableNumber},
+          where: 'order_key = ?',
+          whereArgs: [orderKey],
+        );
+        await txn.delete('open_order_items',
+            where: 'order_key = ?', whereArgs: [orderKey]);
+        for (final line in lines) {
+          await txn.insert('open_order_items', {
+            'order_key': orderKey,
+            'product_id': line.productId,
+            'product_name': line.productName,
+            'price': line.price,
+            'hpp': line.hpp,
+            'qty': line.qty,
+          });
+        }
+        return;
+      }
 
       final deleted = await txn.query('deleted_open_order_keys',
           where: 'order_key = ?', whereArgs: [orderKey], limit: 1);

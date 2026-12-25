@@ -183,7 +183,7 @@ Future<Map<String, int>> getSalesSummaryBetween(
       discountByTx[txId] = ((r['bill_discount'] as num?)?.toInt() ?? 0) +
           ((r['auto_discount'] as num?)?.toInt() ?? 0);
     }
-    final agg = <(int?, String), List<int>>{};
+    final agg = <int, List<int>>{};
     for (final entry in linesByTx.entries) {
       final lines = entry.value;
       final amounts = [
@@ -197,16 +197,18 @@ Future<Map<String, int>> getSalesSummaryBetween(
         final qty = (l['qty'] as num?)?.toInt() ?? 0;
         final gross = amounts[i];
         final hpp = ((l['hpp'] as num?)?.toInt() ?? 0) * qty;
-        final key = (
-          (l['product_id'] as num?)?.toInt(),
-          (l['product_name'] as String?) ?? '',
-        );
+        final key = (l['product_id'] as num?)?.toInt() ?? -1;
         final a = agg.putIfAbsent(key, () => [0, 0, 0, 0]);
         a[0] += qty;
         a[1] += gross;
         a[2] += gross - shares[i];
         a[3] += hpp;
       }
+    }
+    final nameById = <int, String>{};
+    for (final r in rows.reversed) {
+      final pid = (r['product_id'] as num?)?.toInt() ?? -1;
+      nameById.putIfAbsent(pid, () => (r['product_name'] as String?) ?? '');
     }
     return agg.entries.map((e) {
       final qty = e.value[0];
@@ -216,8 +218,8 @@ Future<Map<String, int>> getSalesSummaryBetween(
       final unitPrice = qty > 0 ? gross ~/ qty : 0;
       final unitHpp = qty > 0 ? totalHpp ~/ qty : 0;
       return <String, dynamic>{
-        'product_id': e.key.$1,
-        'name': e.key.$2,
+        'product_id': e.key == -1 ? null : e.key,
+        'name': nameById[e.key] ?? '',
         'unit_price': unitPrice,
         'unit_hpp': unitHpp,
         'unit_profit':

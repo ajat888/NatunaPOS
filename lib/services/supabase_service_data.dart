@@ -78,7 +78,7 @@ extension SupabaseServiceData on SupabaseService {
     await _localDb.restoreCategory(id);
   }
 
-  Future<void> payOpenOrder({
+  Future<int> payOpenOrder({
     required String orderKey,
     required int cashReceived,
     required int changeAmount,
@@ -141,9 +141,10 @@ extension SupabaseServiceData on SupabaseService {
       orderType: order.orderType,
       paymentMethod: paymentMethod,
     );
+    return transactionId;
   }
 
-  Future<void> payPartialOpenOrder({
+  Future<int> payPartialOpenOrder({
     required String orderKey,
     required Map<int, int> selections,
     required int cashReceived,
@@ -218,10 +219,15 @@ extension SupabaseServiceData on SupabaseService {
       orderType: order.orderType,
       paymentMethod: paymentMethod,
     );
+    return transactionId;
   }
 
   Future<List<Transaction>> getLocalTransactions({int limit = 100}) async {
     return _localDb.getTransactions(limit: limit);
+  }
+
+  Future<Transaction?> getLocalTransactionById(int id) async {
+    return _localDb.getTransactionById(id);
   }
 
   Future<Map<String, int>> getTodaySummary() async {

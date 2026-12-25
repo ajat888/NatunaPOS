@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../../models/expense.dart';
 import '../../services/write_notifier.dart';
+import 'local_db_rejections.dart';
 
 mixin LocalDbExpenses {
   Future<Database> get database;
@@ -112,6 +113,7 @@ mixin LocalDbExpenses {
 
   Future<void> upsertPulledExpense(Expense expense, {bool skipSync = false}) async {
     final db = await database;
+    if (await isLocalRowRejected(db, 'expenses', expense.id)) return;
     await db.insert('expenses', expense.copyWith(isSynced: true).toDb(),
         conflictAlgorithm: ConflictAlgorithm.replace);
     if (!skipSync) await WriteNotifier.notify();

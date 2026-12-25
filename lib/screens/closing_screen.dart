@@ -36,6 +36,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
   DailyClosing? _existingClosing;
   ReportSummary? _todaySummary;
   int _pendingSync = 0;
+  String? _loadedDateKey;
 
   @override
   void initState() {
@@ -54,7 +55,9 @@ class _ClosingScreenState extends State<ClosingScreen> {
       });
     }
     try {
-      final existing = await LocalDb.instance.getDailyClosingByDate(_todayKey());
+      final dateKey = _todayKey();
+      _loadedDateKey = dateKey;
+      final existing = await LocalDb.instance.getDailyClosingByDate(dateKey);
       if (existing != null) {
         if (!mounted) return;
         setState(() {
@@ -63,7 +66,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
         });
         return;
       }
-      final now = DateTime.now();
+      final now = DateTime.parse(dateKey);
       final todayStart = DateTime(now.year, now.month, now.day);
       final summary = await ReportService.instance.buildReport(
         from: todayStart,
@@ -255,7 +258,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
     final closedBy = cashier.isEmpty ? 'Kasir' : cashier;
     final closing = DailyClosing(
       id: 0,
-      closingDate: _todayKey(),
+      closingDate: _loadedDateKey ?? _todayKey(),
       totalSales: summary.totalSales,
       totalTransactions: summary.totalTransactions,
       totalHpp: summary.totalHpp,

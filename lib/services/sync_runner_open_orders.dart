@@ -110,6 +110,8 @@ if (existingId != null) {
                 .select()
                 .single();
             serverOrderId = (response['id'] as num).toInt();
+            await _localDb.removeDeletedOpenOrderKey(order.orderKey,
+                skipSync: true);
           } on PostgrestException catch (e) {
             if (e.code == '23505') {
               final res = await _client

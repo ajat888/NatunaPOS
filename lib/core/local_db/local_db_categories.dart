@@ -58,6 +58,7 @@ mixin LocalDbCategories {
 
   Future<void> upsertCategory(Category category, {bool skipSync = false}) async {
     final db = await database;
+    if (await isLocalRowRejected(db, 'categories', category.id)) return;
     final row = category.toDb();
     row['client_uuid'] = await resolveClientUuid(db, 'categories', category.id, category.clientUuid);
     await db.insert('categories', row,

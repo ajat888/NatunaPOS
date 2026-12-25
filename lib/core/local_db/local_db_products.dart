@@ -187,6 +187,7 @@ mixin LocalDbProducts {
       final old = existing.first;
       // Edit lokal yang belum terkirim tidak boleh ditimpa versi server.
       if ((old['is_synced'] as num?) == 0) return;
+      if (((old['sync_rejected'] as num?) ?? 0) == 1) return;
       final sameImage = old['image_url'] == product.imageUrl;
       row['local_image_path'] = sameImage ? old['local_image_path'] : null;
       row['client_uuid'] = old['client_uuid'];
