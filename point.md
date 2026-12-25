@@ -150,3 +150,10 @@ Arsip entri sebelum 2026-12-24 22:05: `docs/point-arsip.md` (rotasi saat entri >
 **Putusan:** Penyebab: `SizedBox(height: 36)` tetap untuk teks 2 baris fontSize 13 height 1.3 (butuh ~33.8 px + padding) → overflow di layar berskala teks. Ganti tinggi tetap jadi `MediaQuery.textScalerOf(context).scale(13) * 1.3 * 2 + 2`. Tidak menyentuh skill `design` (shadcn/Tailwind web) — perbaikan langsung Dart.
 **Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push `origin main`. 2. Tunggu CI hijau + APK release. 3. Owner cek ulang grid menu di tablet (nama 2 baris tidak terpotong).
+
+## [Padatkan grid menu POS] — 2026-12-25 00:15
+
+**Tujuan:** Grid menu di tablet masih terlalu besar (5 kolom, 2 baris terlihat); owner minta lebih padat (>5 item/baris, >2 baris terlihat).
+**Putusan:** `pos_menu_picker.dart`: `maxExtent` 140/170/200 → 110/130/150, `childAspectRatio` 0.68 → 0.80, padding 16 → 12, spacing 12 → 10. Dengan `MaxCrossAxisExtent`, kolom bertambah otomatis sesuai lebar (tablet landscape ~8 kolom). Tinggi nama 2 baris yang mengikuti text scaler tetap.
+**Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Tunggu CI + APK release. 3. Owner cek di tablet; bila masih kurang padat, turunkan maxExtent lagi.

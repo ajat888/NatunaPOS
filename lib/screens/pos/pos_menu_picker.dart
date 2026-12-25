@@ -50,7 +50,7 @@ const _PosMenuPicker({
     final formatCurrency = NumberFormat.decimalPattern('id');
     final size = Breakpoints.of(context);
     final double maxExtent =
-        size.isCompact ? 140.0 : (size.isMedium ? 170.0 : 200.0);
+        size.isCompact ? 110.0 : (size.isMedium ? 130.0 : 150.0);
 
     final availableCategories = categories.where((c) {
       return products.any((p) => p.categoryId == c.id);
@@ -138,12 +138,12 @@ if (availableCategories.isNotEmpty || hasUncategorized)
                     child: Text('Tidak ada produk.',
                         style: TextStyle(color: AppTheme.textLightColor)))
                 : GridView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: maxExtent,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.68,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 0.80,
                     ),
                     itemCount: _filteredProducts.length,
                     itemBuilder: (context, i) {
