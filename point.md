@@ -207,3 +207,10 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** Skill/agent bawaan tidak menyebut edge_types ini; tiap sesi perlu diminta pakai `edge_types` atau ditambahkan catatan di CLAUDE.md bila owner setuju.
 **Berkas:** `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push point.md. 2. Owner tes ulang dengan `trace_path(function_name="createOpenOrder", direction="inbound", edge_types=["CALLS","USAGE","CALL_REFERENCE"])`; harus muncul `_saveOrder`.
+
+## Perluas CLAUDE.md dengan panduan kode dan arsitektur — 2026-12-25 23:20
+
+**Tujuan:** Menjalankan `/init`: menambah panduan perintah verifikasi + arsitektur ke `CLAUDE.md` tanpa menghapus aturan `point.md` yang sudah ada.
+**Putusan:** Bagian lama dipertahankan; ditambah bagian "Panduan Kode — NatunaPOS (untuk Claude Code)": perintah/CI (tanpa toolchain lokal), ringkasan arsitektur offline-first, LocalDb mixin, SyncRunner, AutoSyncScheduler, ReportService, aturan BUG_TRACKER, dan catatan `trace_path` edge `USAGE` untuk method mixin. Tidak ada aturan baru yang bertentangan dengan `AI_RULES.md`.
+**Berkas:** `CLAUDE.md` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Owner cek isi CLAUDE.md.
