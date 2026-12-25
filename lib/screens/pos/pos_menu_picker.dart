@@ -220,6 +220,8 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(13) * 1.3;
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
@@ -264,7 +266,7 @@ class _ProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 36,
+                  height: lineHeight * 2 + 2,
                   child: Text(product.name,
                       style: const TextStyle(
                           fontWeight: FontWeight.w600,

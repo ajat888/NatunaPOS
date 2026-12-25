@@ -143,3 +143,10 @@ Arsip entri sebelum 2026-12-24 22:05: `docs/point-arsip.md` (rotasi saat entri >
 **Berkas:** `lib/services/printer_service.dart` (diubah).
 **Langkah berikutnya:** 1. Push `a922765`. 2. Tunggu CI hijau + APK release baru (v terbaru). 3. Install APK, tekan tes printer → dialog izin di sekitar harus muncul.
 **Catatan:** Update manual lewat APK di Realme/Oppo bisa me-reset izin; "Foto dan video" boleh tetap Tidak diizinkan karena Photo Picker tidak butuh izin.
+
+## [Perbaiki UI kartu menu saat memilih] — 2026-12-25 00:05
+
+**Tujuan:** Nama produk 2 baris di kartu menu terpotong/tergeser (foto tablet: "Ayam Geprek Original" dan "Ayam Goreng Lalapan" baris kedua terpotong).
+**Putusan:** Penyebab: `SizedBox(height: 36)` tetap untuk teks 2 baris fontSize 13 height 1.3 (butuh ~33.8 px + padding) → overflow di layar berskala teks. Ganti tinggi tetap jadi `MediaQuery.textScalerOf(context).scale(13) * 1.3 * 2 + 2`. Tidak menyentuh skill `design` (shadcn/Tailwind web) — perbaikan langsung Dart.
+**Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push `origin main`. 2. Tunggu CI hijau + APK release. 3. Owner cek ulang grid menu di tablet (nama 2 baris tidak terpotong).
