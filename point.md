@@ -158,3 +158,20 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** Tes perangkat tidak dilakukan (keputusan owner). Perilaku restore-saat-push belum dibuktikan nyata.
 **Berkas:** 5 file `lib/core/local_db/local_db_*.dart` (diubah), `BUG_TRACKER.md` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** Lanjut bug berikutnya (P1-11 atau P1-12) bila owner minta.
+
+## Keputusan owner: status SELESAI boleh tanpa tes perangkat — 2026-12-25 01:00
+
+**Tujuan:** Owner ingin bug yang diperbaiki tanpa tes manual tetap ditandai SELESAI, bukan PERLU VERIFIKASI.
+**Putusan:** Menggantikan keputusan 2026-12-25 00:40. Status bug boleh diubah ke SELESAI dengan bukti commit + CI `flutter_ci` hijau (analyze + test) meskipun tes perangkat tidak dilakukan. Di kolom Status tetap dicegah klaim palsu: cantumkan commit hash, CI hijau, dan tulis "tes perangkat tidak dilakukan". Alternatif ditolak: mencatat "semua tes lolos" tanpa menjalankannya.
+**Belum:** Bug mana yang dikerjakan lebih dulu belum dipilih owner.
+**Berkas:** `point.md` (diubah).
+**Langkah berikutnya:** 1. Owner pilih bug yang mau diperbaiki. 2. Kerjakan diff minimal, push, cek CI. 3. Perbarui `BUG_TRACKER.md` jadi SELESAI dengan bukti commit + CI hijau.
+**Catatan:** Aturan tracker "jangan SELESAI tanpa bukti" tetap berlaku; buktinya kini commit + CI hijau.
+
+## P2-17 diperbaiki (tombstone menghapus order baru ber-key sama) — 2026-12-25 01:20
+
+**Tujuan:** Menutup P2-17: tombstone hapus order bisa menghapus order baru dengan key yang sama.
+**Putusan:** `createOpenOrder` (`lib/core/local_db/local_db_open_orders.dart`) kini menghapus `deleted_open_order_keys` untuk key yang sama di dalam transaksi yang sama dengan insert order. Key meja (mis. `M-01`) dipakai ulang, jadi ini mencegah tombstone lama menghapus order baru di server dan mencegah pull menolaknya. Diff 2 baris. Commit `e46794b`; Flutter CI hijau; Build APK masih berjalan saat pelaporan. Status P2-17 di `BUG_TRACKER.md` ditulis SELESAI dengan catatan "tes perangkat tidak dilakukan". Status P1-13 juga diubah ke SELESAI (commit `8c60261`, Flutter CI hijau, tes perangkat tidak dilakukan).
+**Belum:** P1-11 dan P1-12 tetap PERLU VERIFIKASI karena commit `c5f98b8` tidak punya run CI tercatat di GitHub Actions. Tes perangkat tidak dilakukan untuk P2-17 dan P1-13.
+**Berkas:** `lib/core/local_db/local_db_open_orders.dart` (diubah), `BUG_TRACKER.md` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Push commit tracker + point.md. 2. Lanjut P2-18 (baris ditolak tertimpa pull) atau P2-16 (perubahan order dari perangkat lain).
