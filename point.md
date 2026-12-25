@@ -191,3 +191,11 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** Semua ditulis SELESAI dengan catatan "tes perangkat tidak dilakukan" (keputusan owner 2026-12-25 01:00). Tidak ada tes perilaku nyata.
 **Berkas:** `lib/core/local_db/local_db_{rejections,categories,expense_categories,expense_items,expenses,products,auto_discounts,open_orders,reports,transactions}.dart`, `lib/screens/closing_screen.dart`, `lib/screens/pos/pos_payment_dialog.dart`, `lib/services/{app_settings,supabase_service_data,sync_runner_open_orders}.dart`, `BUG_TRACKER.md`, `point.md` (semua diubah).
 **Langkah berikutnya:** 1. Commit + push tracker + point.md. 2. Owner tes di perangkat bila mau: closing lewat tengah malam, menu terlaris setelah ganti nama produk, struk setelah dua transaksi beruntun, order dari perangkat lain.
+
+## MCP Codebase auto-index: penyebab index basi — 2026-12-25 22:10
+
+**Tujuan:** Owner bertanya kenapa index codebase-memory tidak diperbarui otomatis saat sesi baru/folder baru.
+**Putusan:** Penyebab: (1) `auto_index = false` (default) — auto-index hanya jalan saat MCP session start, dan itu pun mati; (2) integrasi Claude Code belum pernah dipasang (`install --clients=claude`), jadi tidak ada hook SessionStart/PreToolUse/PostToolUse dan MCP hanya terdaftar lokal lewat `.mcp.json` repo, bukan global. Tindakan: `codebase-memory-mcp config set auto_index true` dan `codebase-memory-mcp install -y --clients=claude` (MCP global di `/root/.claude.json` bernama `codebase-memory-mcp`, 3 agent, 1 skill, hook, PATH bashrc). Diuji: server MCP dengan cwd folder baru otomatis mengindeks folder itu; proyek uji lalu dihapus.
+**Belum:** Butuh sesi Claude Code baru agar hook & MCP global termuat (sesi ini masih pakai `.mcp.json` repo bernama `codebase-memory`). Dua server bisa muncul berdampingan di sesi berikutnya.
+**Berkas:** `/root/.claude/settings.json`, `/root/.claude/agents/codebase-memory*.md`, `/root/.claude.json`, `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push point.md. 2. Owner buka sesi baru, cek index otomatis terbentuk untuk folder proyek.
