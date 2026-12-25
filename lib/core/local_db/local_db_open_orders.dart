@@ -111,6 +111,8 @@ mixin LocalDbOpenOrders {
         'table_number': tableNumber,
         'created_at': DateTime.now().millisecondsSinceEpoch,
       });
+      await txn.delete('deleted_open_order_keys',
+          where: 'order_key = ?', whereArgs: [orderKey]);
       if (!skipSync) await markOpenOrderPending(txn, orderKey);
       for (final line in lines) {
         await txn.insert('open_order_items', {
