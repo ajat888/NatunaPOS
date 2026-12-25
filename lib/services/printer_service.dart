@@ -4,6 +4,7 @@ import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:intl/intl.dart'; // <-- TAMBAHAN
 import 'package:image/image.dart' as img; // <-- TAMBAHAN
+import 'package:permission_handler/permission_handler.dart';
 import '../models/daily_closing.dart';
 import '../models/transaction.dart';
 import '../core/auto_discount_math.dart';
@@ -19,7 +20,20 @@ class PrinterService {
   Future<bool> get isConnected => PrintBluetoothThermal.connectionStatus
       .timeout(const Duration(seconds: 8), onTimeout: () => false);
 
+  Future<bool> ensureBluetoothPermission() async {
+    if (!Platform.isAndroid) return true;
+    final connect = await Permission.bluetoothConnect.status;
+    final scan = await Permission.bluetoothScan.status;
+    if (connect.isGranted && scan.isGranted) return true;
+    final results = await [
+      Permission.bluetoothConnect,
+      Permission.bluetoothScan,
+    ].request();
+    return results.values.every((s) => s.isGranted);
+  }
+
   Future<List<BluetoothInfo>> getBondedDevices() async {
+    await ensureBluetoothPermission();
     return await PrintBluetoothThermal.pairedBluetooths;
   }
 
@@ -51,6 +65,10 @@ Future<bool> printReceipt(Transaction tx) {
   Future<bool> _printBytesOf(
       Future<List<int>> Function(Generator generator) build) async {
   try {
+    if (!await ensureBluetoothPermission()) {
+      debugPrint('Print failed: Bluetooth permission denied');
+      return false;
+    }
     final bool isBluetoothOn = await PrintBluetoothThermal.bluetoothEnabled
         .timeout(const Duration(seconds: 8), onTimeout: () => false);
     if (!isBluetoothOn) {
