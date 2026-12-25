@@ -92,6 +92,6 @@ Aturan kerja lengkap ada di `AI_RULES.md` dan `AGENTS.md` (wajib dibaca sebelum 
 
 ## Bug & Catatan
 
-- Daftar bug dan statusnya: `BUG_TRACKER.md`. Status SELESAI butuh bukti commit + CI hijau; bila tes perangkat tidak dilakukan, tulis itu apa adanya.
+- Daftar bug dan statusnya: `BUG_TRACKER.md` (ringkas); detail lama di `docs/bug-arsip.md`. Status SELESAI butuh bukti commit + CI hijau; bila tes perangkat tidak dilakukan, tulis itu apa adanya.
 - `point.md` = log keputusan antar-sesi (aturan di atas). `docs/point-arsip.md` untuk konteks lama.
 - **codebase-memory MCP**: panggilan lintas file ke method mixin Dart (`_localDb.foo()`) tercatat edge `USAGE`, bukan `CALLS`; saat memakai `trace_path` untuk method `LocalDb`, sertakan `edge_types: ["CALLS","USAGE","CALL_REFERENCE"]`.

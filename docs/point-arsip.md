@@ -1,6 +1,102 @@
 # Arsip Catatan Diskusi — NatunaPOS
 
-Entri sebelum 2026-12-24 16:35. Cari di sini hanya bila perlu konteks lama.
+Entri sebelum 2026-12-24 22:05. Cari di sini hanya bila perlu konteks lama.
+
+## Push BUG_TRACKER ke repo — 2026-12-13 14:59
+
+Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
+
+## Terapkan patch closing_bulanan.patch + push — 2026-12-24 16:35
+
+**Tujuan:** Menerapkan `.dsh-go/uploads/closing_bulanan.patch` ke `main` lalu push.
+**Putusan:** Patch diterapkan apa adanya (`git apply --check` bersih). Isi: laporan bulanan hanya pada hari terakhir bulan (`isLastDay` di `_periodsFor`, menggantikan syarat `monthStart != day`), judul "Penjualan (N transaksi)" di `closing_pdf_service.dart` menghitung transaksi non-void (`!t.isVoided`). Perubahan lokal `closing_screen.dart` yang sudah ada sebelum patch (helper `_monthlyClosing` + try/catch pada `_printClosing`) ikut masuk commit ini.
+**Belum:** Belum diuji di Flutter/printer; CI `flutter_ci` belum dicek.
+**Berkas:** `lib/screens/closing_screen.dart` (diubah), `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Cek `flutter_ci` untuk commit ini. 2. Owner tes tutup buku di hari terakhir bulan (harus keluar 2 struk/PDF) dan di tanggal lain (harus 1 saja).
+**Catatan:** Sebelumnya laporan bulanan dibuat setiap tanggal selain 1; sekarang hanya di hari terakhir bulan. P2-19 (VOID di tabel PDF) hanya judul yang diperbaiki, baris VOID di tabel belum disentuh.
+
+## MCP Codebase (codebase-memory) belum termuat di sesi DSH — 2026-12-24 17:10
+
+**Tujuan:** Owner ingin agen memakai MCP Codebase (server `codebase-memory-mcp`, terpasang di `/root/.local/bin/codebase-memory-mcp`, patch DSH di `/root/workspace/codebase-memory-mcp-bundle/cordis.patch.yml`).
+**Putusan:** Dibuat `/sdcard/Documents/NatunaPOS/.mcp.json` berisi server `codebase-memory` (stdio, command `/root/.local/bin/codebase-memory-mcp`) agar terbaca sebagai konfigurasi MCP proyek. Repo sudah diindeks (mode fast) ke project `sdcard-Documents-NatunaPOS`; pencarian lewat `codebase-memory-mcp cli --quiet --json search_graph '{"project":"sdcard-Documents-NatunaPOS","query":"..."}'` sudah berhasil (contoh: `_periodsFor` ditemukan di `lib/screens/closing_screen.dart`). Alternatif ditolak: mengubah konfigurasi DSH (lokasi tidak diketahui, di luar repo).
+**Belum:** Server belum muncul di daftar tool MCP sesi ini; perlu sesi DSH baru / restart DSH agar `.mcp.json` terbaca. `.mcp.json` belum di-commit (menyimpan path absolut `/root/...`).
+**Berkas:** `.mcp.json` (dibuat, untracked), `point.md` (diubah).
+**Langkah berikutnya:** 1. Owner mulai sesi baru DSH di repo ini, cek apakah `codebase-memory` termuat. 2. Bila tidak termuat, aktifkan patch `cordis.patch.yml` di DSH. 3. Sementara itu agen bisa memanggil tool via CLI `codebase-memory-mcp cli`.
+**Catatan:** Index disimpan di `~/.cache/codebase-memory-mcp` (bukan di repo).
+
+## MCP Codebase aktif di sesi DSH — 2026-12-24 17:30
+
+**Tujuan:** Memastikan MCP Codebase (`codebase-memory`) termuat di DSH.
+**Putusan:** Tidak perlu mencari plugin `@deepseek-ai/dsh-mcp-client` di daftar plugin DSH; server sudah termuat lewat `.mcp.json` di akar repo (commit `17e8fa7`). Tool `search_graph`, `get_code_snippet`, `trace_path` sudah bisa dipanggil dan terverifikasi (`_periodsFor` di `lib/screens/closing_screen.dart:100`). `cordis.patch.yml` di `/root/workspace/codebase-memory-mcp-bundle/` hanya patch konfigurasi, bukan plugin yang dipasang manual.
+**Belum:** Tidak ada.
+**Berkas:** `.mcp.json` (dibuat, commit `17e8fa7`), `point.md` (diubah).
+**Langkah berikutnya:** Lanjut kerja biasa; bila sesi baru tidak memuat `codebase-memory`, cek `.mcp.json` masih ada dan restart DSH.
+**Catatan:** Daftar plugin DSH tidak menampilkan MCP server proyek; itu wajar.
+
+## P2-08: perbaikan tabrakan nota saat reinstall (probe nota_no + waktu) — 2026-12-24 17:55
+
+**Tujuan:** Mencegah transaksi lama tertimpa saat reinstall di hari yang sama membuat `nextNotaNo` mulai dari 0001 lagi.
+**Putusan:** Owner menyetujui usulan. `_pushTransactions` (`lib/services/sync_runner_push.dart`) kini: probe `nota_no` mengambil `id, created_at_local`; jika `created_at_local` sama → transaksi sama (update via `p_existing_id`, perilaku lama); jika beda → tabrakan, ambil nomor berikutnya dari server lewat `_serverNextNota` (max seq server untuk prefix hari itu + 1), simpan ke lokal dengan `updateTransactionNotaNo`, push ulang (maks 2 percobaan). Jalur `nota_no` NULL tidak berubah. Alternatif ditolak: kembali ke format `NTN-<ID>-NNNN` (membatalkan keputusan format harian), UUID/unique created_at_local+total (sudah ditolak owner), sinkron counter saat jual (gagal saat offline).
+**Belum:** Belum dicompile/Flutter tidak tersedia di mesin ini, CI belum dicek. Belum diuji di perangkat (reinstall → jual offline → sync).
+**Berkas:** `lib/services/sync_runner_push.dart` (diubah: blok probe + helper `_serverNextNota`), `lib/core/local_db/local_db_transactions.dart` (diubah: `updateTransactionNotaNo`), `BUG_TRACKER.md` (diubah: catatan perbaikan di P2-08), `point.md` (diubah).
+**Langkah berikutnya:** 1. Push commit. 2. Cek `flutter_ci` (analyze + test). 3. Owner tes: jual 1 transaksi, sync; reinstall; jual offline; sync; cek server ada 2 baris dengan nota `NTN-DDMMYY-1` dan `NTN-DDMMYY-2` dan item keduanya utuh.
+**Catatan:** Verifikasi statis saja (Flutter tidak terpasang). Tabrakan hanya terdeteksi saat online; retry memakai `like('nota_no', prefix%)` ke server sehingga butuh satu request tambahan hanya saat tabrakan.
+
+## P2-08 selesai — 2026-12-24 18:10
+
+**Tujuan:** Menutup P2-08 setelah CI hijau dan tes owner lolos.
+**Putusan:** P2-08 ditandai SELESAI di `BUG_TRACKER.md`; ringkasan P2 menjadi 6 belum / 12 selesai. Bukti: commit `df6d6d6`, CI hijau, tes owner lolos (konfirmasi owner, 2026-12-24).
+**Berkas:** `BUG_TRACKER.md` (diubah: status P2-08 + ringkasan), `point.md` (diubah).
+**Langkah berikutnya:** Lanjut P2 yang belum: P2-01, P2-06, P2-07, P2-16, P2-17, P2-18.
+
+## Tombol Batalkan Closing di layar Sudah Closing — 2026-12-24 18:30
+
+**Tujuan:** Owner bisa mengulang closing (mis. struk/PDF salah) tanpa hapus baris Supabase + reinstall + pull ulang.
+**Putusan:** Tambah tombol `BATALKAN CLOSING` di `_AlreadyClosedView` dengan konfirmasi dialog. Aksi: `deleteDailyClosingByDate(closing.closingDate)` (hapus baris `daily_closings` lokal + `WriteNotifier.notify()`), lalu `_load()` agar form closing terbuka lagi. Baris server tidak dihapus; closing ulang menimpa baris server lewat upsert `onConflict: 'user_id,closing_date'` yang sudah ada. Alternatif ditolak: hapus di server + reinstall (boros kuota, dan pull tidak punya tombstone jadi hapus server saja tidak cukup).
+**Belum:** Belum dijalankan di Flutter/CI (verifikasi statis). Belum diuji di perangkat.
+**Berkas:** `lib/core/local_db/local_db_closings.dart` (diubah: `deleteDailyClosingByDate`), `lib/screens/closing_screen.dart` (diubah: `_cancelClosing`, parameter `onCancel`), `lib/screens/closing/already_closed_view.dart` (diubah: tombol BATALKAN CLOSING), `point.md` (diubah).
+**Langkah berikutnya:** 1. Push commit + cek `flutter_ci`. 2. Owner tes: closing → BATALKAN CLOSING → form closing terbuka lagi → closing ulang → sync → baris server terdorong ulang tanpa duplikat.
+**Catatan:** Satu batasan: `_load()` hanya memuat closing tanggal hari ini (`_todayKey()`), jadi tombol ini praktis untuk closing hari ini. Kalau closing tanggal lain, form tidak akan terbuka untuk tanggal itu.
+
+## Review PDF closing harian 24/12/2026 — 2026-12-24 20:55
+
+**Tujuan:** Memeriksa hasil PDF closing harian yang dikirim owner (`2026-12-24.pdf`).
+**Putusan:** Angka konsisten (52.000 − 25.500 = 26.500; 26.500 − 983.871 = −957.371; tunai 52.000 = total pembayaran; void 1 × 110.000 tidak masuk omzet). Satu perbaikan diterapkan: karakter `•` dirender sebagai kotak oleh font Helvetica PDF, diganti `-` di `closing_pdf_service.dart` (baris header Tanggal/Periode dan baris Pembatalan). Tidak diubah: baris "Penjualan impas Rp 1.930.615" (rumus benar, margin 26.500/52.000 = 51%, 983.871/0,51 ≈ 1,93 jt) dan PDF tidak menampilkan Cash Aktual/Selisih/Catatan (saat ini `cashActual = cashExpected`, `cashDifference = 0` di closing_screen, jadi belum berdampak).
+**Belum:** Perlu keputusan owner apakah PDF perlu ditambah baris Cash Seharusnya/Aktual/Selisih/Catatan seperti struk. Belum diuji di Flutter/CI.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: ganti `•` jadi `-`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing untuk memastikan tidak ada kotak.
+
+## PDF closing: tambah baris yang ada di struk — 2026-12-24 21:10
+
+**Tujuan:** Menampilkan di PDF closing apa yang sudah tampil di struk tapi belum ada di PDF.
+**Putusan:** Tambah `Cash aktual`, `Selisih kas`, dan `Catatan` di Rincian Uang PDF harian (`_summaryBlock` sekarang menerima `closing` dan flag `monthly`). Baris Cash aktual/Selisih hanya untuk harian karena closing bulanan mengisi `cashActual = cashExpected` dan `cashDifference = 0` di `_monthlyClosing`. Catatan ditampilkan sebagai blok dua baris (label + isi) agar teks panjang tidak meluber. Yang sudah ada di PDF tidak diubah: Uang Masuk, Modal bahan, Sisa setelah bahan, Belanja & biaya lain, Sisa Uang, Target biaya tetap, Selisih setelah biaya tetap, Penjualan impas, Pembayaran tunai/QRIS, Total Pembayaran, Pembatalan (= Void di struk), jumlah transaksi di judul Penjualan.
+**Belum:** Belum diuji di Flutter/CI. Baris "Perkiraan uang masuk tambahan yang dibutuhkan" dan "Penjualan belum menutup biaya tetap" dari struk belum ditambahkan ke PDF (PDF memakai Penjualan impas sebagai gantinya).
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_summaryBlock` + `signedRp`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak ulang PDF closing dan cocokkan dengan struk.
+
+## PDF closing bulanan juga tampilkan Cash aktual/Selisih — 2026-12-24 21:25
+
+**Tujuan:** Menyamakan PDF bulanan dengan struk bulanan soal Cash aktual dan Selisih.
+**Putusan:** Struk bulanan (`printer_closing_receipt.dart`) memang selalu mencetak Cash Seharusnya, Cash Aktual, Selisih, dan Catatan tanpa syarat. Jadi gerbang `if (!monthly)` dihapus dari `_summaryBlock`; PDF bulanan kini juga menampilkan `Cash aktual` dan `Selisih kas` (nilainya dari `_monthlyClosing`: `cashActual = cashExpected`, `cashDifference = 0`). Parameter `monthly` di `_summaryBlock` dihapus karena tidak dipakai lagi.
+**Belum:** Belum diuji Flutter/CI.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF bulanan (hari terakhir bulan / `from` diisi) untuk memastikan barisnya muncul.
+
+## PDF closing: tabel Penjualan & Pengeluaran disamakan dengan halaman Laporan — 2026-12-24 21:45
+
+**Tujuan:** Detail penjualan dan pengeluaran di PDF closing mengikuti format halaman Laporan.
+**Putusan:** Owner memilih hanya PDF yang diubah (struk closing tetap ringkasan) dan format Menu Terlaris (per menu). Tabel Penjualan PDF diganti menjadi `Menu Terlaris (N)` dari `summary.topProducts` (urut qty seperti halaman Laporan): kolom No, Menu, Porsi, Omzet, Untung, Margin. Tabel Pengeluaran kini dikelompokkan per nama pengeluaran (seperti kartu Pengeluaran di Laporan): Nama, Jumlah Transaksi, Total, urut total terbesar. Query `getTransactionsBetween`/`getExpensesBetween` di PDF dihapus; semuanya dari `ReportSummary`. Efek samping: P2-19 (VOID ikut di tabel) hilang dengan sendirinya karena `topProducts` hanya dari transaksi non-void; tabel Pengeluaran tidak lagi menampilkan kolom Jam dan Kategori.
+**Belum:** Belum diuji Flutter/CI. Owner belum meminta detail penjualan per transaksi dikembalikan.
+**Berkas:** `lib/services/closing_pdf_service.dart` (diubah: `_salesTable`, `_marginLabel`, `_expenseTable`, hapus import `local_db.dart`/`transaction.dart`), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek `flutter_ci`. 3. Owner cetak PDF closing dan bandingkan dengan halaman Laporan (Menu Terlaris & Pengeluaran).
+
+## Percepat Build Flutter APK — 2026-12-24 22:05
+
+**Tujuan:** Menjawab pertanyaan owner soal opsi mempercepat workflow Build Flutter APK (saat ini ±4–5 menit, Flutter CI ±1 menit).
+**Putusan:** Flutter CI cepat karena hanya `flutter analyze` + `flutter test` (tanpa Gradle/compile APK); Build APK 3,5 menitnya di step `flutter build apk` (unduh dependensi Gradle + compile). Perubahan diterapkan di `.github/workflows/build-apk.yml`: (1) tambah `gradle/actions/setup-gradle@v4` untuk cache Gradle antar build, (2) `paths-ignore` `**.md` dan `.mcp.json` agar commit dokumentasi tidak memicu build, (3) `concurrency` `cancel-in-progress` agar push beruntun membatalkan build lama. Tidak diubah: target `android-arm64` sudah minimal, `flutter-action cache: true` sudah ada.
+**Belum:** Belum diuji (butuh push + lihat durasi run berikutnya). Cache Gradle baru terasa mulai build kedua setelah cache terbentuk.
+**Berkas:** `.github/workflows/build-apk.yml` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Cek Build APK run berikutnya: build pertama mengisi cache (mungkin lebih lambat 10–20 dtk), build setelahnya harus lebih cepat. 3. Cek Flutter CI tetap berjalan untuk commit kode (paths-ignore hanya di build-apk).
 
 **Tujuan:** Menyimpan daftar bug audit data integrity ke repo.
 **Putusan:** File `BUG_TRACKER.md` di-push ke `main` (commit `41bfc33`). Remote memakai `ajat888/natunapos`; GitHub tidak case-sensitive, jadi sama dengan `NatunaPOS`.
