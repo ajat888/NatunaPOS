@@ -175,3 +175,19 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** P1-11 dan P1-12 tetap PERLU VERIFIKASI karena commit `c5f98b8` tidak punya run CI tercatat di GitHub Actions. Tes perangkat tidak dilakukan untuk P2-17 dan P1-13.
 **Berkas:** `lib/core/local_db/local_db_open_orders.dart` (diubah), `BUG_TRACKER.md` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Push commit tracker + point.md. 2. Lanjut P2-18 (baris ditolak tertimpa pull) atau P2-16 (perubahan order dari perangkat lain).
+
+## Perbaiki semua bug terbuka (P1-11, P1-12, P2-01/06/07/16/18, P3-01..07) — 2026-12-25 21:30
+
+**Tujuan:** Menutup seluruh bug yang belum diperbaiki di BUG_TRACKER.
+**Putusan:** Urutan: P2-18 (data ditolak tertimpa pull) → P2-16 (order dari perangkat lain) → P3-02/04/06/07 → cek regresi P1-11, P1-12, P2-01, P2-06, P2-07, P3-01. Kode:
+- P2-18: helper `isLocalRowRejected` di `local_db_rejections.dart`; dipakai di `upsertCategory`, `upsertExpenseCategory`, `upsertExpenseItem`, `upsertPulledExpense`, `upsertProductFromPull`, `upsertPulledAutoDiscount`.
+- P2-16: `insertPulledOpenOrder` memperbarui order+item yang ada bila tidak pending.
+- P3-02: `payOpenOrder`/`payPartialOpenOrder` mengembalikan ID; dialog menyimpan `_paidTransactionId` dan cetak lewat `getLocalTransactionById` (baru di `local_db_transactions.dart` + `supabase_service_data.dart`).
+- P3-04: getter `AppSettings.lastPullTime` dikurangi overlap 5 menit.
+- P3-06: `getProductPerformanceBetween` group per `product_id` saja, nama dari item terbaru.
+- P3-07: `_loadedDateKey` di `closing_screen.dart`.
+- Commit `5fa0fee`, Flutter CI hijau. Commit kosong `b30e73e` memicu CI ulang untuk kode lama (P1-11, P1-12, P2-01, P2-06, P2-07, P3-01) karena run aslinya tidak tercatat di Actions.
+- P3-03 DITUTUP (password plaintext dibutuhkan `signInWithPassword` offline; secure storage sudah terenkripsi OS). P3-05 sudah terhapus di commit `0ea02f3`.
+**Belum:** Semua ditulis SELESAI dengan catatan "tes perangkat tidak dilakukan" (keputusan owner 2026-12-25 01:00). Tidak ada tes perilaku nyata.
+**Berkas:** `lib/core/local_db/local_db_{rejections,categories,expense_categories,expense_items,expenses,products,auto_discounts,open_orders,reports,transactions}.dart`, `lib/screens/closing_screen.dart`, `lib/screens/pos/pos_payment_dialog.dart`, `lib/services/{app_settings,supabase_service_data,sync_runner_open_orders}.dart`, `BUG_TRACKER.md`, `point.md` (semua diubah).
+**Langkah berikutnya:** 1. Commit + push tracker + point.md. 2. Owner tes di perangkat bila mau: closing lewat tengah malam, menu terlaris setelah ganti nama produk, struk setelah dua transaksi beruntun, order dari perangkat lain.

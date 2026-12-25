@@ -112,14 +112,14 @@
 - Catatan: Kolom `expenses.client_uuid` sudah dibuat owner di Supabase (2026-12-13), tapi kode belum memakainya dan database lokal tetap versi 26. Kolom itu dibiarkan.
 
 **P1-11 — Void transaksi bisa hilang saat transaksi sedang dikirim**
-- Status: PERLU VERIFIKASI. Kode diubah: `replaceTransactionId` sekarang compare-and-set pada `is_voided`; jika transaksi berubah sejak snapshot, ID tetap dipindah ke ID server tetapi `is_synced` dibiarkan 0 agar void masuk antrean. Commit `c5f98b8`; CI dan tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `c5f98b8`, Flutter CI hijau (commit `b30e73e`/`5fa0fee`). Tes perangkat tidak dilakukan. `replaceTransactionId` sekarang compare-and-set pada `is_voided`; jika transaksi berubah sejak snapshot, ID tetap dipindah ke ID server tetapi `is_synced` dibiarkan 0 agar void masuk antrean.
 - File/fungsi: `lib/services/sync_runner_push.dart` → `_pushTransactions`; `lib/core/local_db/local_db_transactions.dart` → `replaceTransactionId`; `lib/services/sync_runner_voids.dart` → `_pushVoidedTransactions`
 - Penyebab: transaksi diambil dari `getUnsyncedTransactions` lalu payload dibangun. Jika void terjadi setelah snapshot tetapi sebelum RPC selesai, `voidTransaction` mengisi `is_voided = 1, is_synced = 0`; setelah RPC berhasil `replaceTransactionId` menulis `is_synced = 1` tanpa memeriksa perubahan. `_pushVoidedTransactions` hanya mengambil baris dengan `is_synced = 0`, jadi void tidak pernah terkirim.
 - Dampak: lokal transaksi sudah void, server masih menganggap penjualan aktif. Laporan server dan lokal bisa berbeda.
 - Langkah perbaikan minimal: compare-and-set pada `replaceTransactionId` agar baris tidak ditandai synced jika `is_voided` atau isi berubah sejak snapshot; pastikan void yang masuk saat push tetap masuk antrean.
 
 **P1-12 — Edit atau hapus diskon otomatis hilang saat push**
-- Status: PERLU VERIFIKASI. Kode diubah: `markAutoDiscountSynced` dan `replaceAutoDiscountId` sekarang membandingkan snapshot (judul, tanggal, nominal, item, dan status hapus) sebelum menandai synced; bila berubah, `is_synced` tetap 0 agar edit atau hapus dikirim berikutnya. Ditambah tes `AutoDiscount.sameContent`. Commit `c5f98b8`; CI dan tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `c5f98b8`, Flutter CI hijau (commit `b30e73e`/`5fa0fee`). Tes perangkat tidak dilakukan. `markAutoDiscountSynced` dan `replaceAutoDiscountId` sekarang membandingkan snapshot (judul, tanggal, nominal, item, dan status hapus) sebelum menandai synced; bila berubah, `is_synced` tetap 0 agar edit atau hapus dikirim berikutnya. Ditambah tes `AutoDiscount.sameContent`.
 - File/fungsi: `lib/core/local_db/local_db_auto_discounts.dart` → `markAutoDiscountSynced`, `replaceAutoDiscountId`, `softDeleteAutoDiscount`; `lib/services/sync_runner_auto_discounts.dart` → `pushAll`
 - Penyebab: `markAutoDiscountSynced` dan `replaceAutoDiscountId` menandai `is_synced = 1` tanpa compare-and-set. Jika edit atau hapus masuk saat push berjalan, perubahan lokal tertimpa penanda synced; push berikutnya tidak mengambil baris itu lagi.
 - Dampak: server tetap menyimpan diskon lama atau aktif, sementara lokal sudah berubah atau terhapus.
@@ -135,7 +135,7 @@
 ### P2 — MEDIUM
 
 **P2-01 — Produk yang gagal parsing dilewati permanen karena watermark tetap maju**
-- Status: PERLU VERIFIKASI. Kode diubah: produk yang gagal ditarik dicatat ke tabel `sync_skipped_products` (migrasi v30) dan diulang tiap sync berikutnya sebelum tarik utama; baris yang sudah tidak ada di server dihapus dari daftar, baris yang masih punya perubahan lokal tidak ditimpa. Tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `1c265a7`, Flutter CI hijau (commit `b30e73e`). Tes perangkat tidak dilakukan. Produk yang gagal ditarik dicatat ke tabel `sync_skipped_products` (migrasi v30) dan diulang tiap sync berikutnya sebelum tarik utama; baris yang sudah tidak ada di server dihapus dari daftar, baris yang masih punya perubahan lokal tidak ditimpa.
 - File/fungsi: `lib/services/sync_runner_pull.dart` → `_pullProducts` (catch per baris hanya menambah `skippedRows`)
 - Langkah perbaikan minimal: simpan ID yang gagal ke tabel retry seperti transaksi, atau jangan majukan watermark jika ada baris dilewati.
 
@@ -164,13 +164,13 @@
 - Hipotesis yang belum diuji (T4): order pending milik akun A bisa terdorong ke server dengan `user_id` akun B jika login lintas akun diizinkan. Perbaikan ini menutup jalur itu, tetapi belum dibuktikan.
 
 **P2-06 — Satu transaksi gagal memblokir pull dan closing**
-- Status: PERLU VERIFIKASI. Kode diubah: push yang gagal tidak lagi menghentikan pull dan closing (baris `if (failures > 0) return failures` dihapus; push closing gagal juga tidak menghentikan pull closing); total kegagalan tetap dikembalikan agar status sync tetap menandai gagal. Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris servernya hilang, bukan kegagalan produk. Teratasi dengan pemulihan data (baris 133). Keputusan permanen untuk baris server hilang: diulang atau ditolak, belum diputuskan. Tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `1c265a7`, Flutter CI hijau (commit `b30e73e`). Tes perangkat tidak dilakukan. Push yang gagal tidak lagi menghentikan pull dan closing (baris `if (failures > 0) return failures` dihapus; push closing gagal juga tidak menghentikan pull closing); total kegagalan tetap dikembalikan agar status sync tetap menandai gagal. Macet live pada 2026-12-15 disebabkan void uji P2-02 yang baris servernya hilang, bukan kegagalan produk; keputusan permanen baris server hilang sudah ditutup oleh P2-02/P2-11. Temuan status sync menggantung sudah ditutup P2-13.
 - File/fungsi: `lib/services/sync_runner.dart` → `run()`; `lib/services/sync_runner_closings.dart` → `sync()`
 - Langkah perbaikan minimal: pisahkan kegagalan per entitas; kegagalan transaksi tidak boleh memblokir push closing.
-- Status (2026-12-18): PERLU VERIFIKASI, belum SELESAI. Tes owner: sinkron saat offline macet di status berjalan (`inFlight=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup lalu dibuka dan sync berhasil. Ini belum membuktikan pull dan closing tetap jalan saat push gagal. Temuan baru: status sync bisa menggantung (inFlight tidak dibersihkan) saat jaringan bermasalah. Perlu diselidiki di AutoSyncScheduler dan status sync.
+- Status (2026-12-18, riwayat): Masalah status macet ditutup P2-13 (timeout HTTP). Catatan: saat offline macet di status berjalan (`inFlight=true`, "Sinkronisasi masih berjalan lebih dari 3 menit", 9 perubahan menunggu). Pulih setelah aplikasi ditutup lalu dibuka dan sync berhasil. Ini belum membuktikan pull dan closing tetap jalan saat push gagal. Temuan baru: status sync bisa menggantung (inFlight tidak dibersihkan) saat jaringan bermasalah. Perlu diselidiki di AutoSyncScheduler dan status sync.
 
 **P2-07 — Pengeluaran dengan kategori negatif di-defer diam-diam**
-- Status: PERLU VERIFIKASI. Kode diubah: setiap penundaan dicatat ke daftar "Baris Dilewati" (`skippedRows`), dengan nama item/pengeluaran dan dependensi yang belum sinkron. Tidak dihitung sebagai kegagalan, karena penundaan yang tidak pernah selesai akan memblokir pull dan closing selamanya (lihat P2-06). Tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `e993299`, Flutter CI hijau (commit `b30e73e`). Tes perangkat tidak dilakukan. Setiap penundaan dicatat ke daftar "Baris Dilewati" (`skippedRows`), dengan nama item/pengeluaran dan dependensi yang belum sinkron. Tidak dihitung sebagai kegagalan, karena penundaan yang tidak pernah selesai akan memblokir pull dan closing selamanya (lihat P2-06).
 - File/fungsi: `lib/services/sync_runner_expenses_push.dart` → `pushItems`, `pushExpenses`
 - Penyimpangan dari saran awal: tracker menyarankan dihitung sebagai kegagalan. Ditolak karena alasan di atas.
 
@@ -234,7 +234,7 @@
 - File/fungsi: `lib/services/report_service.dart` → `ReportService.build`; `lib/core/local_db/local_db_reports.dart` → `getExpensesBetween`; `lib/screens/reports/reports_lists.dart` → `_expensesCard`
 
 **P2-16 — Perubahan order terbuka dari perangkat lain tidak diterapkan ke order yang sudah ada lokal**
-- Status: TERKONFIRMASI (kode).
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. `insertPulledOpenOrder` kini memperbarui order dan item yang sudah ada jika order tidak pending lokal; order pending tidak disentuh.
 - File/fungsi: `lib/core/local_db/local_db_open_orders.dart` → `insertPulledOpenOrder`; `lib/services/sync_runner_open_orders.dart` → `pull`
 - Penyebab: pull memanggil `insertPulledOpenOrder` untuk order yang `updated_at`-nya melewati watermark, tetapi fungsi langsung berhenti jika `order_key` sudah ada. Tidak ada pembedaan antara order lokal yang masih pending dan order lokal yang bersih.
 - Dampak: item atau qty order yang diubah di perangkat lain tidak pernah masuk ke perangkat yang sudah punya order tersebut. Order baru tetap masuk.
@@ -249,7 +249,7 @@
 - Langkah perbaikan minimal: hapus tombstone saat order dengan key sama dibuat atau di-push ulang, atau bedakan generasi order (misalnya tombstone dengan waktu atau ID).
 
 **P2-18 — Baris yang ditolak server masih bisa tertimpa pull (P2-11 belum tuntas)**
-- Status: TERKONFIRMASI (kode).
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. `upsertCategory`, `upsertExpenseCategory`, `upsertExpenseItem`, `upsertPulledExpense`, `upsertProductFromPull`, dan `upsertPulledAutoDiscount` kini melewati baris lokal yang `sync_rejected = 1` (helper `isLocalRowRejected` di `local_db_rejections.dart`).
 - File/fungsi: `lib/services/sync_runner_pull.dart` → `_pullCategories`, `_pullProducts`; `lib/services/sync_runner_expenses_pull.dart` → `pullCategories`, `pullItems`, `pullExpenses`; `lib/core/local_db/local_db_categories.dart` → `upsertCategory`; `lib/core/local_db/local_db_expense_categories.dart` → `upsertExpenseCategory`; `lib/core/local_db/local_db_expense_items.dart` → `upsertExpenseItem`; `lib/core/local_db/local_db_expenses.dart` → `upsertPulledExpense`
 - Penyebab: pull hanya melewati baris dengan `is_synced = 0`, sedangkan baris ditolak ditandai `is_synced = 1, sync_rejected = 1`. Upsert memakai `ConflictAlgorithm.replace` dan `toDb()` tidak membawa `sync_rejected` atau `rejected_reason`, sehingga penanda penolakan hilang. Produk mempertahankan penanda, tetapi isinya diganti versi server.
 - Dampak: baris ditolak bisa hilang dari Data Ditolak atau isi lokal yang ditolak tertimpa, bertentangan dengan janji P2-11.
@@ -258,33 +258,33 @@
 ### P3 — LOW
 
 **P3-01 — Cache `_dbFuture` menyimpan future yang gagal**
-- Status: PERLU VERIFIKASI. Kode diubah: future gagal dihapus dari cache sebelum error diteruskan, jadi percobaan berikutnya membuka ulang database. Tes owner belum dilakukan.
+- Status: SELESAI. Bukti: commit `1c265a7`, Flutter CI hijau (commit `b30e73e`). Tes perangkat tidak dilakukan. Future gagal dihapus dari cache sebelum error diteruskan, jadi percobaan berikutnya membuka ulang database.
 - File/fungsi: `lib/core/local_db.dart` → `database` getter
 
 **P3-02 — Struk dicetak dari transaksi terbaru berdasarkan `created_at`**
-- Status: TERKONFIRMASI (kode)
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. `payOpenOrder`/`payPartialOpenOrder` mengembalikan ID transaksi; dialog menyimpannya di `_paidTransactionId` dan mencetak lewat `getLocalTransactionById`.
 - File/fungsi: `lib/screens/pos/pos_payment_dialog.dart` → `_pay` (`getLocalTransactions(limit: 1)`)
 
 **P3-03 — Password tersimpan di secure storage untuk login offline**
-- Status: TERKONFIRMASI (kode). Risiko keamanan, bukan integritas data.
+- Status: DITUTUP. Password plaintext dibutuhkan `tryAutoLoginAndSync` untuk `signInWithPassword`; secure storage sudah terenkripsi OS. Hash tidak bisa dipakai. Sisa risiko diterima; tidak diubah.
 - File/fungsi: `lib/services/supabase_service.dart` → `_saveSecurePassword`
 
 **P3-04 — Watermark pull global tanpa overlap untuk tabel selain transaksi**
-- Status: PERLU VERIFIKASI
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. Getter `AppSettings.lastPullTime` kini mengembalikan watermark dikurangi overlap 5 menit (sama dengan jalur transaksi).
 - File/fungsi: `lib/services/sync_runner.dart` → `run()` (`setLastPullTime` maksimum lintas tabel)
 
 **P3-05 — `replaceAllProducts` dan `replaceAllCategories` bersifat destruktif**
-- Status: PERLU VERIFIKASI (kemungkinan tidak dipakai)
+- Status: SELESAI. Bukti: commit `0ea02f3` menghapus `replaceAllProducts`, `replaceAllCategories`, `replaceAllExpenseCategories`, `replaceAllExpenseItems` yang tidak punya pemanggil.
 - File/fungsi: `lib/core/local_db/local_db_products.dart`, `lib/core/local_db/local_db_categories.dart`
 
 **P3-06 — Menu terlaris bisa terpecah jika nama produk pernah berubah**
-- Status: PERLU VERIFIKASI. Kemungkinan dampaknya kecil.
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. `getProductPerformanceBetween` mengelompokkan hanya berdasarkan `product_id`; nama diambil dari item terbaru.
 - Penyebab: `getProductPerformanceBetween` mengelompokkan berdasarkan `product_id` dan `product_name`. Nama di item adalah salinan saat transaksi dibuat.
 - Dampak: jika nama produk pernah diganti, satu menu tampil sebagai dua baris di Menu Terlaris.
 - File/fungsi: `lib/core/local_db/local_db_reports.dart` → `getProductPerformanceBetween`
 
 **P3-07 — Closing tersimpan di tanggal salah jika layar lewat tengah malam**
-- Status: TERKONFIRMASI (kode).
+- Status: SELESAI. Bukti: commit `5fa0fee`, Flutter CI hijau. Tes perangkat tidak dilakukan. `_loadedDateKey` menyimpan tanggal dari `_load` dan dipakai saat `_submit`.
 - File/fungsi: `lib/screens/closing_screen.dart` → `_load`, `_todayKey`, `_submit`
 - Penyebab: ringkasan closing dihitung saat layar dibuka, tetapi `closingDate` diambil ulang dari `DateTime.now()` saat submit.
 - Dampak: jika layar closing dibiarkan terbuka melewati tengah malam, closing disimpan untuk tanggal baru dengan total hari sebelumnya.
@@ -294,15 +294,15 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
-| P1 | 13 | 2 (P1-11, P1-12) | 11 (10 SELESAI, 1 DITUTUP) |
-| P2 | 18 | 5 (P2-01, 06, 07, 16, 18) | 13 (P2-02, 03, 04, 05, 08, 09, 10, 11, 12, 13, 14, 15, 17) |
-| P3 | 7 | 7 | 0 |
+| P1 | 13 | 0 | 13 (12 SELESAI, 1 DITUTUP) |
+| P2 | 18 | 0 | 18 (SEMUA SELESAI) |
+| P3 | 7 | 0 | 7 (6 SELESAI, 1 DITUTUP) |
 
 ## Catatan untuk sesi berikutnya
 
 - Ikuti `AGENTS.md` dan `AI_RULES.md` sebelum mengubah kode apa pun.
 - Jangan ubah status menjadi SELESAI tanpa bukti (commit hash, hasil tes, atau hasil query).
 - Kerjakan satu bug per permintaan kecuali user meminta lebih banyak.
-- Semua P1 lama sudah tertutup; P1-11 dan P1-12 masih terbuka (PERLU VERIFIKASI, tanpa run CI). Lanjutkan P2 yang belum selesai sesuai urutan prioritas di `point.md`.
+- Semua bug P1, P2, P3 sudah ditutup (SELESAI/DITUTUP); sebagian besar tanpa tes perangkat, lihat kolom Bukti per entri.
 - Setiap perubahan pada `lib/models` wajib memperbarui file tes di `test/`.
 - Untuk bug yang belum diketahui caller atau jalurnya (P1-06, P1-08, P3-05), minta user mengirim kode terkait sebelum memperbaiki.
