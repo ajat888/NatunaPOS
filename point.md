@@ -214,3 +214,11 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Putusan:** Bagian lama dipertahankan; ditambah bagian "Panduan Kode — NatunaPOS (untuk Claude Code)": perintah/CI (tanpa toolchain lokal), ringkasan arsitektur offline-first, LocalDb mixin, SyncRunner, AutoSyncScheduler, ReportService, aturan BUG_TRACKER, dan catatan `trace_path` edge `USAGE` untuk method mixin. Tidak ada aturan baru yang bertentangan dengan `AI_RULES.md`.
 **Berkas:** `CLAUDE.md` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Owner cek isi CLAUDE.md.
+
+## Rangkuman anti-boros token: rotasi point.md dan arsip BUG_TRACKER — 2026-12-25 23:40
+
+**Tujuan:** Owner minta rekomendasi file yang perlu diupdate/dirangkum agar sesi baru tidak boros token.
+**Putusan:** Rekomendasi (belum dikerjakan, menunggu keputusan owner): (1) rotasi `point.md` — sudah 26 entri (> batas 20), pindahkan 12 entri lama sampai 2026-12-25 01:40 ke `docs/point-arsip.md`, sisakan ~14 terbaru; hemat ±12 KB tiap baca awal. (2) `BUG_TRACKER.md` 42 KB — semua bug sudah SELESAI/DITUTUP; ringkas jadi tabel status + bukti commit sekali baris per bug di tracker, detail panjang dipindah ke `docs/bug-arsip.md`; hemat ±30 KB tiap bug dibaca. (3) `README.md` masih sampah ("tes 12333 percobaan agent hai") — isi ringkas 5–10 baris. (4) `AI_RULES.md` 24 KB tetap; jangan dipotong karena kontrak non-negotiable, cukup dibaca bila perlu detail (CLAUDE.md sudah merangkum yang operasional).
+**Belum:** Owner putuskan apakah eksekusi rotasi point.md, perampingan BUG_TRACKER, dan perbaikan README dikerjakan.
+**Berkas:** `point.md` (diubah), `BUG_TRACKER.md` (belum), `README.md` (belum), `docs/bug-arsip.md` (belum dibuat).
+**Langkah berikutnya:** 1. Owner setujui/tolak masing-masing poin. 2. Bila setuju: rotasi point.md sesuai aturan CLAUDE.md, arsipkan detail BUG_TRACKER, tulis ulang README.
