@@ -199,3 +199,11 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Belum:** Butuh sesi Claude Code baru agar hook & MCP global termuat (sesi ini masih pakai `.mcp.json` repo bernama `codebase-memory`). Dua server bisa muncul berdampingan di sesi berikutnya.
 **Berkas:** `/root/.claude/settings.json`, `/root/.claude/agents/codebase-memory*.md`, `/root/.claude.json`, `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push point.md. 2. Owner buka sesi baru, cek index otomatis terbentuk untuk folder proyek.
+
+## Tes MCP Codebase: trace_path 0 untuk method mixin — 2026-12-25 23:00
+
+**Tujuan:** Menafsirkan hasil tes owner setelah auto-index aktif.
+**Putusan:** Auto-index + watch terbukti jalan: `index_status` ready, 1832 node, `indexed_at` 2026-12-25T14:29:22Z. `trace_path` inbound `createOpenOrder` = 0 bukan bug index: panggilan lintas file ke method mixin Dart (mis. `_localDb.createOpenOrder` dari `pos_screen.dart`) tercatat sebagai edge `USAGE`, sedangkan `trace_path` default hanya menelusuri `CALLS`. Diuji: `edge_types: ["CALLS","USAGE","CALL_REFERENCE"]` menemukan `_saveOrder`; `query_graph` juga menunjukkan edge `USAGE _saveOrder -> createOpenOrder`. Berlaku umum untuk method `LocalDb` (getProducts, countPendingSync, dll).
+**Belum:** Skill/agent bawaan tidak menyebut edge_types ini; tiap sesi perlu diminta pakai `edge_types` atau ditambahkan catatan di CLAUDE.md bila owner setuju.
+**Berkas:** `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push point.md. 2. Owner tes ulang dengan `trace_path(function_name="createOpenOrder", direction="inbound", edge_types=["CALLS","USAGE","CALL_REFERENCE"])`; harus muncul `_saveOrder`.
