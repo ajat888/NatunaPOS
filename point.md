@@ -135,3 +135,11 @@ Arsip entri sebelum 2026-12-24 22:05: `docs/point-arsip.md` (rotasi saat entri >
 **Putusan:** (1) 12 entri tertua `point.md` (13–24 Des, sampai 2026-12-24 22:05) dipindah ke `docs/point-arsip.md` bagian atas; `point.md` kini 15 entri (~17 KB dari 30 KB). (2) Detail lengkap semua bug (penyebab, dampak, berkas, data server) dipindah ke `docs/bug-arsip.md`; `BUG_TRACKER.md` kini tabel ringkas 38 bug + status + commit bukti (~6 KB dari 42 KB). Status tidak diubah. (3) `README.md` ditulis ulang ringkas. CLAUDE.md menyebut `docs/bug-arsip.md`.
 **Berkas:** `point.md`, `docs/point-arsip.md`, `BUG_TRACKER.md`, `docs/bug-arsip.md` (dibuat), `README.md`, `CLAUDE.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Hapus `/tmp/entries.txt` (sebenarnya di /tmp, bukan repo).
+
+## [Izin Bluetooth diminta saat akses printer] — 2026-12-25 23:59
+
+**Tujuan:** Izin "Perangkat di sekitar" tidak lagi selalu unchecked tiap update karena aplikasi memang tidak pernah meminta `BLUETOOTH_CONNECT`/`BLUETOOTH_SCAN`.
+**Putusan:** `PrinterService.ensureBluetoothPermission()` (permission_handler) meminta `bluetoothConnect` + `bluetoothScan` sebelum daftar printer, connect, dan cetak; singgahan jika sudah granted. `manageExternalStorage` tetap hanya saat cetak PDF. Toggle "Kelola aplikasi jika tidak digunakan" tetap harus dimatikan user (setelan OS).
+**Berkas:** `lib/services/printer_service.dart` (diubah).
+**Langkah berikutnya:** 1. Push `a922765`. 2. Tunggu CI hijau + APK release baru (v terbaru). 3. Install APK, tekan tes printer → dialog izin di sekitar harus muncul.
+**Catatan:** Update manual lewat APK di Realme/Oppo bisa me-reset izin; "Foto dan video" boleh tetap Tidak diizinkan karena Photo Picker tidak butuh izin.
