@@ -125,6 +125,13 @@
 - Dampak: server tetap menyimpan diskon lama atau aktif, sementara lokal sudah berubah atau terhapus.
 - Langkah perbaikan minimal: pakai compare-and-set snapshot sebelum menandai synced, dan jangan tandai synced bila baris berubah selama push.
 
+**P1-13 — Restore data saat push hapus berjalan tertimpa `is_synced = 1`**
+- Status: PERLU VERIFIKASI. Kode diubah: `markCategorySyncedAndDeleted`, `markProductSyncedAndDeleted`, `markExpenseSyncedAndDeleted`, `markExpenseCategorySynced`, `markExpenseItemSynced` kini memakai syarat `is_deleted = 1` di klausa `WHERE`, jadi restore yang masuk saat push hapus berjalan (baris sudah `is_deleted = 0, is_synced = 0`) tidak ikut ditandai synced dan tetap di antrean push. Belum diuji di perangkat; hanya verifikasi statis + CI.
+- File/fungsi: `lib/core/local_db/local_db_categories.dart` → `markCategorySyncedAndDeleted`; `lib/core/local_db/local_db_products.dart` → `markProductSyncedAndDeleted`; `lib/core/local_db/local_db_expenses.dart` → `markExpenseSyncedAndDeleted`; `lib/core/local_db/local_db_expense_categories.dart` → `markExpenseCategorySynced`; `lib/core/local_db/local_db_expense_items.dart` → `markExpenseItemSynced`; pemanggil di `lib/services/sync_runner_push.dart` → `_pushDeletedCategories`, `_pushDeletedProducts`; `lib/services/sync_runner_expenses_push.dart` → `pushDeletedCategories`, `pushDeletedItems`, `pushDeletedExpenses`
+- Penyebab: penanda synced ditulis tanpa memeriksa apakah baris masih terhapus; restore yang terjadi setelah daftar diambil pusher tertimpa `is_synced = 1`.
+- Dampak: data yang sudah dipulihkan di lokal tetap nonaktif di server sampai ada perubahan lain.
+- Langkah perbaikan minimal: batasi update penanda synced dengan `is_deleted = 1` (pola compare-and-set P1-11/P1-12).
+
 ### P2 — MEDIUM
 
 **P2-01 — Produk yang gagal parsing dilewati permanen karena watermark tetap maju**
@@ -286,7 +293,7 @@
 
 | Prioritas | Jumlah | Belum diperbaiki | Selesai / ditutup |
 |---|---|---|---|
-| P1 | 12 | 2 (P1-11, P1-12) | 10 (9 SELESAI, 1 DITUTUP) |
+| P1 | 13 | 3 (P1-11, P1-12, P1-13) | 10 (9 SELESAI, 1 DITUTUP) |
 | P2 | 18 | 6 (P2-01, 06, 07, 16, 17, 18) | 12 (P2-02, 03, 04, 05, 08, 09, 10, 11, 12, 13, 14, 15) |
 | P3 | 7 | 7 | 0 |
 

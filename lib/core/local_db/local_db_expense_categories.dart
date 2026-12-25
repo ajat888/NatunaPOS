@@ -111,7 +111,7 @@ mixin LocalDbExpenseCategories {
   Future<void> markExpenseCategorySynced(int id, {bool skipSync = false}) async {
     final db = await database;
     await db.update('expense_categories', {'is_synced': 1},
-        where: 'id = ?', whereArgs: [id]);
+        where: 'id = ? AND is_deleted = 1', whereArgs: [id]);
     if (!skipSync) await WriteNotifier.notify();
   }
 

@@ -126,3 +126,27 @@ Arsip entri lama: `docs/point-arsip.md` (rotasi saat entri > 20).
 **Putusan:** Entri sebelum 2026-12-24 16:35 (108 entri) dipindah ke `docs/point-arsip.md`; `point.md` kini 16 KB berisi 15 entri terbaru + penunjuk arsip. `CLAUDE.md` aturan 1 diubah: rotasi saat > 20 entri, sisakan ~10–15 terbaru; aturan 5: arsip hanya dibaca bila perlu. Tidak memengaruhi ukuran APK (file markdown tidak masuk build).
 **Berkas:** `point.md` (diubah), `docs/point-arsip.md` (dibuat), `CLAUDE.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Lanjut kerja seperti biasa; rotasi berikutnya saat entri > 20.
+
+## Pasang skill find-bugs — 2026-12-25 00:00
+
+**Tujuan:** Owner minta skill pencari bug (getsentry/skills@find-bugs) dipasang di repo untuk dipakai Claude.
+**Putusan:** Dipasang dengan `npx skills add getsentry/skills@find-bugs` (scope proyek). Terpasang di `.agents/skills/find-bugs` dan disalin ke `.claude/skills/find-bugs` (symlink gagal, fallback copy). Audit: Socket 0 alerts, Snyk Low Risk. Alternatif ditolak: skill khusus Flutter (installs <100, riskan); flutter/agent-plugins hanya untuk layout/test, bukan pencari bug.
+**Belum:** Belum di-commit; belum dipakai pada kode NatunaPOS.
+**Berkas:** `.agents/skills/find-bugs/SKILL.md` (dibuat), `.claude/skills/find-bugs/SKILL.md` (dibuat), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push skill. 2. Owner minta review bug dengan `/find-bugs` atau minta Claude menjalankan skill find-bugs.
+
+## Audit bug berisiko (sync & database lokal) — 2026-12-25 00:20
+
+**Tujuan:** Cari bug yang berpotensi merusak aplikasi, database, atau data sync (review statis, tanpa Flutter).
+**Putusan:** Temuan baru (belum tercatat di BUG_TRACKER): jalur push hapus/soft-delete (`_pushDeletedCategories`, `_pushDeletedProducts`, `pushDeletedExpenseCategories/Items/Expenses`) memanggil `mark*Synced*` (`markCategorySyncedAndDeleted`, `markProductSyncedAndDeleted`, `markExpenseCategorySynced`, `markExpenseItemSynced`, `markExpenseSyncedAndDeleted`) tanpa compare-and-set. Bila restore (`restoreCategory`/`restoreProduct`/`restoreExpense*`) terjadi saat push hapus berjalan, `is_synced` ditimpa 1 → restore tidak pernah terkirim ke server, data tetap nonaktif di server. Pola sama P1-11/P1-12 (compare-and-set snapshot sudah dipakai di mark*Pushed, belum di *SyncedAndDeleted). Temuan lama dikonfirmasi masih ada: P1-11 (replaceTransactionId CAS hanya cek is_voided), P1-12, P2-16, P2-17, P2-18 (pull mengabaikan sync_rejected di categories/products/expenses), P3-04 (watermark global), P3-07 (closing lewat tengah malam). Residual P1-03 (validasi qty split di DB) dan P2-08 (probe nota 2 percobaan bisa gagal lalu ditolak permanen) juga masih ada.
+**Belum:** Temuan baru belum diperbaiki dan belum diuji; belum dibuat entri BUG_TRACKER.
+**Berkas:** `lib/services/sync_runner_push.dart`, `lib/services/sync_runner_expenses_push.dart`, `lib/core/local_db/local_db_products.dart`, `local_db_categories.dart`, `local_db_expense_categories.dart`, `local_db_expense_items.dart`, `local_db_expenses.dart` (dibaca), `point.md` (diubah).
+**Langkah berikutnya:** 1. Owner putuskan tambah entri bug baru (mis. P1-13) + perbaikan compare-and-set di mark*SyncedAndDeleted. 2. Uji: hapus kategori/produk/pengeluaran sementara sync offline berjalan lalu restore → cek server aktif lagi setelah sync.
+
+## Keputusan owner: perbaiki bug tanpa tes manual — 2026-12-25 00:40
+
+**Tujuan:** Owner ingin perbaikan bug tetap jalan meski owner tidak mau menjalankan tes di perangkat.
+**Putusan:** Perbaikan boleh dikerjakan dengan verifikasi statis + CI otomatis (`flutter_ci`: analyze + test), tetapi status bug di `BUG_TRACKER.md` TIDAK boleh diubah ke SELESAI tanpa bukti (commit + CI hijau maximal); pakai PERLU VERIFIKASI dan sebutkan di `Catatan` bahwa tes perangkat tidak dilakukan. Tidak ada klaim "sudah teruji". Alternatif ditolak: menulis status SELESAI berdasarkan analisis kode saja (melanggar aturan tracker).
+**Belum:** Bug mana yang dikerjakan lebih dulu belum dipilih owner.
+**Berkas:** `point.md` (diubah).
+**Langkah berikutnya:** 1. Owner pilih bug yang mau diperbaiki. 2. AI kerjakan diff minimal, push, cek CI, perbarui status tracker secara jujur (PERLU VERIFIKASI bila hanya lolos analyze/test, bukan tes perilaku).
