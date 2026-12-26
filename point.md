@@ -164,3 +164,10 @@ Arsip entri sebelum 2026-12-24 22:05: `docs/point-arsip.md` (rotasi saat entri >
 **Putusan:** `pos_menu_picker.dart`: `childAspectRatio` 0.80 → 0.66 (kartu lebih tinggi), padding kartu 10→8, nama produk fontSize 13→12, ikon tambah/hapus 22→20; tinggi nama 2 baris ikut fontSize 12. Lebar/kolom (`maxExtent` 110/130/150) tetap.
 **Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Tunggu CI + APK. 3. Owner cek foto menu tampil besar di tablet dan HP.
+
+## [Clamp skala teks kartu menu POS] — 2026-12-26 12:00
+
+**Tujuan:** Menutup temuan review: `lineHeight` nama produk ikut text scaler sehingga Column teks kartu bisa overflow saat font sistem besar.
+**Putusan:** GridView dibungkus `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)` di `pos_menu_picker.dart`. Temuan low kedua (nama terpotong di layar compact, maxLines 2) sengaja tidak diubah — nambah baris mengurangi tinggi foto.
+**Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Tunggu CI + APK. 3. Owner cek kartu tidak overflow saat font sistem diperbesar.

@@ -137,7 +137,10 @@ if (availableCategories.isNotEmpty || hasUncategorized)
                 ? const Center(
                     child: Text('Tidak ada produk.',
                         style: TextStyle(color: AppTheme.textLightColor)))
-                : GridView.builder(
+                // Batasi skala teks kartu agar Column teks tidak overflow saat font sistem besar.
+                : MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: GridView.builder(
                     padding: const EdgeInsets.all(12),
                     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: maxExtent,
@@ -156,6 +159,7 @@ if (availableCategories.isNotEmpty || hasUncategorized)
                         onRemove: () => onRemove(p),
                       );
                     },
+                  ),
                   ),
           ),
           if (cart.isNotEmpty) _buildBottomBar(formatCurrency),
