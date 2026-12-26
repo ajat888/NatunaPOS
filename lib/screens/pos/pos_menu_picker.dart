@@ -143,7 +143,7 @@ if (availableCategories.isNotEmpty || hasUncategorized)
                       maxCrossAxisExtent: maxExtent,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
-                      childAspectRatio: 0.80,
+                      childAspectRatio: 0.66,
                     ),
                     itemCount: _filteredProducts.length,
                     itemBuilder: (context, i) {
@@ -221,7 +221,7 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final formatCurrency = NumberFormat.decimalPattern('id');
     final lineHeight =
-        MediaQuery.textScalerOf(context).scale(13) * 1.3;
+        MediaQuery.textScalerOf(context).scale(12) * 1.3;
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
@@ -261,7 +261,7 @@ class _ProductCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -271,7 +271,7 @@ class _ProductCard extends StatelessWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textColor,
-                          fontSize: 13,
+                          fontSize: 12,
                           height: 1.3),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
@@ -282,7 +282,7 @@ class _ProductCard extends StatelessWidget {
                         fontSize: 12,
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -290,13 +290,13 @@ class _ProductCard extends StatelessWidget {
                       InkWell(
                         onTap: onRemove,
                         child: const Icon(Icons.remove_circle_outline,
-                            color: AppTheme.dangerColor, size: 22),
+                            color: AppTheme.dangerColor, size: 20),
                       ),
                     if (qty > 0) const SizedBox(width: 8),
                     InkWell(
                       onTap: onAdd,
                       child: const Icon(Icons.add_circle,
-                          color: AppTheme.primaryColor, size: 22),
+                          color: AppTheme.primaryColor, size: 20),
                     ),
                   ],
                 ),

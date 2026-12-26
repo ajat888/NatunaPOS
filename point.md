@@ -157,3 +157,10 @@ Arsip entri sebelum 2026-12-24 22:05: `docs/point-arsip.md` (rotasi saat entri >
 **Putusan:** `pos_menu_picker.dart`: `maxExtent` 140/170/200 → 110/130/150, `childAspectRatio` 0.68 → 0.80, padding 16 → 12, spacing 12 → 10. Dengan `MaxCrossAxisExtent`, kolom bertambah otomatis sesuai lebar (tablet landscape ~8 kolom). Tinggi nama 2 baris yang mengikuti text scaler tetap.
 **Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
 **Langkah berikutnya:** 1. Commit + push. 2. Tunggu CI + APK release. 3. Owner cek di tablet; bila masih kurang padat, turunkan maxExtent lagi.
+
+## [Perbaiki foto menu hilang setelah grid dipadatkan] — 2026-12-26 11:45
+
+**Tujuan:** Setelah grid dipadatkan, foto produk di kartu menu hampir tidak terlihat (hanya strip tipis) — `childAspectRatio` 0.80 terlalu berdiri untuk ruang teks tetap.
+**Putusan:** `pos_menu_picker.dart`: `childAspectRatio` 0.80 → 0.66 (kartu lebih tinggi), padding kartu 10→8, nama produk fontSize 13→12, ikon tambah/hapus 22→20; tinggi nama 2 baris ikut fontSize 12. Lebar/kolom (`maxExtent` 110/130/150) tetap.
+**Berkas:** `lib/screens/pos/pos_menu_picker.dart` (diubah), `point.md` (diubah).
+**Langkah berikutnya:** 1. Commit + push. 2. Tunggu CI + APK. 3. Owner cek foto menu tampil besar di tablet dan HP.
